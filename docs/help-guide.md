@@ -16,3 +16,6 @@ Update help when registry, controls, processing, limits or routes change. Review
 
 ## v0.9.7 update
 Three new application feature topics cover keyboard shortcuts, Quick launch/focus mode and discard protection (126 searchable entries total, 23 topics). The offline snapshot includes 35 assets. See productivity-guide.md for scope and limitations.
+
+## v0.9.8 quality audit
+Inventory remains 63 utility guides, 23 topics and 40 glossary entries. Updated CSV/response expansion and Unicode limits; clarified discard-protection exclusions. Reviewed examples and limitations against source; automated coverage and selected examples are checked, but an exhaustive browser replay of all documentation remains an acceptance task.

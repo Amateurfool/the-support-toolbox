@@ -1,11 +1,11 @@
 "use strict";
 window.toolboxCalculatorsUI={mount(root,id){
-root.replaceChildren();const c=window.toolboxCalculators;let alive=true;
+root.replaceChildren();const c=window.toolboxCalculators;let revision=0,alive=true;
 const make=(tag,txt,parent=root)=>{const el=document.createElement(tag);el.textContent=txt||"";parent.append(el);return el};
 const fields=make("div");fields.className="sql-controls";const notes=make("p");notes.className="muted";
 const actions=make("div");actions.className="actions";const status=make("p");status.setAttribute("role","status");const result=make("dl");result.className="calculator-results";const label=make("label","Calculation output");const output=make("textarea","",label);output.readOnly=true;output.rows=9;
 const controls=[], examples={};let calculate,refresh=()=>{};
-function invalidate(){result.replaceChildren();output.value="";status.textContent=""}
+function invalidate(){revision++;result.replaceChildren();output.value="";status.textContent=""}
 function field(key,name,example,options=null,initial=""){const l=make("label",name,fields),e=make(options?"select":"input","",l);if(options)for(const [v,t] of options){const o=make("option",t,e);o.value=v}e.value=initial;controls.push({e,l,initial});examples[key]=[e,example];e.addEventListener("input",()=>{invalidate();refresh()});e.addEventListener("change",()=>{invalidate();refresh()});return {value:()=>e.value,label:l,element:e}}
 const opts=a=>a.map(v=>[v,v]),sizeUnits=opts(Object.keys(c.units)),rateUnits=opts(Object.keys(c.rates));
 const n=(key,name,example)=>field(key,name,example),pick=(key,name,example,options,initial)=>field(key,name,example,options,initial);
@@ -27,7 +27,7 @@ const button=(name,fn)=>{const e=make("button",name,actions);e.type="button";e.a
 button("Calculate",()=>{invalidate();try{const rows=calculate();for(const [key,value] of rows){make("dt",key,result);make("dd",value,result)}output.value=rows.map(([key,value])=>key+": "+value).join("\n");status.textContent="Calculation complete. Numeric results are rounded for display."}catch(e){status.textContent=e.message}});
 button("Load example",()=>{for(const [e,v] of Object.values(examples))e.value=v;invalidate();refresh();controls[0]?.e.focus()});
 button("Reset",()=>{for(const {e,initial} of controls)e.value=initial;invalidate();refresh();controls[0]?.e.focus()});
-button("Copy output",async()=>{if(!output.value){status.textContent="Calculate a result first.";return}try{await navigator.clipboard.writeText(output.value);if(alive)status.textContent="Output copied."}catch{if(alive){output.focus();output.select();status.textContent="Clipboard unavailable; copy the selected text manually."}}});
+button("Copy output",async()=>{if(!output.value){status.textContent="Calculate a result first.";return}const run=revision;try{await navigator.clipboard.writeText(output.value);if(alive&&run===revision)status.textContent="Output copied."}catch{if(alive&&run===revision){output.focus();output.select();status.textContent="Clipboard unavailable; copy the selected text manually."}}});
 button("Export output",()=>{if(!output.value){status.textContent="Calculate a result first.";return}const url=URL.createObjectURL(new Blob([output.value],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="toolbox-"+id+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 refresh();return {destroy(){alive=false;for(const {e} of controls)e.value="";output.value="";root.replaceChildren()}}
 }};

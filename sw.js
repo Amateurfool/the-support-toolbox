@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="0.9.7";
+const VERSION="0.9.8";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -73,7 +73,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(asset==="index.html"&&!(await response.clone().text()).includes("Usability &amp; Productivity v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(asset==="index.html"&&!(await response.clone().text()).includes("Sitewide Quality Audit v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }

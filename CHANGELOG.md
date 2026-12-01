@@ -107,3 +107,11 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Add opt-in session-only discard protection for in-application navigation, reset and example replacement; retain transfer confirmation.
 - Improve empty copy/export and stale clipboard feedback for shared text workbenches.
 - Add three integrated help topics; update static cache to 35 assets while preserving accepted offline maintenance fixes.
+
+## v0.9.8 — Sitewide Quality Audit (release candidate)
+- Bound CSV record and support response expansion at a conservative 8-million code-unit budget.
+- Preserve BOM and reject invalid surrogate input for Base64/hex encoding; enforce JSON depth boundary.
+- Improve clipboard feedback in file inspection, structured service and calculator controllers; protect dialog close lifecycle.
+- Strengthen control borders and narrow viewport containment, label search instructions; request disabled browser text assistance for shared/service text fields.
+- Update privacy, architecture and help documentation; preserve application-only offline cache and maintenance fixes.
+- Extend test coverage to actual controller mount/reset/destroy in a simulated DOM and explicitly syntax-check sw.js.

@@ -37,8 +37,8 @@ window.toolboxHelp=(()=>{
   byId("help-clear").addEventListener("click",()=>{query.value="";filter.value=sections[0];refresh();query.focus()});
   more.addEventListener("click",()=>{limit+=24;render();if(more.hidden)query.focus()});
   byId("help-open").addEventListener("click",()=>open());
-  dialog.addEventListener("close",()=>{query.value="";results.replaceChildren();count.textContent="";more.hidden=true});
-  dialog.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();e.stopPropagation();query.focus()}});
+  dialog.addEventListener("close",()=>{if(dialog.open)return;query.value="";results.replaceChildren();count.textContent="";more.hidden=true});
+  dialog.addEventListener("keydown",e=>{if(!e.isComposing&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="k"){e.preventDefault();e.stopPropagation();query.focus()}});
  }
  init();
  return Object.freeze({search,context,open});

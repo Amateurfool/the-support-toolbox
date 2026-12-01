@@ -17,6 +17,7 @@ window.toolboxWorkbench = Object.freeze({
     const input = make("textarea", "", inputLabel);
     const outputLabel = make("label", "Output", right);
     const output = make("textarea", "", outputLabel); output.readOnly = true;
+    for(const field of [input,output]){field.autocomplete="off";field.spellcheck=false;field.setAttribute("autocapitalize","off");}
     const status = make("p"); status.setAttribute("role", "status");
     const actions = make("div"); actions.className = "actions";
     let revision = 0, alive = true;

@@ -2,7 +2,7 @@
 window.toolboxHelpTopics=Object.freeze([
   {"title":"Keyboard shortcuts","section":"Application features","body":"Ctrl/Command+K focuses directory search (or help search inside Help Centre). Ctrl/Command+Shift+K opens Quick launch. Arrow Up/Down selects a command and Enter launches it; Escape closes the dialog. Ctrl/Command+Enter invokes Process, Generate or Calculate on the active workbench when available. Alt+Shift+C copies output; Alt+Shift+R activates Reset. These act through the existing buttons, do not bypass security restrictions, and are inactive while dialogs are open. Browser or operating system shortcuts may take precedence."},
   {"title":"Quick launch and focus mode","section":"Application features","body":"Use Quick launch in the header to find all 63 utilities, directory and workspace views, Help Centre, Settings, theme, focus mode or keyboard shortcuts. Launching another utility or directory replaces the current workbench. Opening Help Centre or Settings, changing theme and toggling focus mode preserve it. Focus mode hides the navigation sidebar; Show navigation restores it. Use the Side-by-side layout toggle on eligible paired text workbenches; stacked is the default and narrow screens remain stacked. Structured forms, calculators and single-output utilities retain their specialised layout. These settings last only for the current page session."},
-  {"title":"Accidental data-loss protection","section":"Application features","body":"Enable Confirm before discarding changed workbench data in Settings for the current page session. When workbench fields have been edited, processed or populated by a transfer, navigation, reset, example loading and removal of checklist/timeline entries can require confirmation. Cancel retains current work; confirmed navigation clears it. The guard is deliberately conservative: reverting edits may still prompt. Connected transfers and preference import/reset retain their own confirmations. It does not protect against tab closure, browser reload, crashes, file replacement or all browser/autofill changes; it never saves or recovers data. No inputs, outputs, search terms or dirty-state details are persisted."},
+  {"title":"Accidental data-loss protection","section":"Application features","body":"Enable Confirm before discarding changed workbench data in Settings for the current page session. When workbench fields have been edited, processed or populated by a transfer, navigation, reset, example loading and removal of checklist/timeline entries can require confirmation. Cancel retains current work; confirmed navigation clears it. The guard is deliberately conservative: reverting edits may still prompt. Connected transfers and preference import/reset retain their own confirmations. It does not protect against tab closure, browser reload, crashes, file replacement, switching template/checklist options or all browser/autofill changes; it never saves or recovers data. No inputs, outputs, search terms or dirty-state details are persisted."},
   {
     "title": "Getting started",
     "section": "Application features",
@@ -16,7 +16,7 @@ window.toolboxHelpTopics=Object.freeze([
   {
     "title": "Data & File Tools",
     "section": "Category guides",
-    "body": "Eight utilities process JSON, CSV, XML, text lists, local file metadata and text encoding. Text processors accept up to one million UTF-16 units; shared import up to 5 MiB may exceed processor limits. CSV: 50,000 rows including header, 1,000 columns. Review data conversion and spreadsheet formula-like values."
+    "body": "Eight utilities process JSON, CSV, XML, text lists, local file metadata and text encoding. Text processors accept up to one million UTF-16 units; shared import up to 5 MiB may exceed processor limits. CSV: 50,000 rows including header, 1,000 columns; conservative 8-million code-unit record expansion budget. Review data conversion and spreadsheet formula-like values."
   },
   {
     "title": "Networking",
@@ -31,7 +31,7 @@ window.toolboxHelpTopics=Object.freeze([
   {
     "title": "Service Desk",
     "section": "Category guides",
-    "body": "Eight deterministic tools prepare support drafts, checklists, timelines and priorities. No ticket submission or external AI. Four report builders support plain text/Markdown, missing fields marked [Not provided]. Each field limited to 50,000 characters. Outputs are editable drafts."
+    "body": "Eight deterministic tools prepare support drafts, checklists, timelines and priorities. No ticket submission or external AI. Four report builders support plain text/Markdown, missing fields marked [Not provided]. Each field limited to 50,000 characters; response-template expansion limited to 8 million code units. Outputs are editable drafts."
   },
   {
     "title": "Developer Tools",
@@ -81,7 +81,7 @@ window.toolboxHelpTopics=Object.freeze([
   {
     "title": "Offline access and installation",
     "section": "Application features",
-    "body": "Open the canonical homepage online, wait for the application cache, then reload when ready. Settings reports verified readiness. Use Install Toolbox if offered or browser install/Add to Home Screen. Installation is optional. All utility modules and integrated help are included in the application cache. External links and updates require internet. Storage may be evicted; browser support varies."
+    "body": "Open the canonical homepage online, wait for the application cache, then reload when ready. Settings reports verified readiness. Use Install Toolbox if offered or browser install/Add to Home Screen. Installation is optional. All utility modules and integrated help are included in the 35-file application cache. External links and updates require internet. Storage may be evicted; browser support varies."
   },
   {
     "title": "Updates and cache recovery",

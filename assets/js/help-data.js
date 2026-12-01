@@ -52,13 +52,13 @@ window.toolboxHelpData=Object.freeze({
     "steps": "Choose delimiter; paste header-based CSV; optional search/sort by exact header; Process.",
     "example": "id,name\n1,Example\n2,Sample",
     "result": "Two records in JSON and a table preview (without filters).",
-    "limits": "Unique nonempty headers and consistent widths; preview 200 rows/10,000 cells. Sort is ascending text order."
+    "limits": "Unique nonempty headers and consistent widths; preview 200 rows/10,000 cells. Sort is ascending text order. CSV record expansion is bounded conservatively at 8 million UTF-16 units; split large datasets."
   },
   "csv-comparison": {
     "steps": "Enter first and second comma-separated datasets; choose unique key column; Process.",
     "example": "Key id. First CSV:\nid,name\n1,A\n\nSecond CSV:\nid,name\n1,B",
     "result": "JSON identifies the changed record.",
-    "limits": "Exact values; unique nonempty keys required. No fuzzy matching."
+    "limits": "Exact values; unique nonempty keys required. No fuzzy matching. CSV record expansion is bounded conservatively at 8 million UTF-16 units; split large datasets."
   },
   "xml-formatter-and-validator": {
     "steps": "Paste XML; select Validate and serialise or Indent element-only content; Process.",
@@ -70,7 +70,7 @@ window.toolboxHelpData=Object.freeze({
     "steps": "Choose source and output JSON/CSV/TSV; paste data and Process.",
     "example": "JSON to CSV: [{\"id\":1,\"name\":\"Example\"}]",
     "result": "Quoted CSV header and one data row.",
-    "limits": "Nested values rejected for tabular export. Formula-like values prefixed with apostrophe; may change data. Native JSON conversion may round numbers or collapse duplicate keys."
+    "limits": "Nested values rejected for tabular export. Formula-like values prefixed with apostrophe; may change data. Native JSON conversion may round numbers or collapse duplicate keys. CSV record expansion is bounded conservatively at 8 million UTF-16 units; split large datasets."
   },
   "list-and-data-cleaner": {
     "steps": "Paste lines; choose trim, duplicate/blank removal and optional sort; Process.",
@@ -88,7 +88,7 @@ window.toolboxHelpData=Object.freeze({
     "steps": "Select operation Base64, hexadecimal or URL component; paste text and Process.",
     "example": "Encode Base64: abc",
     "result": "YWJj",
-    "limits": "UTF-8 text only; invalid UTF-8 decoding rejected. Encoding is not encryption."
+    "limits": "UTF-8 text only; invalid UTF-8 decoding rejected. Encoding is not encryption. Base64/hex preserve a leading Unicode BOM and reject unpaired surrogate input."
   },
   "ip-address-and-subnet-calculator": {
     "steps": "Enter IPv4/CIDR or IPv4 and contiguous dotted netmask; Process.",
@@ -166,7 +166,7 @@ window.toolboxHelpData=Object.freeze({
     "steps": "Select a template; edit issue, details/next steps, sender and optional template; Generate.",
     "example": "Acknowledgement; issue: Example report export; sender: Support team.",
     "result": "Editable acknowledgement with placeholders substituted.",
-    "limits": "No email is sent; review before copying. Only supported placeholders substituted."
+    "limits": "No email is sent; review before copying. Only supported placeholders substituted. Expanded responses are limited to 8 million UTF-16 units; shorten repeated placeholders or values."
   },
   "troubleshooting-checklist": {
     "steps": "Add steps, mark completed and enter observations; Generate.",

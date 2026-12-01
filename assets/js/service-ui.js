@@ -1,10 +1,10 @@
 "use strict";
 window.toolboxServiceUI={mount(root,id){
-root.replaceChildren();const s=window.toolboxService;let alive=true;const make=(tag,text,parent=root)=>{const el=document.createElement(tag);el.textContent=text||"";parent.append(el);return el};
-const controls=make("div");controls.className="service-controls";const actions=make("div");actions.className="actions";const status=make("p");status.setAttribute("role","status");const label=make("label","Generated output (editable)");const out=make("textarea","",label);out.rows=16;
-const invalidate=()=>{out.value="";status.textContent=""};
+root.replaceChildren();const s=window.toolboxService;let alive=true,revision=0;const make=(tag,text,parent=root)=>{const el=document.createElement(tag);el.textContent=text||"";parent.append(el);return el};
+const controls=make("div");controls.className="service-controls";const actions=make("div");actions.className="actions";const status=make("p");status.setAttribute("role","status");const label=make("label","Generated output (editable)");const out=make("textarea","",label);out.rows=16;out.autocomplete="off";out.spellcheck=false;out.setAttribute("autocapitalize","off");out.addEventListener("input",()=>{revision++;status.textContent=""});
+const invalidate=()=>{revision++;out.value="";status.textContent=""};
 const button=(parent,name,fn)=>{const el=make("button",name,parent);el.type="button";el.addEventListener("click",fn);return el};
-function field(parent,name,{multi=false,options=null,value=""}={}){const l=make("label",name,parent),el=make(options?"select":multi?"textarea":"input","",l);if(options)for(const [v,t] of options){const o=make("option",t,el);o.value=v}el.value=value;el.addEventListener("input",invalidate);el.addEventListener("change",invalidate);return el}
+function field(parent,name,{multi=false,options=null,value=""}={}){const l=make("label",name,parent),el=make(options?"select":multi?"textarea":"input","",l);if(options)for(const [v,t] of options){const o=make("option",t,el);o.value=v}el.value=value;if(!options){el.autocomplete="off";el.spellcheck=false;el.setAttribute("autocapitalize","off")}el.addEventListener("input",invalidate);el.addEventListener("change",invalidate);return el}
 let generate,example,reset,transferInput=null;
 if(Object.hasOwn(s.definitions,id)){
 const def=s.definitions[id],inputs={};for(const f of def.fields)inputs[f.key]=field(controls,f.label,{multi:f.multi});if(id==="escalation-and-handover-builder")transferInput=inputs.findings;const format=field(controls,"Output format",{options:[["plain","Plain text"],["markdown","Markdown"]],value:"plain"});
@@ -26,10 +26,10 @@ make("p","Illustrative matrix only. Configure priorities to match your organisat
 generate=()=>s.priority(+impact.value,+urgency.value,cells.map(row=>row.map(el=>+el.value))).text;
 reset=()=>{impact.value=urgency.value="2";for(let i=0;i<3;i++)for(let j=0;j<3;j++)cells[i][j].value=String(s.defaultMatrix[i][j])};example=()=>{reset();impact.value="1";urgency.value="2"};
 }else throw Error("Unknown service desk utility");
-button(actions,"Generate",()=>{try{out.value=generate();status.textContent="Output generated. Review and edit before use."}catch(error){out.value="";status.textContent=error.message}});
+button(actions,"Generate",()=>{revision++;try{out.value=generate();status.textContent="Output generated. Review and edit before use."}catch(error){out.value="";status.textContent=error.message}});
 button(actions,"Load synthetic example",()=>{example();invalidate();controls.querySelector("input,select,textarea")?.focus()});
 button(actions,"Reset",()=>{reset();invalidate();controls.querySelector("input,select,textarea")?.focus()});
-button(actions,"Copy output",async()=>{if(!out.value){status.textContent="Generate or enter output first.";return}try{await navigator.clipboard.writeText(out.value);if(alive)status.textContent="Output copied."}catch{if(alive){out.focus();out.select();status.textContent="Clipboard unavailable; copy selected text manually."}}});
+button(actions,"Copy output",async()=>{if(!out.value){status.textContent="Generate or enter output first.";return}const run=revision;try{await navigator.clipboard.writeText(out.value);if(alive&&run===revision)status.textContent="Output copied."}catch{if(alive&&run===revision){out.focus();out.select();status.textContent="Clipboard unavailable; copy selected text manually."}}});
 button(actions,"Export output",()=>{if(!out.value){status.textContent="Generate or enter output first.";return}const url=URL.createObjectURL(new Blob([out.value],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="toolbox-"+id+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 return {acceptInput:transferInput?value=>{if(!alive)throw Error("Utility closed.");window.toolboxConnected.receive(transferInput,value,invalidate)}:undefined,destroy(){alive=false;for(const el of root.querySelectorAll("input,textarea,select")){if(el.type==="checkbox")el.checked=false;else el.value=""}root.replaceChildren()}}
 }};
