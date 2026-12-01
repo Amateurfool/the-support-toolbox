@@ -41,7 +41,7 @@ window.toolboxProductivity=(()=>{
   if(ctrl&&!e.shiftKey&&!e.altKey&&k==="enter")labels=["Process","Generate","Calculate"];
   else if(e.altKey&&e.shiftKey&&!ctrl&&k==="c")labels=["Copy output"];
   else if(e.altKey&&e.shiftKey&&!ctrl&&k==="r")labels=["Reset"];
-  if(labels&&activeRoot){e.preventDefault();action(labels);return true}return false;
+  if(labels&&activeRoot&&action(labels)){e.preventDefault();return true}return false;
  }
  function init(api){
   actions=api;commands=[...registry.filter(t=>t.status==="Available").map(t=>({label:t.name,group:t.category,keywords:t.keywords,discards:true,run:()=>actions.openTool(t)})),...api.categories.map(name=>({label:name,group:"Navigation",discards:true,run:()=>actions.navigate(name)})),{label:"Help Centre",group:"Application",run:()=>window.toolboxHelp.open()},{label:"Settings",group:"Application",run:()=>actions.settings()},{label:"Keyboard shortcuts",group:"Application",run:()=>window.toolboxHelp.open("Keyboard shortcuts","Application features")},{label:"Toggle focus mode",group:"Application",run:()=>{setFocus(!focused);focus.focus()}},{label:"Switch theme",group:"Application",run:()=>actions.theme()}];
@@ -51,5 +51,5 @@ window.toolboxProductivity=(()=>{
   focus.addEventListener("click",()=>setFocus(!focused));layout.addEventListener("click",()=>setLayout(!wide));guard.addEventListener("change",()=>{enabled=!!guard.checked});
   setFocus(false);setLayout(false);guard.checked=false;clear();
  }
- return Object.freeze({init,activate,clear,allow,key,findCommands,hasWork,modalOpen});
+ return Object.freeze({init,activate,clear,note,allow,key,findCommands,hasWork,modalOpen});
 })();
