@@ -1,3 +1,19 @@
 # Security and privacy
 
-Do not submit customer data, credentials or confidential logs in public issues. Report vulnerabilities privately using GitHub private vulnerability reporting if enabled. Tools must process input locally by default; external requests require explicit disclosure. The application deliberately stores theme, favourite/pinned/recent utility identifiers, collection names/membership, history preference and the offline-disabled flag locally. Productivity preferences are session-only. The versioned service worker caches fixed static application assets, not utility inputs or outputs. Do not use sensitive collection names. Browser-managed storage, clipboard, extensions, downloads and device memory are outside application control; secure erasure is not guaranteed. This preview has not undergone independent security testing. Hosting providers may log ordinary page requests. Never treat a SQL checker or redactor as a guarantee.
+The Support Toolbox is local-first and has not undergone independent security auditing. Formal accessibility assessment and real-device performance benchmarking are also outstanding. Automated regression and internal review are not independent certification.
+
+Use synthetic or authorised non-sensitive data unless your organisation has approved the application. Never enter live credentials or access tokens. Review results before using generated SQL, shell commands, redacted data or security findings. Heuristics, password-strength estimates and unverified JWT decoding are not guarantees or authoritative validation.
+
+See [Privacy](PRIVACY.md) for storage, hosting and offline behaviour, and [security guide](docs/security-guide.md) for tool-specific limitations.
+
+## Reporting a vulnerability
+
+Do not submit customer data, credentials, confidential logs, exploit details or sensitive screenshots in public issues. Use GitHub's private vulnerability reporting for this repository if enabled: https://github.com/Amateurfool/the-support-toolbox/security. If it is unavailable, seek a private contact channel with the maintainer; do not disclose sensitive details publicly. Include affected version, browser, synthetic reproduction steps, expected and actual behaviour, and potential impact. No response-time or support guarantee is made.
+
+## Supported versions
+
+The accepted production baseline is v0.9.8. v1.0.0-rc.1 is a preparation candidate until approved. No long-term security maintenance commitment is implied. Check the repository for current release status.
+
+## Development safeguards
+
+Keep processing local by default; external requests require explicit disclosure and review. No utility payload persistence or runtime caching. Maintain bounded inputs and outputs, scope-isolated static caches, explicit user actions and the existing security advisories. Use synthetic fixtures for tests. Browser-managed storage, clipboard, extensions, downloads and device memory are outside application control; secure erasure is not guaranteed.

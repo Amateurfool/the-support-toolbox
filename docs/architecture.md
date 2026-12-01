@@ -7,3 +7,6 @@ Static HTML, CSS and JavaScript with relative asset paths for both hosting platf
 
 ## Current application
 Help data, topics and UI provide 126 local help entries. `productivity.js` supplies session-only commands/layout/focus and opt-in discard protection. `connected.js` validates 15 explicit transfers without payload persistence. `sw.js` caches 35 assets per version and scope, including the regex worker. Canonical homepage precaching, strict redirect checks and scoped install diagnostics are retained from v0.9.5.1. No independent security or accessibility certification is claimed.
+
+## Release candidate
+No runtime engine, dependency, storage schema, service-worker policy, manifest identity or asset allowlist changes are planned in v1.0.0-rc.1. The footer, worker and offline interface version advance together. Repository-only documentation is not added to the offline snapshot. See [release preparation](release-v1.0.0-rc.1.md).
