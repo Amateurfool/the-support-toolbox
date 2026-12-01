@@ -1,6 +1,9 @@
 # Architecture
 
-Static HTML, CSS and JavaScript with relative asset paths for both hosting platforms. The registry separates catalogue metadata from future tool implementations. Render user text using textContent. Store preferences only, not tool inputs. No external libraries or network calls in the dashboard. Offline caching and installability are deferred until tested.
+Static HTML, CSS and JavaScript with relative asset paths for both hosting platforms. The registry provides catalogue metadata for 63 available utilities across eight categories. Render user text using textContent. Store preferences only, not tool inputs. No third-party runtime libraries or remote processing services. Service worker fetches a fixed allowlist of static application assets and supports optional PWA installation on supported browsers.
 
 ## Core Workbench
-`preferences.js` validates and stores utility IDs only; `workbench.js` mounts a text processor with ephemeral input/output and a destroy method. File imports are capped at 5 MiB. The demo is not a production utility. Browser origins maintain independent preferences.
+`preferences.js` validates and stores shortcut IDs, ordered collections and history preference; `workbench.js` mounts a text processor with ephemeral input/output and a destroy method. File imports are capped at 5 MiB. The demo is not a production utility. Browser origins maintain independent preferences.
+
+## Current application
+Help data, topics and UI provide 126 local help entries. `productivity.js` supplies session-only commands/layout/focus and opt-in discard protection. `connected.js` validates 15 explicit transfers without payload persistence. `sw.js` caches 35 assets per version and scope, including the regex worker. Canonical homepage precaching, strict redirect checks and scoped install diagnostics are retained from v0.9.5.1. No independent security or accessibility certification is claimed.
