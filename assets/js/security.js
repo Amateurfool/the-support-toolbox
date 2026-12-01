@@ -7,7 +7,14 @@ function webcrypto(){if(!globalThis.crypto?.subtle||!globalThis.crypto?.getRando
 function random(n){return webcrypto().getRandomValues(new Uint8Array(n))}
 function b64(a){let s="";for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function un64(s,max=140000){bound(s,max);if(!/^[A-Za-z0-9_-]*$/.test(s)||s.length%4===1)throw Error("Invalid base64url");const a=Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));if(b64(a)!==s)throw Error("Non-canonical base64url");return a}
-const patterns={email:/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,63}/g,phone:/\b07\d{3}[ -]?\d{6}\b|(?:\+44[ -]?7\d{3}[ -]?\d{6})\b/g,ip:/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,ticket:/\b(?:INC|REQ|BUG|TKT)-\d{1,20}\b/gi};
+// UK geographic (01/02) and 07-format numbers; bounded separators, no allocation lookup.
+const phoneSep=String.raw`[ \t\u00a0\u202f-]{0,3}`;
+const phoneDigits=n=>"(?:"+phoneSep+"\\d){"+n+"}";
+function phoneBody(){return "(?:1"+phoneDigits("8,9")+"|[27]"+phoneDigits(9)+")"}
+function phoneParens(trunk){const a=[];for(const first of ["1","2","7"]){for(const total of first==="1"?[10,9]:[10]){for(let n=2;n<=5;n++){a.push("\\("+trunk+first+"\\d{"+(n-1)+"}\\)"+phoneDigits(total-n))}}}return "(?:"+a.join("|")+")"}
+const phoneInternational="(?:\\+44|0044)"+phoneSep+"(?:\\(0\\)"+phoneSep+")?";
+const ukPhone=new RegExp("(?<![\\w+])(?:"+phoneInternational+"(?:"+phoneBody()+"|"+phoneParens("")+")|0"+phoneBody()+"|"+phoneParens("0")+")(?!\\w)","g");
+const patterns={email:/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,63}/g,phone:ukPhone,ip:/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,ticket:/\b(?:INC|REQ|BUG|TKT)-\d{1,20}\b/gi};
 function redact(input,selected=[],custom=[],pseudonym=false){bound(input);if(!Array.isArray(selected)||selected.some(k=>!Object.hasOwn(patterns,k))||!Array.isArray(custom)||custom.length>30)throw Error("Invalid selection (maximum 30 custom values)");const intervals=[];function add(start,end,kind){intervals.push({start,end,kind});if(intervals.length>20000)throw Error("Too many matches; use smaller input")}
 for(const k of new Set(selected)){const re=new RegExp(patterns[k].source,patterns[k].flags);for(const m of input.matchAll(re)){if(k==="ip"&&m[0].split(".").some(v=>+v>255))continue;add(m.index,m.index+m[0].length,k.toUpperCase())}}
 for(const value of new Set(custom)){bound(value,200);if(!value)continue;let i=0;while((i=input.indexOf(value,i))>=0){add(i,i+value.length,"CUSTOM");i+=1}}
