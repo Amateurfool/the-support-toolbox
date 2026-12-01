@@ -1,0 +1,87 @@
+name: RC1 approved release and hosting verification
+on:
+  push:
+    branches: ['operations/rc1-release-verification']
+    paths: ['.github/workflows/rc1-publication.yml']
+permissions:
+  contents: read
+jobs:
+  prerelease:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 28d033312448cd2eaba90f258123dc2cbe8427b7
+          persist-credentials: false
+      - name: Publish approved prerelease only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "28d033312448cd2eaba90f258123dc2cbe8427b7"
+          gh release create v1.0.0-rc.1 --target "28d033312448cd2eaba90f258123dc2cbe8427b7" --prerelease --title "The Support Toolbox v1.0.0-rc.1" --notes-file - <<'NOTES'
+          Feature-frozen release candidate for v1.0.0. Includes 63 operational utilities across eight categories, 126 help entries including 40 glossary terms, 82 quick-launch commands, 15 Connected Workbench routes and a 35-asset offline snapshot.
+          
+          Consistent release metadata and public documentation; no new utility processing features. Existing v0.9.8 corrections and v0.9.5.1 offline maintenance safeguards remain intact.
+          
+          Automated regression: 240/240 passed; JavaScript syntax validation passed. Actual browser acceptance on both production hosts remains pending.
+          
+          GPL v3. See README.md, PRIVACY.md, SECURITY.md, NOTICE.md and docs/offline-guide.md in the source archive. Use synthetic or authorised non-sensitive data unless organisationally approved; never enter live credentials or access tokens. Independent security auditing, formal accessibility assessment and real-device performance benchmarking remain outstanding. No certification or WCAG conformance claim.
+          NOTES
+          gh release view v1.0.0-rc.1 --json tagName,isPrerelease,isDraft,url,targetCommitish
+  verify-hosts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 28d033312448cd2eaba90f258123dc2cbe8427b7
+          persist-credentials: false
+      - name: Check exact approved application assets on both production hosts
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, json, urllib.request, time, hashlib
+          worker = pathlib.Path('sw.js').read_text()
+          paths = json.loads('[' + re.search(r'const ASSETS=Object.freeze\(\[(.*?)\]\);', worker, re.S).group(1) + ']')
+          assert len(paths) == 35
+          hosts = ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def check(host, path):
+              url = host if path == 'index.html' else host + path
+              with opener.open(urllib.request.Request(url, headers={'Cache-Control':'no-cache','User-Agent':'SupportToolbox-ReleaseVerification/1.0'}), timeout=15) as r:
+                  assert r.status == 200 and r.geturl() == url
+                  body = r.read()
+                  content_type = r.headers.get('Content-Type','').lower()
+                  suffix = pathlib.Path(path).suffix
+                  expected = {'.js': ('javascript','ecmascript'), '.html': ('text/html',), '.css': ('text/css',), '.json': ('json',), '.png': ('image/png',), '.webp': ('image/webp',)}[suffix]
+                  assert any(s in content_type for s in expected), content_type
+                  assert hashlib.sha256(body).digest() == hashlib.sha256(pathlib.Path(path).read_bytes()).digest(), 'byte mismatch'
+          failed = False
+          for host in hosts:
+              # Brief bounded retry of the canonical homepage while hosting builds finish.
+              for attempt in range(3):
+                  try:
+                      check(host, 'index.html')
+                      break
+                  except Exception as exc:
+                      print('Homepage readiness', host, attempt+1, str(exc), flush=True)
+                      if attempt < 2: time.sleep(10)
+              passed = 0
+              for path in paths + ['sw.js']:
+                  try:
+                      check(host,path)
+                      print('PASS',host,path,flush=True)
+                      passed += 1
+                  except Exception as exc:
+                      print('FAIL',host,path,str(exc),flush=True)
+              print('HOST RESULT',host,f'{passed}/36',flush=True)
+              failed |= passed != 36
+          if failed: raise SystemExit(1)
+          PY
