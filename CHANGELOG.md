@@ -91,3 +91,11 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Keep strict redirect rejection, credential omission, release/content-type validation, complete-snapshot installation, and scope-specific cache cleanup.
 - Report fixed error categories and static application asset paths in Settings and the developer console; no user payloads or persistent diagnostics.
 - Regression coverage for redirecting index.html hosts, both deployment scopes, and failed update diagnostics. Existing utilities, workspace and PWA configuration unchanged. Browser acceptance pending.
+
+## v0.9.6 — Integrated Help & Documentation (release candidate)
+
+- Add implementation-grounded purpose, usage, synthetic examples, expected results and limitations for all 63 utilities.
+- Add searchable local Help Centre, 20 topics and 40 glossary terms, including all 15 transfer routes.
+- Add collapsed contextual help, separate existing security warnings and non-destructive help dialog.
+- Advance offline cache version and allowlist to 34 assets; retain normal update lifecycle.
+- Add documentation coverage, example, search and navigation tests.

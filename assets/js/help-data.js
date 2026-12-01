@@ -1,0 +1,381 @@
+"use strict";
+window.toolboxHelpData=Object.freeze({
+  "sql-in-clause-generator": {
+    "steps": "Choose text/numeric values, newline/comma/tab delimiter, optional column; paste list and Process.",
+    "example": "Numeric, newline: 1001\n1002\n1001",
+    "result": "IN (1001, 1002)",
+    "limits": "Duplicates/empty entries removed; comma mode is not CSV parsing. Text apostrophes doubled. Review dialect and use parameterised application queries."
+  },
+  "sql-formatter": {
+    "steps": "Paste simple SQL and Process.",
+    "example": "select id from Customers",
+    "result": "SELECT and FROM keywords uppercased, with FROM on a new line.",
+    "limits": "Heuristic keyword casing and clause breaks; comments, backslashes and dollar quoting rejected. Not full SQL validation."
+  },
+  "sql-safety-checker": {
+    "steps": "Paste a statement and Process; review warnings.",
+    "example": "DELETE FROM Customers;",
+    "result": "Review warning for a potentially risky deletion.",
+    "limits": "Heuristic only; absence of warnings does not establish safety. Never executes SQL."
+  },
+  "sql-query-builder": {
+    "steps": "Select dialect; enter table, columns, optional equality filter, sort and row limit; Process.",
+    "example": "SQL Server; table Customers; columns *; row limit 10",
+    "result": "SELECT TOP (10) *\nFROM Customers;",
+    "limits": "SELECT only; simple unquoted identifiers and text equality values; other dialects use LIMIT. Review before use."
+  },
+  "sql-comparison": {
+    "steps": "Enter first SQL in Input and second in its dedicated field; choose exact or trim mode.",
+    "example": "SELECT id FROM A; versus SELECT id FROM B;",
+    "result": "A changed line is reported.",
+    "limits": "Line-position comparison, not semantic equivalence."
+  },
+  "sql-quick-reference": {
+    "steps": "Search a keyword or leave blank; Process.",
+    "example": "null",
+    "result": "Use IS NULL or IS NOT NULL, not = NULL.",
+    "limits": "Small built-in reference, not comprehensive dialect documentation."
+  },
+  "sql-snippet-library": {
+    "steps": "Search a template keyword; Process.",
+    "example": "count",
+    "result": "SELECT COUNT(*) FROM table_name;",
+    "limits": "Read-only examples; replace placeholders and review before using."
+  },
+  "json-formatter-and-validator": {
+    "steps": "Paste JSON; choose Format or Minify and Process.",
+    "example": "{\"id\":42,\"ok\":true}",
+    "result": "Readable indented JSON or compact JSON, according to mode.",
+    "limits": "Syntax only; duplicate keys not flagged or collapsed; preserves number/string tokens. Depth 100; formatted output limit 8 million characters."
+  },
+  "csv-viewer": {
+    "steps": "Choose delimiter; paste header-based CSV; optional search/sort by exact header; Process.",
+    "example": "id,name\n1,Example\n2,Sample",
+    "result": "Two records in JSON and a table preview (without filters).",
+    "limits": "Unique nonempty headers and consistent widths; preview 200 rows/10,000 cells. Sort is ascending text order."
+  },
+  "csv-comparison": {
+    "steps": "Enter first and second comma-separated datasets; choose unique key column; Process.",
+    "example": "Key id. First CSV:\nid,name\n1,A\n\nSecond CSV:\nid,name\n1,B",
+    "result": "JSON identifies the changed record.",
+    "limits": "Exact values; unique nonempty keys required. No fuzzy matching."
+  },
+  "xml-formatter-and-validator": {
+    "steps": "Paste XML; select Validate and serialise or Indent element-only content; Process.",
+    "example": "<root><item/></root>",
+    "result": "Well-formed XML serialisation.",
+    "limits": "Not XSD validation; DTDs/custom entities rejected. Indentation may change significant whitespace."
+  },
+  "data-format-converter": {
+    "steps": "Choose source and output JSON/CSV/TSV; paste data and Process.",
+    "example": "JSON to CSV: [{\"id\":1,\"name\":\"Example\"}]",
+    "result": "Quoted CSV header and one data row.",
+    "limits": "Nested values rejected for tabular export. Formula-like values prefixed with apostrophe; may change data. Native JSON conversion may round numbers or collapse duplicate keys."
+  },
+  "list-and-data-cleaner": {
+    "steps": "Paste lines; choose trim, duplicate/blank removal and optional sort; Process.",
+    "example": " A \nA\n\nB",
+    "result": "A\nB (default cleaning)",
+    "limits": "Case-sensitive deduplication; JavaScript text ordering; LF output."
+  },
+  "file-inspector": {
+    "steps": "Select a local file (up to 20 MiB); inspect result.",
+    "example": "Local text file containing abc (no newline).",
+    "result": "SHA-256 digest starts ba7816bf; size 3 bytes; first bytes 61 62 63.",
+    "limits": "Browser MIME and encoding indicators are not definitive. Not malware scanning; Web Crypto needs secure context."
+  },
+  "encoding-and-decoding": {
+    "steps": "Select operation Base64, hexadecimal or URL component; paste text and Process.",
+    "example": "Encode Base64: abc",
+    "result": "YWJj",
+    "limits": "UTF-8 text only; invalid UTF-8 decoding rejected. Encoding is not encryption."
+  },
+  "ip-address-and-subnet-calculator": {
+    "steps": "Enter IPv4/CIDR or IPv4 and contiguous dotted netmask; Process.",
+    "example": "192.0.2.10/24",
+    "result": "Network 192.0.2.0; broadcast 192.0.2.255; 254 conventional usable hosts.",
+    "limits": "IPv4 only; /31 point-to-point and /32 host-route conventions. Does not test reachability."
+  },
+  "url-and-uri-analyser": {
+    "steps": "Enter an absolute URL with scheme; Process.",
+    "example": "https://example.test:8443/path?id=42",
+    "result": "Host example.test, port 8443, path /path, query id=42.",
+    "limits": "Browser URL normalisation; up to 1,000 decoded query parameters. Userinfo omitted but other fields may contain secrets. No request."
+  },
+  "port-and-protocol-reference": {
+    "steps": "Search port, protocol or service; empty lists entries.",
+    "example": "1433",
+    "result": "Review the built-in matching SQL Server entry.",
+    "limits": "Curated default ports, not detection of running services."
+  },
+  "ip-address-analyser": {
+    "steps": "Enter one IPv4 or IPv6 address; Process.",
+    "example": "192.168.1.42",
+    "result": "IPv4, private-use classification.",
+    "limits": "Limited special-purpose range classification; no ownership, routing or geo-IP verification; zone IDs rejected."
+  },
+  "dns-record-inspector": {
+    "steps": "Paste supported dig answer lines or nslookup output; Process.",
+    "example": "example.test. 3600 IN A 192.0.2.1",
+    "result": "A record for example.test with TTL 3600 seconds.",
+    "limits": "No DNS lookup. Unsupported formats may need manual interpretation."
+  },
+  "log-analyser": {
+    "steps": "Paste logs; optionally filter by keyword, severity and timestamp prefix; Process.",
+    "example": "2026-01-01 10:00:00 ERROR Example failure",
+    "result": "One ERROR entry (with matching filters).",
+    "limits": "Heuristic line-based parsing; at most 5,000 shown. Multiline events may not be recognised."
+  },
+  "error-code-reference": {
+    "steps": "Search code and platform; Process.",
+    "example": "HTTP 404",
+    "result": "Review the matching Not Found entry.",
+    "limits": "Curated offline reference; actual cause depends on context."
+  },
+  "ping-and-traceroute-analyser": {
+    "steps": "Paste English-language ping/traceroute summaries and hops; Process.",
+    "example": "Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),",
+    "result": "Packet-loss summary of 25%.",
+    "limits": "Unknown fields remain unknown. Slow intermediate hops alone do not diagnose destination loss. No live probes."
+  },
+  "http-header-analyser": {
+    "steps": "Paste one HTTP header block; Process.",
+    "example": "HTTP/1.1 200 OK\nContent-Type: application/json",
+    "result": "Header report with Content-Type and contextual observations.",
+    "limits": "First block only; duplicate headers retained. Selected credentials redacted in output, not input. Not a security audit."
+  },
+  "system-information-analyser": {
+    "steps": "Paste colon-separated diagnostic information; Process.",
+    "example": "OS Name: Example OS\nSystem Type: x64-based PC",
+    "result": "Parsed field names and values.",
+    "limits": "Not hardware detection, a universal systeminfo parser or vulnerability scanning."
+  },
+  "bug-report-builder": {
+    "steps": "Fill summary, environment, steps, expected/actual behaviour, impact and evidence; Generate.",
+    "example": "Summary: Example export fails; actual: error on CSV export.",
+    "result": "Editable structured bug report with missing fields marked [Not provided].",
+    "limits": "Draft only; no ticket submission. Review evidence and remove secrets."
+  },
+  "incident-report-builder": {
+    "steps": "Fill incident summary, reference, time/zone, services, impact, status, investigation and actions; Generate.",
+    "example": "Summary: Example reporting outage; status: Investigating.",
+    "result": "Editable incident report.",
+    "limits": "Missing fields marked [Not provided]; no automatic incident verification."
+  },
+  "support-response-builder": {
+    "steps": "Select a template; edit issue, details/next steps, sender and optional template; Generate.",
+    "example": "Acknowledgement; issue: Example report export; sender: Support team.",
+    "result": "Editable acknowledgement with placeholders substituted.",
+    "limits": "No email is sent; review before copying. Only supported placeholders substituted."
+  },
+  "troubleshooting-checklist": {
+    "steps": "Add steps, mark completed and enter observations; Generate.",
+    "example": "Confirm affected service (complete); review logs (incomplete).",
+    "result": "1/2 completed, with outstanding action.",
+    "limits": "Maximum 100 steps; blank rows ignored. Session-only."
+  },
+  "incident-timeline-builder": {
+    "steps": "Add events with explicit ISO UTC offset or Z; Generate.",
+    "example": "2026-01-01T11:10:00+01:00 — Example reproduced; 2026-01-01T10:00:00Z — Reported.",
+    "result": "Reported at 10:00 UTC before reproduction at 10:10 UTC.",
+    "limits": "Maximum 100 events; equal timestamps preserve order; no inference of missing zone."
+  },
+  "escalation-and-handover-builder": {
+    "steps": "Fill issue, teams, priority, impact, findings, actions, next steps and deadline; Generate.",
+    "example": "Issue: Example export fails; findings: reproduced in test.",
+    "result": "Editable handover with investigation and evidence section.",
+    "limits": "Use agreed local priorities and review before sharing. Connected redaction outputs enter findings only."
+  },
+  "knowledge-base-article-builder": {
+    "steps": "Enter audience, symptoms, cause, prerequisites, resolution, verification and fallback; Generate.",
+    "example": "Article title: Example export troubleshooting; steps: Verify filters.",
+    "result": "Editable structured article.",
+    "limits": "Draft only; verify procedures and review markup before publishing."
+  },
+  "incident-priority-calculator": {
+    "steps": "Choose impact and urgency; optionally adjust P1–P5 matrix; Generate.",
+    "example": "Default matrix: high impact, medium urgency.",
+    "result": "P2 (High).",
+    "limits": "Illustrative policy, not universal priority/SLA. Follow organisational rules."
+  },
+  "text-comparison": {
+    "steps": "Enter original and modified text; select exact or trim; Process.",
+    "example": "Original: port=8080; modified: port=8443",
+    "result": "One modification.",
+    "limits": "LCS line alignment; 1,000 lines and 200,000 code units per side. Preview 250 rows; modifications heuristic."
+  },
+  "regular-expression-tester": {
+    "steps": "Enter pattern, flags, match/replace mode and text; Process.",
+    "example": "Pattern: \\d+ ; flags: g; text: Order 123",
+    "result": "Match 123.",
+    "limits": "JavaScript syntax; worker deadline 2 seconds; pattern 2,000, text 50,000, replacement 1,000 characters; up to 500 displayed matches."
+  },
+  "html-formatter-and-inspector": {
+    "steps": "Choose inspect or format supported markup; paste HTML; Process.",
+    "example": "Inspect: <div><br></div>",
+    "result": "Lexical tag structure report.",
+    "limits": "No rendering or resource loading. Not full HTML validation; unsupported elements/mixed text may be rejected. Formatting changes whitespace."
+  },
+  "css-formatter-and-minifier": {
+    "steps": "Choose format/minify; paste simple flat rules; Process.",
+    "example": "Minify: a { color: red; }",
+    "result": "Compact rule for selector a.",
+    "limits": "No strings, comments, functions, escapes, custom properties or at-rules. Not a full CSS parser."
+  },
+  "javascript-formatter": {
+    "steps": "Paste supported physical lines; Process.",
+    "example": "if (ready) {\nconst message = \"Ready\";\n}",
+    "result": "Indented statement inside the braces.",
+    "limits": "No execution or syntax validation. Slash characters, backticks and unsupported strings/continuations rejected; 50,000 characters."
+  },
+  "uuid-and-guid-generator": {
+    "steps": "Enter quantity 1–1,000; Process.",
+    "example": "Quantity: 1",
+    "result": "One random version 4 UUID.",
+    "limits": "Web Crypto randomness; no uniqueness guarantee. Not a password generator."
+  },
+  "number-base-converter": {
+    "steps": "Choose input base; enter signed integer without prefix; Process.",
+    "example": "Decimal: 42",
+    "result": "Binary 101010, octal 52, decimal 42, hexadecimal 2A.",
+    "limits": "BigInt integer conversion only; input limited to 2,048 characters."
+  },
+  "text-transformation-toolkit": {
+    "steps": "Choose transformation (case, whitespace, JSON string escaping or counts); Process.",
+    "example": "Uppercase: Example text",
+    "result": "EXAMPLE TEXT",
+    "limits": "Counts code points, UTF-16 units, whitespace-separated words and physical lines, not grapheme clusters."
+  },
+  "command-reference": {
+    "steps": "Search platform, command or purpose; Process.",
+    "example": "PowerShell service",
+    "result": "Review matching built-in command examples.",
+    "limits": "Small reference; never executes commands. Run only on authorised systems after review."
+  },
+  "git-command-builder": {
+    "steps": "Choose command; enter branch name or log count if needed; Process.",
+    "example": "Status",
+    "result": "git status",
+    "limits": "Commands are text only; fetch uses network if run manually; switch changes working tree. Restricted branch names."
+  },
+  "timestamp-converter": {
+    "steps": "Choose Unix seconds/milliseconds or ISO with zone; enter value; Calculate.",
+    "example": "Unix seconds: 0",
+    "result": "UTC 1970-01-01T00:00:00.000Z; milliseconds 0; local display depends on browser.",
+    "limits": "Integer epochs only; ISO fractional seconds up to 3 digits. Explicit offsets required."
+  },
+  "data-storage-converter": {
+    "steps": "Enter amount and storage unit; Calculate.",
+    "example": "1 GiB",
+    "result": "1,073,741,824 bytes.",
+    "limits": "Decimal and binary units differ; all quantities represent bytes."
+  },
+  "file-transfer-calculator": {
+    "steps": "Enter file size, bit rate and efficiency; Calculate.",
+    "example": "100 MB; 100 Mbps; 100% efficiency",
+    "result": "8 seconds.",
+    "limits": "Constant throughput estimate; no latency, setup or congestion modelling."
+  },
+  "bandwidth-calculator": {
+    "steps": "Enter connections, per-connection rate, active fraction and headroom; Calculate.",
+    "example": "10 connections × 2 Mbps; 50% active; 20% headroom",
+    "result": "10 Mbps active demand; 12 Mbps recommendation; 20 Mbps all-active peak.",
+    "limits": "Recommendation is not guaranteed peak capacity."
+  },
+  "storage-capacity-calculator": {
+    "steps": "Enter current size, monthly growth, months, daily retained data, retention days and headroom; Calculate.",
+    "example": "100 GB, 0% growth, 1 month, 1 GB/day, 10 days, 0% headroom",
+    "result": "110 GB recommended.",
+    "limits": "Separate retention pool; do not double-count retained data. Growth non-negative."
+  },
+  "date-and-time-calculator": {
+    "steps": "Choose elapsed difference or offset; enter ISO dates with explicit zones and fixed duration; Calculate.",
+    "example": "2026-01-01T00:00:00Z to 2026-01-02T00:00:00Z",
+    "result": "24 hours / 1 day.",
+    "limits": "Fixed 24-hour days and 7-day weeks, not civil calendar arithmetic."
+  },
+  "uptime-and-sla-calculator": {
+    "steps": "Enter period days, target percentage and actual downtime; Calculate.",
+    "example": "30 days, 99.9%, 0 downtime",
+    "result": "43.2 minutes permitted downtime; 100% achieved.",
+    "limits": "All downtime counts; no contractual exclusions or weighting."
+  },
+  "percentage-calculator": {
+    "steps": "Choose calculation mode and enter values; Calculate.",
+    "example": "Percent of: 20% of 150",
+    "result": "30.",
+    "limits": "Change uses absolute initial value; symmetric difference uses mean absolute values. Zero denominators rejected."
+  },
+  "raid-capacity-calculator": {
+    "steps": "Choose RAID level, number of equal active disks and capacity; Calculate.",
+    "example": "RAID 5; 4 disks × 2 TB",
+    "result": "6 TB theoretical usable; 8 TB raw.",
+    "limits": "No filesystem, metadata or spare overhead. RAID is not backup."
+  },
+  "screen-resolution-calculator": {
+    "steps": "Enter pixel width/height and diagonal inches; Calculate.",
+    "example": "1920 × 1080; 24 inches",
+    "result": "16:9; 2,073,600 pixels; approximately 91.8 PPI.",
+    "limits": "Square pixels and active diagonal assumed."
+  },
+  "data-redaction-tool": {
+    "steps": "Paste synthetic text; choose email, UK phone, IPv4, ticket patterns and custom literal values; Process.",
+    "example": "customer@example.com; 020 7946 0123",
+    "result": "Selected email and phone values replaced with redaction markers.",
+    "limits": "Pattern-based, incomplete; 01/02/07 formats, not all numbers; credentials, names, IPv6 and metadata may remain. 100,000 code units."
+  },
+  "password-generator": {
+    "steps": "Choose length 12–128 and character sets; Generate.",
+    "example": "24 characters; all sets selected.",
+    "result": "Random 24-character password including each selected set.",
+    "limits": "Visible output; explicit copy, no file export. Use approved password manager; no live credentials on unaudited site."
+  },
+  "password-strength-estimator": {
+    "steps": "Enter a synthetic password; Process.",
+    "example": "ExamplePassword123456",
+    "result": "Limited observations on length, character types and obvious patterns.",
+    "limits": "No breach lookup, entropy score or cracking-time estimate; no assurance of strength."
+  },
+  "hash-generator": {
+    "steps": "Select text/file and SHA-256/384/512; Process.",
+    "example": "SHA-256, text abc",
+    "result": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "limits": "Text max 100,000 UTF-8 bytes; files 20 MiB. Not password hashing or authenticity verification."
+  },
+  "hash-comparison-tool": {
+    "steps": "Paste expected and actual SHA-2 hexadecimal digests; Process.",
+    "example": "Same valid SHA-256 digest in both fields.",
+    "result": "Matching digest.",
+    "limits": "Case-insensitive, trims outer whitespace; obtain trusted expected digest. Match is not publisher authentication."
+  },
+  "text-encryption-and-decryption": {
+    "steps": "Choose encrypt/decrypt, enter synthetic text or supported envelope and passphrase; Process.",
+    "example": "Encrypt: Synthetic example message; passphrase: synthetic-example-only",
+    "result": "Versioned JSON envelope with salt, IV and ciphertext; decrypt with same passphrase.",
+    "limits": "AES-256-GCM/PBKDF2-HMAC-SHA-256, 600,000 iterations; no recovery. 100,000 UTF-8 bytes; passphrase at least 12 code points, max 1,024 bytes. Not audited."
+  },
+  "jwt-inspector": {
+    "steps": "Paste synthetic compact three-part token; Process.",
+    "example": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJleGFtcGxlIn0.",
+    "result": "Unverified header and payload showing example subject.",
+    "limits": "No signature, issuer, audience or trust validation; not JWE. Never enter live tokens."
+  },
+  "security-header-checker": {
+    "steps": "Paste single HTTP response header block; Process.",
+    "example": "HTTP/1.1 200 OK\nX-Content-Type-Options: nosniff",
+    "result": "Observations on selected headers, including nosniff.",
+    "limits": "No live request, TLS test, complete policy parser or security guarantee."
+  },
+  "data-anonymisation-tool": {
+    "steps": "Paste synthetic text, choose matching patterns and literals; Process.",
+    "example": "customer@example.com repeated twice.",
+    "result": "Same document-local email pseudonym for identical matches.",
+    "limits": "Pseudonymisation only; no persistent mapping, possible re-identification. Same coverage limits as redaction."
+  },
+  "security-and-privacy-checklist": {
+    "steps": "Select logs, tickets or file-sharing template; mark checks and enter notes; Process.",
+    "example": "Diagnostic logs template; check reviewed steps.",
+    "result": "Completion count, checklist and notes.",
+    "limits": "Not an automatic audit or compliance assurance; manually inspect data before sharing."
+  }
+});

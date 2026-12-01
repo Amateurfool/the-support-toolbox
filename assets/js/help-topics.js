@@ -1,0 +1,265 @@
+"use strict";
+window.toolboxHelpTopics=Object.freeze([
+  {
+    "title": "Getting started",
+    "section": "Application features",
+    "body": "Home introduces the Toolbox. Search all utilities from Home or All tools; category searches are scoped. Ctrl/⌘+K focuses utility search. Open a utility, enter authorised or synthetic data, then select Process, Generate or Calculate as appropriate. Reset or leave to clear tool fields. Copy and export are explicit; review output before using it."
+  },
+  {
+    "title": "Database & SQL",
+    "section": "Category guides",
+    "body": "Seven SQL tools prepare, format, compare and review SQL or provide reference examples. No database connection or execution. Text limit 500,000 UTF-16 code units. Use approved database tooling, parameterised queries and least privilege."
+  },
+  {
+    "title": "Data & File Tools",
+    "section": "Category guides",
+    "body": "Eight utilities process JSON, CSV, XML, text lists, local file metadata and text encoding. Text processors accept up to one million UTF-16 units; shared import up to 5 MiB may exceed processor limits. CSV: 50,000 rows including header, 1,000 columns. Review data conversion and spreadsheet formula-like values."
+  },
+  {
+    "title": "Networking",
+    "section": "Category guides",
+    "body": "Five tools analyse supplied addresses, URLs, port references and pasted DNS records. No network probes, live DNS or ownership lookups. Input limit 500,000 UTF-16 code units. Run example commands separately only on authorised systems."
+  },
+  {
+    "title": "Diagnostics",
+    "section": "Category guides",
+    "body": "Five utilities interpret pasted logs, error codes, ping/traceroute, HTTP headers and system information. Heuristics and curated references are not proof of a cause. Input limit 500,000 UTF-16 code units. Review sensitive input and output."
+  },
+  {
+    "title": "Service Desk",
+    "section": "Category guides",
+    "body": "Eight deterministic tools prepare support drafts, checklists, timelines and priorities. No ticket submission or external AI. Four report builders support plain text/Markdown, missing fields marked [Not provided]. Each field limited to 50,000 characters. Outputs are editable drafts."
+  },
+  {
+    "title": "Developer Tools",
+    "section": "Category guides",
+    "body": "Ten tools compare, transform or inspect source text and generate identifiers or command text. No source or shell execution. General limit 200,000 UTF-16 units unless specified; regex is isolated in a worker. Review output and limitations."
+  },
+  {
+    "title": "Calculators",
+    "section": "Category guides",
+    "body": "Ten local calculators use finite decimal input, per-field validation and JavaScript double precision, displaying up to 12 significant digits for non-integers. Results are estimates when assumptions apply; extreme values may lose precision. Date inputs need explicit offsets."
+  },
+  {
+    "title": "Security & Privacy",
+    "section": "Category guides",
+    "body": "Ten security utilities process authorised/synthetic inputs locally. No independent audit; never enter production credentials or live tokens. Redaction and pseudonymisation are incomplete; hashes are not authentication and JWT claims are unverified. Approved tools are required for sensitive real-world workflows."
+  },
+  {
+    "title": "Connected Workbench",
+    "section": "Application features",
+    "body": "Process and review output; choose an allowlisted destination and confirm Send output to…. Destination opens with fresh input and no automatic processing. Cancel retains source; confirming clears it. No transfer history or persistent payload. Delivery failure after navigation loses the source; review and reduce oversized output first."
+  },
+  {
+    "title": "Diagnostic escalation workflow",
+    "section": "Workflow guides",
+    "body": "Process synthetic logs in Log Analyser. Send output to Data Redaction Tool and confirm. Review and process redaction, checking remaining sensitive information. Send output to Escalation and Handover Builder. Investigation and evidence is populated; complete other fields manually and generate a reviewed draft."
+  },
+  {
+    "title": "SQL preparation workflow",
+    "section": "Workflow guides",
+    "body": "Build a basic SELECT in SQL Query Builder. Send output to SQL Formatter, process and review. Send formatted output to SQL Safety Checker, process and inspect heuristic warnings. Alternatively transfer directly to the checker. Never execute SQL merely because the checker reports no warning."
+  },
+  {
+    "title": "CSV preparation workflow",
+    "section": "Workflow guides",
+    "body": "In CSV Viewer choose delimiter, paste a header-based dataset and process. Output is JSON records, not CSV. Send output to Data Format Converter, whose initial source is JSON and target CSV; review options and process. If required, send the converted text to Data Redaction Tool and review every replacement."
+  },
+  {
+    "title": "All connected routes",
+    "section": "Workflow guides",
+    "body": "SQL Query Builder → SQL Formatter / SQL Safety Checker; SQL Formatter → SQL Safety Checker; List and Data Cleaner → SQL IN Clause Generator / Data Redaction Tool; CSV Viewer → Data Format Converter / Data Redaction Tool; Data Format Converter, JSON Formatter and Validator, Log Analyser, System Information Analyser, HTTP Header Analyser and DNS Record Inspector → Data Redaction Tool; Data Redaction Tool and Data Anonymisation Tool → Escalation and Handover Builder. Only these 15 routes are supported. Limits: 50,000 escalation, 100,000 redaction, 500,000 SQL, 1,000,000 converter code units."
+  },
+  {
+    "title": "Personal Workspace",
+    "section": "Application features",
+    "body": "Pin up to 12 utilities independently of favourites; reorder each list. My collections supports up to 12 named collections with up to 63 utility shortcuts each. Names 1–40 characters, case-insensitively unique; never put secrets in names. Recent tools stores ten unique IDs; disable to clear and stop recording. Settings can export or import a versioned JSON preference backup (64 KiB maximum); import replaces preferences and theme after confirmation. Reset retains theme. Preferences are per browser origin."
+  },
+  {
+    "title": "Offline access and installation",
+    "section": "Application features",
+    "body": "Open the canonical homepage online, wait for the application cache, then reload when ready. Settings reports verified readiness. Use Install Toolbox if offered or browser install/Add to Home Screen. Installation is optional. All utility modules and integrated help are included in the application cache. External links and updates require internet. Storage may be evicted; browser support varies."
+  },
+  {
+    "title": "Updates and cache recovery",
+    "section": "Troubleshooting",
+    "body": "Check for updates online in Settings. A new version waits until all Toolbox tabs and installed windows close; no forced refresh. Reload clears unsaved work. If assets are missing, reconnect, remove offline cache, close all tabs/windows, reopen online and enable offline access. If UI fails to load, unregister service worker and delete only Toolbox caches in browser site tools. Clearing all site data may also erase preferences; export first if possible."
+  },
+  {
+    "title": "Privacy and security",
+    "section": "Application features",
+    "body": "Use synthetic or authorised non-sensitive data unless your organisation approves the tool. No accounts, external processing or deliberate storage of utility inputs/outputs. Preferences and offline-disabled flag are stored locally; fixed application assets cached. Hosting logs, browser extensions, clipboard, downloaded files, device access and browser/OS memory are outside application control. Secure erasure cannot be guaranteed. Independent testing remains outstanding."
+  },
+  {
+    "title": "Input errors and missing results",
+    "section": "Troubleshooting",
+    "body": "Check the selected mode, required fields, supported format and size limits. Shared text import accepts up to 5 MiB but tool limits may be smaller. Structured report tools use dedicated fields, not file imports. Regex can time out; simplify the pattern and reduce input. Browser clipboard or crypto may be restricted; use authorised alternatives. No matching reference entry does not establish that a code or port is invalid."
+  },
+  {
+    "title": "Backups and storage restrictions",
+    "section": "Troubleshooting",
+    "body": "Export preference JSON before resetting or clearing site data. Backups contain theme, shortcut IDs, collection names and history settings, not utility payloads; they are not encrypted. Invalid imports do not alter preferences. If local storage is blocked, changes may be session-only. Separate hosting origins do not automatically share settings."
+  }
+]);
+window.toolboxGlossary=Object.freeze([
+  {
+    "title": "SQL",
+    "body": "Structured Query Language; the Toolbox generates and reviews text but never executes it."
+  },
+  {
+    "title": "IN clause",
+    "body": "SQL condition matching a value against a list."
+  },
+  {
+    "title": "JSON",
+    "body": "JavaScript Object Notation, a structured text data format."
+  },
+  {
+    "title": "CSV",
+    "body": "Comma-separated values; tabular text with quoted fields."
+  },
+  {
+    "title": "TSV",
+    "body": "Tab-separated values."
+  },
+  {
+    "title": "XML",
+    "body": "Extensible Markup Language; well-formedness differs from schema validation."
+  },
+  {
+    "title": "DTD",
+    "body": "Document type definition; rejected by the XML utility."
+  },
+  {
+    "title": "XSD",
+    "body": "XML Schema Definition; not validated by the XML tool."
+  },
+  {
+    "title": "UTF-8",
+    "body": "Unicode character encoding using variable-length bytes."
+  },
+  {
+    "title": "UTF-16 code unit",
+    "body": "16-bit unit used for JavaScript string length; not necessarily a whole character."
+  },
+  {
+    "title": "CIDR",
+    "body": "Classless Inter-Domain Routing; slash prefix identifies network bits."
+  },
+  {
+    "title": "IPv4",
+    "body": "32-bit Internet Protocol address."
+  },
+  {
+    "title": "IPv6",
+    "body": "128-bit Internet Protocol address."
+  },
+  {
+    "title": "DNS",
+    "body": "Domain Name System; translates names and provides other records."
+  },
+  {
+    "title": "TTL",
+    "body": "Time to live; DNS cache lifetime in seconds."
+  },
+  {
+    "title": "TCP",
+    "body": "Transmission Control Protocol, a connection-oriented transport."
+  },
+  {
+    "title": "UDP",
+    "body": "User Datagram Protocol, a datagram transport."
+  },
+  {
+    "title": "HTTP",
+    "body": "Hypertext Transfer Protocol; request/response communication."
+  },
+  {
+    "title": "CORS",
+    "body": "Cross-Origin Resource Sharing; browser access policy for cross-origin requests."
+  },
+  {
+    "title": "HSTS",
+    "body": "HTTP Strict Transport Security; instructs supporting browsers to use HTTPS."
+  },
+  {
+    "title": "CSP",
+    "body": "Content Security Policy; controls permitted content sources and related behaviour."
+  },
+  {
+    "title": "UTC",
+    "body": "Coordinated Universal Time."
+  },
+  {
+    "title": "Unix timestamp",
+    "body": "Elapsed seconds (or milliseconds when explicitly selected) since the Unix epoch."
+  },
+  {
+    "title": "Regex",
+    "body": "Regular expression; a text matching pattern."
+  },
+  {
+    "title": "UUID / GUID",
+    "body": "Universally/globally unique identifier; v4 uses random bits, not guaranteed unique."
+  },
+  {
+    "title": "SHA-2",
+    "body": "Family of cryptographic hash functions, including SHA-256/384/512."
+  },
+  {
+    "title": "Hash digest",
+    "body": "Fixed-length result of a hash function; matching is not authentication."
+  },
+  {
+    "title": "AES-GCM",
+    "body": "Authenticated encryption using AES in Galois/Counter Mode."
+  },
+  {
+    "title": "PBKDF2",
+    "body": "Password-Based Key Derivation Function 2; derives key material from passphrase and salt."
+  },
+  {
+    "title": "JWT",
+    "body": "JSON Web Token; decoded claims are not necessarily verified or trusted."
+  },
+  {
+    "title": "PII",
+    "body": "Personally identifiable information; pattern-based redaction cannot find all of it."
+  },
+  {
+    "title": "Pseudonymisation",
+    "body": "Replacing identifiers with substitutes; does not necessarily make data anonymous."
+  },
+  {
+    "title": "SLA",
+    "body": "Service-level agreement; availability calculations here do not model contract exclusions."
+  },
+  {
+    "title": "RAID",
+    "body": "Redundant Array of Independent Disks; not a backup."
+  },
+  {
+    "title": "PPI",
+    "body": "Pixels per inch."
+  },
+  {
+    "title": "GiB / GB",
+    "body": "Gibibyte (2^30 bytes) versus gigabyte (10^9 bytes)."
+  },
+  {
+    "title": "Mbps",
+    "body": "Megabits per second, decimal network rate."
+  },
+  {
+    "title": "PWA",
+    "body": "Progressive Web App; browser-supported installation and offline functionality."
+  },
+  {
+    "title": "Service worker",
+    "body": "Background browser script that can intercept scoped requests and serve cached assets."
+  },
+  {
+    "title": "Cache Storage",
+    "body": "Browser storage for request/response pairs; Toolbox caches only listed application assets."
+  }
+]);
