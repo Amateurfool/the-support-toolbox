@@ -56,3 +56,6 @@ Data & File Tools v0.4.0 accepted. User confirmed 40/40 browser checks passed on
 
 ## Stage 5 — pending browser acceptance
 Verify both hosts: v0.5.0 footer, 30 directory entries, five Networking and five Diagnostics tools; IPv4 CIDR/netmask and /31,/32,/0 boundaries; invalid addresses and masks; IPv6 compression and classification; URL components, repeated parameters and credential omission; port and error references; dig and Windows nslookup records; log filtering and severity; Windows and Linux ping summaries, less-than values, traceroute timeout hops; HTTP duplicate headers, credential redaction and contextual warnings; system report fields; examples and commands; reset, navigation, import/export, copy, themes, responsive layout, keyboard focus, favourites/recent, SQL and data regressions, no active requests or input persistence. Record actual user-reported checks after deployment.
+
+### Stage 5 acceptance — 2026-12-01
+Networking & Diagnostics v0.5.0 accepted. User confirmed 50/50 browser checks passed on GitHub Pages and 50/50 on Cloudflare Pages (100 total). Pre-release workflow 46658093400 passed 70 regression tests and syntax validation. Release merge a8b8c7910750f4d98a3dfa143cd29b4eb3b0d3c1. Browser results are user-reported, not independently reproduced. Diagnostic and reference limitations remain applicable. Stage 5 closed.
