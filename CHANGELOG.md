@@ -13,3 +13,8 @@
 - Local favourites and recent history, keyword search and keyboard shortcut.
 - Settings and reusable text workbench with local import/export, copy and reset.
 - Synthetic uppercase demonstration and CI regression tests.
+
+## 0.2.1 — Branding update
+- Approved logo in dashboard, error page and README.
+- Responsive branding, favicon and manifest icons.
+- No utility processing changes.
