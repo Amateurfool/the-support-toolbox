@@ -32,7 +32,7 @@ function send({source,destination,readOutput,confirm,deliver}){
 }
 function receive(field,value,invalidate){
  if(typeof value!=="string"||!value.trim()||!field||field.value!=="")throw Error("Destination input is unavailable or not empty.");
- field.value=value;invalidate();field.focus();
+ field.value=value;if(field.value!==value){field.value="";invalidate();throw Error("Destination could not preserve text exactly.");}invalidate();field.focus();
 }
 function mount(panel,{source,registry,readOutput,confirm,deliver}){
  panel.replaceChildren();const options=destinations(source).map(id=>registry.find(t=>t.id===id&&t.status==="Available")).filter(Boolean);
