@@ -18,3 +18,6 @@ Cache storage can be unavailable or evicted, browser support varies, initial onl
 
 ## Release maintenance
 For each application release update VERSION in sw.js and offline-ui.js, the HTML footer marker checked by install (adjust its release name when needed), and ASSETS for any new scripts, CSS, images or worker dependencies. Do not modify the service worker without changing the cache version. Run the regression suite and test both hosts in an actual browser with network disconnected, including first install, update with multiple open tabs, cache removal/re-enable, installation where supported, all utility families and worker-dependent Regex Tester.
+
+## v0.9.6 help update
+The new release advances both worker and interface version to 0.9.6 and adds help-data.js, help-topics.js and help-ui.js to the allowlist (34 assets). The release marker is Integrated Help &amp; Documentation v0.9.6 in HTML source. All other cache policies and normal waiting lifecycle remain unchanged. Close all Toolbox tabs and installed windows to activate the prepared update; confirm 34/34 before disconnecting.
