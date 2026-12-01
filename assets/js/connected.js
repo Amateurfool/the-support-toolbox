@@ -1,0 +1,50 @@
+"use strict";
+(function(root){
+const routes=Object.freeze({
+ "sql-query-builder":["sql-formatter","sql-safety-checker"],
+ "sql-formatter":["sql-safety-checker"],
+ "list-and-data-cleaner":["sql-in-clause-generator","data-redaction-tool"],
+ "csv-viewer":["data-format-converter","data-redaction-tool"],
+ "data-format-converter":["data-redaction-tool"],
+ "json-formatter-and-validator":["data-redaction-tool"],
+ "log-analyser":["data-redaction-tool"],
+ "system-information-analyser":["data-redaction-tool"],
+ "http-header-analyser":["data-redaction-tool"],
+ "dns-record-inspector":["data-redaction-tool"],
+ "data-redaction-tool":["escalation-and-handover-builder"],
+ "data-anonymisation-tool":["escalation-and-handover-builder"]
+});
+for(const v of Object.values(routes))Object.freeze(v);
+const limits=Object.freeze({"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
+const fields=Object.freeze({"escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
+function destinations(source){return Object.hasOwn(routes,source)?routes[source]:[]}
+function validate(source,destination,value){
+ if(!destinations(source).includes(destination)||!Object.hasOwn(limits,destination))throw Error("Unsupported transfer.");
+ if(typeof value!=="string"||!value.trim())throw Error("Process input first; no non-empty output to send.");
+ if(value.length>limits[destination])throw Error("Output exceeds destination limit of "+limits[destination].toLocaleString("en-GB")+" characters. Reduce it at source.");
+ return value;
+}
+function send({source,destination,readOutput,confirm,deliver}){
+ const value=validate(source,destination,readOutput());
+ if(!confirm(value.length))return false;
+ if(readOutput()!==value)throw Error("Output changed; review and try again.");
+ deliver(value);return true;
+}
+function receive(field,value,invalidate){
+ if(typeof value!=="string"||!value.trim()||!field||field.value!=="")throw Error("Destination input is unavailable or not empty.");
+ field.value=value;invalidate();field.focus();
+}
+function mount(panel,{source,registry,readOutput,confirm,deliver}){
+ panel.replaceChildren();const options=destinations(source).map(id=>registry.find(t=>t.id===id&&t.status==="Available")).filter(Boolean);
+ panel.hidden=!options.length||typeof readOutput!=="function";if(panel.hidden)return;
+ const make=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text||"";parent.append(e);return e};
+ make("h3","Send output to…");make("p","Review the output before transferring. Text may still contain sensitive data. Transfer stays in this tab; the current utility is cleared and the destination does not run automatically.");
+ const label=make("label","Destination utility"),select=make("select","",label);for(const t of options){const o=make("option",t.name,select);o.value=t.id}
+ select.value=options[0].id;
+ const detail=make("p","");detail.className="muted";const refresh=()=>{detail.textContent="Destination field: "+fields[select.value]};select.addEventListener("change",refresh);refresh();
+ const button=make("button","Send output to…");button.type="button";const status=make("p");status.setAttribute("role","status");
+ button.addEventListener("click",()=>{status.textContent="";const destination=select.value,t=options.find(x=>x.id===destination);if(!t){status.textContent="Choose an available destination.";return}try{const sent=send({source,destination,readOutput,confirm:n=>confirm("Transfer "+n+" characters to "+t.name+" — "+fields[destination]+"? The current utility will be cleared. Review sensitive data first. No automatic processing."),deliver:value=>deliver(destination,value)});if(!sent)status.textContent="Transfer cancelled. Source unchanged."}catch(e){status.textContent=e instanceof Error?e.message:"Transfer failed."}});
+}
+const api=Object.freeze({destinations,validate,send,receive,mount,limits,fields});
+if(typeof module!=="undefined")module.exports=api;else root.toolboxConnected=api;
+})(typeof window!=="undefined"?window:globalThis);
