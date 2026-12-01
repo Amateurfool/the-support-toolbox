@@ -9,5 +9,5 @@ window.toolboxSQLUI={mount(root,id,spec){
  const controller=window.toolboxWorkbench.mount(panel,{process});const invalidate=()=>panel.querySelector("textarea")?.dispatchEvent(new Event("input"));controls.addEventListener("input",invalidate);controls.addEventListener("change",invalidate);
  if(prepare==="builder"){const input=panel.querySelector("textarea");input.closest("label").hidden=true;panel.querySelector('input[type="file"]').closest("label").hidden=true}
  const reset=[...panel.querySelectorAll("button")].find(x=>x.textContent==="Reset");reset?.addEventListener("click",()=>{for(const el of controls.querySelectorAll("input,textarea,select")){if(el.tagName==="SELECT")el.selectedIndex=0;else el.value=""}if(prepare==="builder")controls.querySelectorAll("input")[1].value="*";controls.querySelector("input,select,textarea")?.focus()});
- return {destroy(){for(const el of controls.querySelectorAll("input,textarea"))el.value="";controller.destroy();root.replaceChildren()}}
+ return {readOutput:()=>controller.readOutput(),acceptInput:value=>controller.acceptInput(value),destroy(){for(const el of controls.querySelectorAll("input,textarea"))el.value="";controller.destroy();root.replaceChildren()}}
 }};

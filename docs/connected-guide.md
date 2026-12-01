@@ -1,0 +1,34 @@
+# Connected Workbench v0.9.3
+
+The existing homepage and all 63 utilities remain unchanged in purpose. The transfer panel is shown only beneath supported utility workbenches; it is not a new utility or homepage card.
+
+## Supported transfers
+
+| Source | Destinations |
+|---|---|
+| SQL Query Builder | SQL Formatter; SQL Safety Checker |
+| SQL Formatter | SQL Safety Checker |
+| List and Data Cleaner | SQL IN Clause Generator; Data Redaction Tool |
+| CSV Viewer | Data Format Converter; Data Redaction Tool |
+| Data Format Converter | Data Redaction Tool |
+| JSON Formatter and Validator | Data Redaction Tool |
+| Log Analyser | Data Redaction Tool |
+| System Information Analyser | Data Redaction Tool |
+| HTTP Header Analyser | Data Redaction Tool |
+| DNS Record Inspector | Data Redaction Tool |
+| Data Redaction Tool | Escalation and Handover Builder |
+| Data Anonymisation Tool | Escalation and Handover Builder |
+
+## Operation
+
+Process and review the source output. Choose a destination, select Send output to… and confirm the browser prompt, which identifies the destination field and character count but contains no payload. Cancel leaves the source untouched. The destination opens in its own category with a fresh input, output blank and no automatic processing. Its existing instructions, controls and security warnings remain. Back returns to the destination category, not the discarded source.
+
+The transfer uses the displayed text output, not the original input or a structured object. CSV Viewer produces JSON records, so the converter starts with JSON source and CSV target. The IN clause tool starts with text values and new-line delimiter; review its options. Escalation receives text in Investigation and evidence, leaving other fields empty. Redaction receives Original text. SQL tools receive Input. Review actual destination input and options; processing may still fail because of format constraints or semantics.
+
+## Security and limitations
+
+The 15 directional routes are allowlisted, not inferred from arbitrary content. Empty, unsupported and oversized transfers are rejected before confirmation. Limits in UTF-16 code units: 50,000 for escalation evidence, 100,000 for redaction, 500,000 for SQL destinations and 1,000,000 for the converter. Changed output is rejected; receiving fields must be empty and preserve the literal text. No truncation or automatic execution. Redaction is incomplete and pseudonymisation is not guaranteed anonymisation; manually review results before sharing.
+
+No transfer payload is deliberately persisted in local storage, session storage, URLs, clipboard, files, logs or network requests. Only existing preference identifiers may be retained. Data passes synchronously between mounted controllers and is discarded from source fields on confirmed navigation; no transfer queue or history. If delivery fails after navigation, the source is already cleared and no recoverable copy is kept. The browser, extensions and OS may retain memory; JavaScript cannot guarantee secure erasure. Password generation/assessment, encryption/decryption, JWT inspection, hashes and other unlisted sources have no transfer controls. This does not guarantee that supported output is free of secrets. Independent security testing is recommended before sensitive use; never enter live credentials or tokens.
+
+Automated policy tests, controller tests and simulated app navigation tests do not replace real browser acceptance or an independent audit.
