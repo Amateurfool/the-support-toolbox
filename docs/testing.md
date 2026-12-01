@@ -74,3 +74,6 @@ Developer Tools v0.7.0 accepted. User confirmed 58/58 browser checks passed on G
 
 ## Stage 8 — pending browser acceptance
 Verify both hosts: v0.8.0 footer, 54 directory entries, 53 operational tools and ten Calculators; timestamp seconds/milliseconds/ISO and invalid date rejection; SI/IEC storage units; transfer efficiency and zero-rate rejection; bandwidth active fraction and headroom; compound storage growth/retention; elapsed dates across offsets and add/subtract; SLA target and downtime boundaries including 100%; all percentage modes and zero denominators; RAID levels and invalid counts; screen aspect ratio/PPI/dimensions; numeric validation, examples, results, copy/export, reset/navigation clearance, responsive layout, keyboard focus, themes, existing utility regressions and no external processing or persistence. Record actual browser acceptance after deployment.
+
+### Stage 8 acceptance — 2026-12-01
+Calculators v0.8.0 accepted. User confirmed 58/58 browser checks passed on GitHub Pages and 58/58 on Cloudflare Pages (116 total). Pre-release workflow 46665175987 passed 123 regression tests and syntax validation. Release merge 9d1c1af1dc78c6d944da17266d54aa52e6e4af26. Browser results are user-reported, not independently reproduced. Documented floating-point, elapsed-time, RAID and SLA assumptions remain applicable. Stage 8 closed.
