@@ -115,3 +115,9 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Strengthen control borders and narrow viewport containment, label search instructions; request disabled browser text assistance for shared/service text fields.
 - Update privacy, architecture and help documentation; preserve application-only offline cache and maintenance fixes.
 - Extend test coverage to actual controller mount/reset/destroy in a simulated DOM and explicitly syntax-check sw.js.
+
+## v1.0.0-rc.1 — Public release preparation (unpublished candidate)
+- Feature freeze: 63 utilities, eight categories, 126 help entries, 82 commands, 15 transfer routes and 35 application assets retained.
+- Align footer, worker and offline UI version; preserve strict canonical precache, scoped failure diagnostics and normal update lifecycle.
+- Replace stale README preview history with current public documentation; clarify privacy, security, licensing, attribution, distribution and release gates.
+- Add upgrade regression coverage and version/asset consistency checks. Candidate acceptance is not yet recorded; independent security audit, formal accessibility assessment and real-device performance benchmarking remain outstanding.

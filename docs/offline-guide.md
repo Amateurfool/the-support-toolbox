@@ -1,4 +1,4 @@
-# Offline Functionality v0.9.8
+# Offline Functionality — v1.0.0-rc.1
 
 ## Getting started
 Open the normal Toolbox homepage while online. Supported secure-context browsers automatically prepare a fixed application cache unless offline access was disabled. The header indicator and Settings > Offline access & installation report status. Initial caching requires all 35 allowlisted assets, including the regex worker, manifest, CSS, scripts and branding. If the cache is prepared but the page is not controlled by the worker, select Reload application after finishing your work and confirm. Wait for Ready for offline use before disconnecting. Use the canonical homepage (trailing slash or index.html without query parameters). All 63 utility engines, Connected Workbench and Personal Workspace are local and included in the application shell. External sites and update checks require connectivity. Local file operations and cryptography remain subject to browser capabilities and existing limitations.
@@ -30,3 +30,6 @@ The snapshot now includes productivity.js (35 assets); release marker is Usabili
 
 ## v0.9.8 quality audit
 The allowlist remains at 35 static assets. Release marker: Sitewide Quality Audit v0.9.8. The worker and offline interface retain the maintenance implementation; only version and worker release marker change. CI explicitly syntax-checks sw.js. Verify 35/35 after the normal update from v0.9.7.
+
+## v1.0.0-rc.1 release preparation
+The release marker is Release Candidate v1.0.0-rc.1. Both version constants advance; the allowlist remains 35 assets. No cache policy, identity, preference or maintenance changes. Verify normal update from accepted v0.9.8, fresh install on both host layouts, failed upgrade preserving v0.9.8, and 35/35 assets after activation. Do not publish before explicit approval.

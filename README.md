@@ -2,68 +2,59 @@
 
 ![The Support Toolbox](assets/images/branding/logo.webp)
 
-Technical tools. One workspace.
+**Technical tools. One workspace.**
 
-An open-source, privacy-focused browser toolkit for IT support, system administration and development.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 63 operational utilities across eight categories without a backend or third-party runtime libraries.
 
-## Foundation v0.1 (historical)
+## Release status
 
-Open index.html in a modern browser or serve the repository root as a static site. The dashboard supports search, category filters and dark/light themes. All 12 listed utilities are planned, not implemented. No backend or external dependencies are required. Only the theme preference is stored. Offline installation is not yet supported.
+This branch prepares **v1.0.0-rc.1**, the first release candidate for v1.0.0. The accepted production baseline is **v0.9.8 — Sitewide Quality Audit**. Candidate preparation does not mean a public release or deployment has been approved. See the [release preparation record](docs/release-v1.0.0-rc.1.md) and [changelog](CHANGELOG.md).
 
-## Deployment
+- [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
+- [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-GitHub Pages: publish main from the repository root after approval. Cloudflare Pages: connect the repository, select main, use no framework or build command and publish the repository root. Both deployments require configuration and browser verification.
+## What is included
 
-See [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [security](SECURITY.md).
+| Category | Guide |
+|---|---|
+| Database & SQL | [SQL guide](docs/sql-guide.md) |
+| Data & File Tools | [Data guide](docs/data-guide.md) |
+| Networking | [Network and diagnostics guide](docs/network-guide.md) |
+| Diagnostics | [Network and diagnostics guide](docs/network-guide.md) |
+| Service Desk | [Service Desk guide](docs/service-guide.md) |
+| Developer Tools | [Developer guide](docs/developer-guide.md) |
+| Calculators | [Calculators guide](docs/calculators-guide.md) |
+| Security & Privacy | [Security guide](docs/security-guide.md) |
 
-## Licence
+Find utilities by search, category or Quick launch (82 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 15 explicitly confirmed routes; it does not run destination tools automatically. The integrated Help Centre has 63 utility guides, 23 topics and 40 glossary entries (126 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
-GNU GPL v3; see LICENSE.
+## Getting started
 
-## Core Workbench v0.2.0 (historical)
-Development release adds keyword search, favourites, recent utility previews, settings and a local text-processing demonstration. Run `node --test tests/*.test.cjs` from the repository root. Production utilities remain planned.
+1. Open either hosted site in a modern browser with JavaScript enabled. Search from Home or select a category.
+2. Choose a utility, read its contextual help and any security notice, and try the synthetic example.
+3. Review the result before copying, exporting or transferring it. No SQL execution, live network probing or automatic ticket submission is provided.
+4. In Settings, manage workspace preferences, backups, recent history and offline access.
 
-## Database & SQL v0.3.0 (historical release)
-Seven local utilities: IN Clause Generator, Formatter, Safety Checker, SELECT Query Builder, Comparison, Quick Reference and Snippet Library. The directory contains 16 entries, seven available and nine planned. Only theme, favourite and recent identifiers persist. SQL input and output are not automatically saved. No database execution or connections. Basic SQL syntax only; dialect-specific row limits and reference examples cover SQL Server, MySQL, PostgreSQL and SQLite. Safety warnings are heuristic, not permission to execute. See [SQL guide](docs/sql-guide.md).
+To self-host or develop, serve the repository root via a static web server (for example, `python -m http.server 8000` and open `http://localhost:8000/`). Opening a file directly is not equivalent to HTTP hosting; service workers need a supported secure context (HTTPS or localhost). No build step or runtime package install is required. Browser features such as Web Crypto, workers, clipboard and PWA installation vary.
 
-## Data & File Tools v0.4.0 (historical release)
-Eight local utilities for JSON, CSV, XML, data conversion, cleaning, file inspection and encoding. See [data guide](docs/data-guide.md).
+## Offline operation
 
-## Networking & Diagnostics v0.5.0 (historical release)
-Ten additional utilities, bringing the directory to 30 entries, 25 available and five planned. All diagnostic processing is local, using pasted or imported information; no active network probes or external diagnostic services. See [network guide](docs/network-guide.md). Automated tests and browser acceptance are tracked in [testing](docs/testing.md).
+A complete, versioned snapshot of 35 application assets can be cached. Enable offline access in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
-## Service Desk v0.6.0 (historical release)
-Eight structured local service desk tools. Directory: 37 entries, 33 available and four planned. Editable drafts, synthetic examples, custom templates and session-only priority matrix. No ticket submission or automatic draft storage. See [Service Desk guide](docs/service-guide.md).
+## Privacy, safety and limitations
 
-## Developer Tools v0.7.0 (historical release)
-Ten local developer tools, 45 directory entries and 43 available. Includes line diff, worker-isolated regex, restricted source formatting, UUIDs, BigInt base conversion, text transformations and command references/builders. See [developer guide](docs/developer-guide.md).
+Utility processing is designed to be local. The application does not deliberately persist or transmit tool input, output or transfer payloads. Theme, shortcut identifiers, collection names/membership, history preference and offline-disabled flag are stored locally per origin; workspace backups contain preferences. Avoid sensitive names. Browser/OS storage, clipboard, downloads, extensions and hosting access logs are outside application control.
 
-## Calculators v0.8.0 (historical release)
-Ten local calculators for time, storage, transfer, bandwidth, capacity, uptime, percentage, RAID and displays. Directory: 54 entries, 53 available. Explicit units, formulas, assumptions and bounded numeric inputs. See [Calculators guide](docs/calculators-guide.md).
+Use synthetic or authorised non-sensitive data unless your organisation has approved the application. Never enter live credentials or access tokens. Security checks, redaction, SQL warnings and diagnostic interpretations are limited aids, not guarantees. Independent security auditing, formal accessibility assessment and real-device performance benchmarking remain outstanding. No independent certification, WCAG conformance or performance guarantee is claimed.
 
-## Security & Privacy v0.9.0 (release candidate)
-Ten local security/privacy tools; all 63 directory entries available across eight categories. Native Web Crypto, document-local pseudonyms, unverified JWT decoding and security review checklists. No external processing. See [security guide](docs/security-guide.md) for limits and safe handling; not independently audited.
+Read [Privacy](PRIVACY.md), [Security and vulnerability reporting](SECURITY.md), [security guide](docs/security-guide.md) and [quality audit](docs/quality-audit.md).
 
-## Homepage & Navigation Refinement v0.9.2 (release candidate)
-The default view is now a concise welcome page, with all 63 utilities available through search or the compact sidebar. Home and All tools search the complete registry; category, Favourites and Recent tools views search their own lists. Selecting a navigation item clears the previous search; clearing a Home search restores the welcome page. Workbench demonstration is in Settings. Existing utility engines, preference storage and security safeguards are unchanged. Browser acceptance pending.
+## Development and distribution
 
-## Connected Workbench v0.9.3 (release candidate)
-15 curated directional transfers across 12 source utilities, with explicit confirmation, bounded destination input, no automatic processing and no payload persistence. See [Connected Workbench guide](docs/connected-guide.md). Homepage unchanged except release footer. Browser acceptance and independent security audit remain pending.
+Run `node --test tests/*.test.cjs` with Node.js 22 and `for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done` in a POSIX shell. GitHub Actions runs the same checks. Actual hosting/browser acceptance is separate.
 
-## Personal Workspace v0.9.4 (release candidate)
-Pinned tools, ordered favourites, custom collections, optional recent history and versioned preference-only JSON backup import/export. See [Personal Workspace guide](docs/workspace-guide.md). Local per-origin preferences, no utility payload persistence. Home and Connected Workbench preserved. Browser acceptance pending.
+GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release preparation](docs/release-v1.0.0-rc.1.md).
 
-## Offline Functionality v0.9.5 (release candidate)
-Versioned application-only PWA cache with 31 static assets, offline readiness, optional installation and controlled updates/cache removal in Settings. See [Offline Functionality guide](docs/offline-guide.md). Browser acceptance and independent security testing pending.
+## Licence and credits
 
-## Offline Maintenance v0.9.5.1 (release candidate)
-Canonical directory URL precaching fixes the Cloudflare Pages index.html redirect incompatibility without allowing redirects. The cache retains 31 static assets and scoped isolation. Settings and the developer console report safe application-only failure diagnostics. Existing utility engines and workspace preferences are unchanged. Browser acceptance on both hosts is pending. See [Offline guide](docs/offline-guide.md).
-
-## Integrated Help & Documentation v0.9.6 (release candidate)
-Local Help Centre with 63 individual guides, 20 application/category/workflow/troubleshooting topics and 40 glossary terms. Contextual help is collapsed by default; the Help Centre does not destroy active workbench sessions. All documentation is included in the versioned 34-file offline application cache. See [Help guide](docs/help-guide.md). Browser acceptance pending.
-
-## Usability & Productivity v0.9.7 (release candidate)
-Quick launch for all utilities and navigation, workbench keyboard shortcuts, session-only focus/layout controls, optional discard confirmation and consistent shared copy/export feedback. Three new help topics, 126 total entries and a 35-file offline snapshot. See [productivity guide](docs/productivity-guide.md). Existing workspace backup format and maintenance fixes retained.
-
-## Sitewide Quality Audit v0.9.8 (release candidate)
-Source review and focused corrective changes for bounded data/response expansion, Unicode fidelity, JSON depth, clipboard lifecycle, dialog lifecycle, accessible control boundaries and responsive containment, plus updated privacy and help documentation. All 63 utilities, 126 help entries, 82 commands and 35 cached assets retained. See [quality audit](docs/quality-audit.md) for classified findings, evidence and open verification. No independent audit or WCAG conformance claim.
+GNU General Public License version 3; see [LICENSE](LICENSE) and [NOTICE](NOTICE.md). The project is maintained under the Amateurfool GitHub account. No endorsement by any referenced platform, standards organisation or employer is implied.
