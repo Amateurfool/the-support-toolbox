@@ -14,3 +14,7 @@ test("regex captures and replacement",()=>{const x=r.run({pattern:"(a)(b)",flags
 test("regex empty Unicode match advances",()=>{const x=r.run({pattern:"(?:)",flags:"gu",input:"😀",replacement:"",mode:"match"});assert.deepEqual(x.matches.map(m=>m.index),[0,2])});
 test("regex flags and invalid syntax",()=>{for(const [pattern,flags] of [["(","g"],["a","gg"],["a","v"]])assert.throws(()=>r.run({pattern,flags,input:"a",replacement:"",mode:"match"}))});
 test("regex cap",()=>assert.equal(r.run({pattern:"a",flags:"g",input:"a".repeat(600),replacement:"",mode:"match"}).matches.length,500));
+
+test("regex replacement amplification rejected",()=>assert.throws(()=>r.run({pattern:"a",flags:"g",input:"a".repeat(2000),replacement:"$&".repeat(500),mode:"replace"}),/expansion limit/));
+test("HTML quoted delimiters and closing tag validation",()=>{assert.equal(JSON.parse(d.html('<div data-value="a>b"></div>')).elements.div,1);assert.throws(()=>d.html("<div></div extra>"))});
+test("CSS malformed long whitespace rejected",()=>assert.throws(()=>d.css(" ".repeat(100000)+"a")));
