@@ -61,3 +61,11 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Retain all utility groups, All tools, Favourites, Recent tools, theme, search shortcut and Settings; move Workbench demonstration into Settings.
 - Preserve general security disclosure and all 25 pre-input advisories. No utility engine or data-storage changes.
 - Add DOM-harness navigation and lifecycle tests; browser visual and functional acceptance pending.
+
+## v0.9.3 — Connected Workbench (release candidate)
+
+- Add explicit Send output to… controls for 15 allowlisted routes across 12 source utilities.
+- Validate destination limits and stale output, require confirmation, clear source on navigation and populate only the destination input. Processing remains manual.
+- No transfer payload persistence, automatic execution or clipboard use; secret-bearing security tools excluded from routing.
+- Preserve homepage, all 63 utilities and existing security advisories; add connected-workflow testing recommendation.
+- Add transfer policy, shared controller and simulated navigation tests.
