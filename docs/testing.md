@@ -59,3 +59,6 @@ Verify both hosts: v0.5.0 footer, 30 directory entries, five Networking and five
 
 ### Stage 5 acceptance — 2026-12-01
 Networking & Diagnostics v0.5.0 accepted. User confirmed 50/50 browser checks passed on GitHub Pages and 50/50 on Cloudflare Pages (100 total). Pre-release workflow 46658093400 passed 70 regression tests and syntax validation. Release merge a8b8c7910750f4d98a3dfa143cd29b4eb3b0d3c1. Browser results are user-reported, not independently reproduced. Diagnostic and reference limitations remain applicable. Stage 5 closed.
+
+## Stage 6 — pending browser acceptance
+Verify both hosts: v0.6.0 footer, 37 directory entries and eight Service Desk tools; all four report builders including missing fields and plain/Markdown output; response templates and custom substitution; checklist add/remove/completion/observations; timeline chronological UTC sorting, equal-time order and invalid dates; priority default matrix, custom cells and reset; synthetic examples, output editing, copy/export, reset/navigation clearance, accessibility, responsive layout, themes, favourites/recent, existing utility regression and no external processing or automatic draft persistence. Record actual user-reported checks after deployment.
