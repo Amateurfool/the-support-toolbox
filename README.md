@@ -52,3 +52,6 @@ The default view is now a concise welcome page, with all 63 utilities available 
 
 ## Personal Workspace v0.9.4 (release candidate)
 Pinned tools, ordered favourites, custom collections, optional recent history and versioned preference-only JSON backup import/export. See [Personal Workspace guide](docs/workspace-guide.md). Local per-origin preferences, no utility payload persistence. Home and Connected Workbench preserved. Browser acceptance pending.
+
+## Offline Functionality v0.9.5 (release candidate)
+Versioned application-only PWA cache with 31 static assets, offline readiness, optional installation and controlled updates/cache removal in Settings. See [Offline Functionality guide](docs/offline-guide.md). Browser acceptance and independent security testing pending.
