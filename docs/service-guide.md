@@ -16,3 +16,6 @@ Eight local, deterministic utilities for support documentation. No AI, ticket su
 Four report builders support plain text or Markdown headings. Empty fields are explicitly marked [Not provided]. Each text field is limited to 50,000 characters. Synthetic examples are fictional. Output is editable and exported as a text file, not uploaded. Avoid embedding secrets or personal information; no automatic redaction is promised. Do not paste unreviewed Markdown into systems that render raw markup. The matrix and templates are session-only and reset on navigation. The structured forms use dedicated controls rather than the text import Workbench because fields have distinct meanings; there is no file attachment or report import in this release.
 
 Browser acceptance is required before closing the release.
+
+## v0.9.8 quality safeguards
+Support Response Builder bounds estimated expanded template output at 8 million UTF-16 code units, stopping during placeholder substitution if the budget is exceeded. Shorten repeated placeholders or replacement values. Literal, non-recursive substitution is unchanged.
