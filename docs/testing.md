@@ -83,3 +83,6 @@ Verify both hosts: v0.9.0 footer, all 63 directory entries available across eigh
 
 ### Stage 9 advisory amendment
 Check the directory-level unaudited-preview notice and all 25 tool-specific notices above inputs on both hosts, including light/dark readability, correct text per utility, hidden notices for unlisted utilities, and no stale warning after navigation. Three automated advisory tests verify registry coverage and source integration; live rendering remains a browser acceptance item. Independent security testing has not been conducted.
+
+### v0.9.1 telephone amendment — pending browser acceptance
+On both hosts, verify the UK telephone checkbox masks domestic 01/02 landlines, compact numbers, parenthesised area codes, +44/0044 and optional (0), and existing 07 mobile formats. Check deselection, anonymisation consistency for identical literals, non-phone examples, reset and advisory display. Four additional automated tests. Pattern detection is incomplete; manually inspect outputs. v0.9.0 acceptance remains pending.
