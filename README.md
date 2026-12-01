@@ -35,5 +35,8 @@ Ten additional utilities, bringing the directory to 30 entries, 25 available and
 ## Service Desk v0.6.0 (historical release)
 Eight structured local service desk tools. Directory: 37 entries, 33 available and four planned. Editable drafts, synthetic examples, custom templates and session-only priority matrix. No ticket submission or automatic draft storage. See [Service Desk guide](docs/service-guide.md).
 
-## Developer Tools v0.7.0 (release candidate)
+## Developer Tools v0.7.0 (historical release)
 Ten local developer tools, 45 directory entries and 43 available. Includes line diff, worker-isolated regex, restricted source formatting, UUIDs, BigInt base conversion, text transformations and command references/builders. See [developer guide](docs/developer-guide.md).
+
+## Calculators v0.8.0 (release candidate)
+Ten local calculators for time, storage, transfer, bandwidth, capacity, uptime, percentage, RAID and displays. Directory: 54 entries, 53 available. Explicit units, formulas, assumptions and bounded numeric inputs. See [Calculators guide](docs/calculators-guide.md).
