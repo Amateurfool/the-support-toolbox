@@ -6,3 +6,5 @@
 .workbench-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}.workbench-panels textarea{display:block;width:100%;min-height:14rem;resize:vertical;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:.5rem;padding:.75rem;font:1rem/1.5 monospace}@media(max-width:700px){.workbench-panels{grid-template-columns:1fr}}
 
 .brand-heading{margin:0 0 .65rem}.brand-heading img{display:block;width:min(100%,420px);height:auto;border-radius:.5rem}header>div:first-child{min-width:0;flex:0 1 420px}
+
+.sql-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.75rem;margin:1rem 0}.sql-controls select,.sql-controls textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:.5rem;padding:.7rem}.sql-controls textarea{min-height:10rem;resize:vertical;font-family:monospace}
