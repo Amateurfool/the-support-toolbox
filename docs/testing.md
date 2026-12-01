@@ -47,3 +47,6 @@ Browser checks not yet performed.
 
 ### Stage 3 acceptance — 2026-12-01
 Database & SQL v0.3.0 accepted. User reported 30/30 browser checks passed on GitHub Pages and 30/30 on Cloudflare Pages, including all seven SQL utilities, privacy, accessibility, themes and framework regression. Pre-release CI run 46650802368 passed 28 regression tests and syntax validation. Release merge ce9964e113d45ae2014fdb5cef5d8c2d45001ec9. Browser results are user-reported, not independently reproduced. Stage 3 closed.
+
+## Stage 4 — pending browser acceptance
+Check both hosts: v0.4.0 and 21 entries, eight data tools, JSON syntax and exact large integer formatting, CSV multiline/escaped values and malformed input, search/sort and reset/import clearing table, keyed comparison and missing/duplicate keys, XML validity/DTD rejection/optional indentation and mixed content, conversion and formula mitigation, list options/reset, known SHA-256 and file size rejection, Unicode encoding round trips and invalid input, copy/export, theme, keyboard focus, mobile layout, SQL regression, preferences and no network transmission or input persistence. Record user-confirmed results after deployment.
