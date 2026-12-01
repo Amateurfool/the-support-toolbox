@@ -29,5 +29,8 @@ Seven local utilities: IN Clause Generator, Formatter, Safety Checker, SELECT Qu
 ## Data & File Tools v0.4.0 (historical release)
 Eight local utilities for JSON, CSV, XML, data conversion, cleaning, file inspection and encoding. See [data guide](docs/data-guide.md).
 
-## Networking & Diagnostics v0.5.0 (release candidate)
+## Networking & Diagnostics v0.5.0 (historical release)
 Ten additional utilities, bringing the directory to 30 entries, 25 available and five planned. All diagnostic processing is local, using pasted or imported information; no active network probes or external diagnostic services. See [network guide](docs/network-guide.md). Automated tests and browser acceptance are tracked in [testing](docs/testing.md).
+
+## Service Desk v0.6.0 (release candidate)
+Eight structured local service desk tools. Directory: 37 entries, 33 available and four planned. Editable drafts, synthetic examples, custom templates and session-only priority matrix. No ticket submission or automatic draft storage. See [Service Desk guide](docs/service-guide.md).

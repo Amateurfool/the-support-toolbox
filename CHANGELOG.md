@@ -31,3 +31,7 @@ Eight local data utilities, CSV table preview and comparison, JSON/XML processin
 ## v0.5.0 — Networking & Diagnostics (release candidate)
 
 Ten local-first utilities: subnet and IP address analysis, URL decomposition, port and error references, DNS records, log filtering, ping/traceroute interpretation, HTTP headers and system information. Adds synthetic examples and informational commands. No active network probes or external diagnostic services. Browser acceptance pending.
+
+## v0.6.0 — Service Desk (release candidate)
+
+Eight structured service desk utilities, editable output, synthetic examples, report templates, checklists, UTC timelines and custom priority matrix. No external AI or ticket integration. Browser acceptance pending.
