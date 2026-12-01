@@ -55,3 +55,6 @@ Pinned tools, ordered favourites, custom collections, optional recent history an
 
 ## Offline Functionality v0.9.5 (release candidate)
 Versioned application-only PWA cache with 31 static assets, offline readiness, optional installation and controlled updates/cache removal in Settings. See [Offline Functionality guide](docs/offline-guide.md). Browser acceptance and independent security testing pending.
+
+## Offline Maintenance v0.9.5.1 (release candidate)
+Canonical directory URL precaching fixes the Cloudflare Pages index.html redirect incompatibility without allowing redirects. The cache retains 31 static assets and scoped isolation. Settings and the developer console report safe application-only failure diagnostics. Existing utility engines and workspace preferences are unchanged. Browser acceptance on both hosts is pending. See [Offline guide](docs/offline-guide.md).
