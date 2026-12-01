@@ -23,16 +23,16 @@ window.toolboxWorkbench = Object.freeze({
     const button = (label, handler) => {
       const b = make("button", label, actions); b.type = "button"; b.addEventListener("click", handler); return b;
     };
-    const invalidate = () => { revision++; output.value = ""; status.textContent = ""; };
+    const invalidate = () => { revision++; output.value = ""; status.textContent = ""; spec.onInvalidate?.(); };
     input.addEventListener("input", invalidate);
     button("Process", async () => {
-      const run = ++revision; output.value = ""; status.textContent = "Processing…";
+      const run = ++revision; output.value = ""; spec.onInvalidate?.(); status.textContent = "Processing…";
       try {
         const result = await spec.process(input.value);
         if (run !== revision) return;
         if (typeof result !== "string") throw new TypeError("Expected text result");
         output.value = result; status.textContent = "Processing complete.";
-      } catch { if (run === revision) status.textContent = "Unable to process input. Check the utility instructions and input format."; }
+      } catch (error) { if (run === revision) status.textContent = spec.showError && error instanceof Error ? "Unable to process: "+error.message : "Unable to process input. Check the utility instructions and input format."; }
     });
     button("Copy output", async () => {
       try { await navigator.clipboard.writeText(output.value); status.textContent = "Output copied."; }
@@ -44,8 +44,8 @@ window.toolboxWorkbench = Object.freeze({
     file.addEventListener("change", async () => {
       const selected = file.files[0]; file.value = "";
       if (!selected) return;
-      if (selected.size > 5 * 1024 * 1024) { status.textContent = "File exceeds the 5 MiB limit."; return; }
-      const run = ++revision; output.value = ""; status.textContent = "Importing…";
+      if (selected.size > 5 * 1024 * 1024) { invalidate(); status.textContent = "File exceeds the 5 MiB limit."; return; }
+      const run = ++revision; output.value = ""; spec.onInvalidate?.(); status.textContent = "Importing…";
       try { const value = await selected.text(); if (run === revision) { input.value = value; invalidate(); status.textContent = "File imported."; } }
       catch { if (run === revision) status.textContent = "Unable to read file."; }
     });
