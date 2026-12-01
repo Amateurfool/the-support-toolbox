@@ -45,7 +45,7 @@ async function install(){
  const cache=await caches.open(CACHE);
  try{
   for(let i=0;i<ASSETS.length;i++){
-   const url=assetURLs[i],response=await fetch(url,{cache:"reload",credentials:"same-origin",redirect:"error"});
+   const url=assetURLs[i],response=await fetch(url,{cache:"reload",credentials:"omit",redirect:"error"});
    if(!response.ok||response.type==="opaque"||!expectedType(ASSETS[i]).test(response.headers.get("content-type")||""))throw Error("Invalid application asset: "+ASSETS[i]);
    if(ASSETS[i]==="index.html"&&!(await response.clone().text()).includes("Offline Functionality v"+VERSION))throw Error("Application version mismatch");
    await cache.put(url,response);
@@ -65,14 +65,13 @@ function requestKey(request){
 self.addEventListener("fetch",event=>{
  const key=requestKey(event.request);if(!key)return;
  event.respondWith((async()=>{
-  const cache=await caches.open(CACHE),response=await cache.match(key,{ignoreVary:true});
+  const response=await caches.match(key,{cacheName:CACHE,ignoreVary:true});
   // Never mix a partially evicted snapshot with network assets of another release.
   return response||new Response("Toolbox offline application cache is incomplete. Close all Toolbox tabs, reconnect and remove/rebuild the application cache using Settings if available, or clear this site's cached data.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
  })());
 });
 async function status(){
- const cache=await caches.open(CACHE);
- const present=await Promise.all(assetURLs.map(url=>cache.match(url,{ignoreVary:true})));
+ const present=await Promise.all(assetURLs.map(url=>caches.match(url,{cacheName:CACHE,ignoreVary:true})));
  return {version:VERSION,complete:present.every(Boolean),cached:present.filter(Boolean).length,total:assetURLs.length};
 }
 self.addEventListener("message",event=>{
