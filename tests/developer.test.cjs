@@ -1,0 +1,20 @@
+const test=require("node:test"),assert=require("node:assert/strict"),d=require("../assets/js/developer.js"),r=require("../assets/js/regex-worker.js");
+test("line comparison aligns insertions",()=>{const x=d.diff("a\nb\nc","a\nx\nb\nc");assert.equal(x.counts.added,1);assert.equal(x.counts.same,3)});
+test("line comparison pairs modifications and trims optionally",()=>{assert.equal(d.diff("a","b").counts.modified,1);assert.equal(d.diff(" a ","a",true).counts.same,1)});
+test("line limit",()=>assert.throws(()=>d.diff("a\n".repeat(1000),"b")));
+test("base converter preserves large integers",()=>{const n="900719925474099312345";assert.equal(d.base(d.base(n,10)[16],16)[10],n);assert.equal(d.base("-FF",16)[10],"-255");assert.throws(()=>d.base("2",2))});
+test("UUID version and variant",()=>{const ids=d.uuid(20).split("\n");assert.equal(new Set(ids).size,20);assert.ok(ids.every(x=>/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x)));assert.throws(()=>d.uuid(1001))});
+test("text transformation and Unicode counts",()=>{assert.equal(d.transform(" a \n b ","trim"),"a\nb");assert.equal(JSON.parse(d.transform("😀","count")).codePoints,1);assert.equal(d.transform(d.transform("a\nb","escape"),"unescape"),"a\nb")});
+test("HTML lexical inspection and raw element rejection",()=>{assert.equal(JSON.parse(d.html('<div><img src="https://example.test/a"></div>')).elements.img,1);assert.throws(()=>d.html("<script>alert(1)</script>"));assert.throws(()=>d.html("<div><span></div>"))});
+test("HTML formatting refuses text content",()=>{assert.throws(()=>d.html("<p>Text</p>","format"));assert.equal(d.html("<div><span></span></div>","format"),"<div>\n  <span>\n  </span>\n</div>")});
+test("CSS subset format and minify",()=>{assert.equal(d.css("a { color: red; margin: 0 1px; }",true),"a{color:red;margin:0 1px}");assert.throws(()=>d.css("@media x{a{color:red}}"));assert.throws(()=>d.css("a{--x: red}"))});
+test("JS conservative indentation preserves strings",()=>{assert.equal(d.js('if (x) {\nconst a = "}";\n}'),'if (x) {\n  const a = "}";\n}');assert.throws(()=>d.js("const x = /a/;"));assert.throws(()=>d.js("if (x) {"))});
+test("command reference and Git argument restrictions",()=>{assert.match(d.reference("PowerShell service"),/Get-Service/);assert.equal(d.git("create","feature/test"),"git switch -c feature/test");assert.throws(()=>d.git("switch","x;whoami"));assert.throws(()=>d.git("switch","--force"));assert.throws(()=>d.git("switch","a..b"))});
+test("regex captures and replacement",()=>{const x=r.run({pattern:"(a)(b)",flags:"g",input:"ab ab",replacement:"$2$1",mode:"replace"});assert.equal(x.matches.length,2);assert.deepEqual(x.matches[0].captures,["a","b"]);assert.equal(x.replacement,"ba ba")});
+test("regex empty Unicode match advances",()=>{const x=r.run({pattern:"(?:)",flags:"gu",input:"😀",replacement:"",mode:"match"});assert.deepEqual(x.matches.map(m=>m.index),[0,2])});
+test("regex flags and invalid syntax",()=>{for(const [pattern,flags] of [["(","g"],["a","gg"],["a","v"]])assert.throws(()=>r.run({pattern,flags,input:"a",replacement:"",mode:"match"}))});
+test("regex cap",()=>assert.equal(r.run({pattern:"a",flags:"g",input:"a".repeat(600),replacement:"",mode:"match"}).matches.length,500));
+
+test("regex replacement amplification rejected",()=>assert.throws(()=>r.run({pattern:"a",flags:"g",input:"a".repeat(2000),replacement:"$&".repeat(500),mode:"replace"}),/expansion limit/));
+test("HTML quoted delimiters and closing tag validation",()=>{assert.equal(JSON.parse(d.html('<div data-value="a>b"></div>')).elements.div,1);assert.throws(()=>d.html("<div></div extra>"))});
+test("CSS malformed long whitespace rejected",()=>assert.throws(()=>d.css(" ".repeat(100000)+"a")));

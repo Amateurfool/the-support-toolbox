@@ -35,3 +35,7 @@ Ten local-first utilities: subnet and IP address analysis, URL decomposition, po
 ## v0.6.0 — Service Desk (release candidate)
 
 Eight structured service desk utilities, editable output, synthetic examples, report templates, checklists, UTC timelines and custom priority matrix. No external AI or ticket integration. Browser acceptance pending.
+
+## v0.7.0 — Developer Tools (release candidate)
+
+Ten local tools, highlighted line comparison, time-limited regex worker, restricted source formatting, Web Crypto UUIDs, BigInt conversion, text transformations and command generation. Browser acceptance pending.
