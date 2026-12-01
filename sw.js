@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="0.9.5";
+const VERSION="0.9.6";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -29,6 +29,9 @@ const ASSETS=Object.freeze([
   "assets/js/security.js",
   "assets/js/security-ui.js",
   "assets/js/security-advisories.js",
+  "assets/js/help-data.js",
+  "assets/js/help-topics.js",
+  "assets/js/help-ui.js",
   "assets/js/app.js",
   "assets/images/branding/logo.webp",
   "assets/js/regex-worker.js",
@@ -47,7 +50,7 @@ async function install(){
   for(let i=0;i<ASSETS.length;i++){
    const url=assetURLs[i],response=await fetch(url,{cache:"reload",credentials:"omit",redirect:"error"});
    if(!response.ok||response.type==="opaque"||!expectedType(ASSETS[i]).test(response.headers.get("content-type")||""))throw Error("Invalid application asset: "+ASSETS[i]);
-   if(ASSETS[i]==="index.html"&&!(await response.clone().text()).includes("Offline Functionality v"+VERSION))throw Error("Application version mismatch");
+   if(ASSETS[i]==="index.html"&&!(await response.clone().text()).includes("Integrated Help &amp; Documentation v"+VERSION))throw Error("Application version mismatch");
    await cache.put(url,response);
   }
  }catch(e){await caches.delete(CACHE);throw e}
