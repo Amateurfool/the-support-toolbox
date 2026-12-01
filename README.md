@@ -46,3 +46,6 @@ Ten local security/privacy tools; all 63 directory entries available across eigh
 
 ## Homepage & Navigation Refinement v0.9.2 (release candidate)
 The default view is now a concise welcome page, with all 63 utilities available through search or the compact sidebar. Home and All tools search the complete registry; category, Favourites and Recent tools views search their own lists. Selecting a navigation item clears the previous search; clearing a Home search restores the welcome page. Workbench demonstration is in Settings. Existing utility engines, preference storage and security safeguards are unchanged. Browser acceptance pending.
+
+## Connected Workbench v0.9.3 (release candidate)
+15 curated directional transfers across 12 source utilities, with explicit confirmation, bounded destination input, no automatic processing and no payload persistence. See [Connected Workbench guide](docs/connected-guide.md). Homepage unchanged except release footer. Browser acceptance and independent security audit remain pending.
