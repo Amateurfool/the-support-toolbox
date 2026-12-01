@@ -1,0 +1,82 @@
+"use strict";
+const VERSION="0.9.5";
+const SCOPE=self.registration.scope;
+const PREFIX="support-toolbox::"+SCOPE+"::";
+const CACHE=PREFIX+VERSION;
+const ASSETS=Object.freeze([
+  "index.html",
+  "assets/images/branding/icon-32.png",
+  "assets/js/theme.js",
+  "assets/css/main.css",
+  "manifest.json",
+  "assets/js/tools.js",
+  "assets/js/preferences.js",
+  "assets/js/workspace-ui.js",
+  "assets/js/connected.js",
+  "assets/js/workbench.js",
+  "assets/js/sql.js",
+  "assets/js/sql-ui.js",
+  "assets/js/data.js",
+  "assets/js/data-ui.js",
+  "assets/js/network.js",
+  "assets/js/network-ui.js",
+  "assets/js/service.js",
+  "assets/js/service-ui.js",
+  "assets/js/developer.js",
+  "assets/js/developer-ui.js",
+  "assets/js/calculators.js",
+  "assets/js/calculators-ui.js",
+  "assets/js/security.js",
+  "assets/js/security-ui.js",
+  "assets/js/security-advisories.js",
+  "assets/js/app.js",
+  "assets/images/branding/logo.webp",
+  "assets/js/regex-worker.js",
+  "assets/js/offline-ui.js",
+  "assets/images/branding/icon-192.png",
+  "assets/images/branding/icon-512.png"
+]);
+const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
+const homeURL=new URL("index.html",SCOPE).href;
+const assetSet=new Set(assetURLs);
+const expectedType=path=>path.endsWith(".js")?/javascript|ecmascript/i:path.endsWith(".css")?/text\/css/i:path.endsWith(".html")?/text\/html/i:path.endsWith(".json")?/json/i:path.endsWith(".png")?/image\/png/i:path.endsWith(".webp")?/image\/webp/i:/$^/;
+async function install(){
+ // Installation is a complete snapshot, not a runtime request cache.
+ const cache=await caches.open(CACHE);
+ try{
+  for(let i=0;i<ASSETS.length;i++){
+   const url=assetURLs[i],response=await fetch(url,{cache:"reload",credentials:"same-origin",redirect:"error"});
+   if(!response.ok||response.type==="opaque"||!expectedType(ASSETS[i]).test(response.headers.get("content-type")||""))throw Error("Invalid application asset: "+ASSETS[i]);
+   if(ASSETS[i]==="index.html"&&!(await response.clone().text()).includes("Offline Functionality v"+VERSION))throw Error("Application version mismatch");
+   await cache.put(url,response);
+  }
+ }catch(e){await caches.delete(CACHE);throw e}
+}
+self.addEventListener("install",event=>event.waitUntil(install()));
+// No skipWaiting or clients.claim: existing clients keep their version until closed.
+self.addEventListener("activate",event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==CACHE)await caches.delete(name)})()));
+function requestKey(request){
+ if(request.method!=="GET")return null;
+ const url=new URL(request.url);
+ if(url.search||url.hash)return null;
+ if(request.mode==="navigate")return url.href===SCOPE||url.href===homeURL?homeURL:null;
+ return assetSet.has(url.href)?url.href:null;
+}
+self.addEventListener("fetch",event=>{
+ const key=requestKey(event.request);if(!key)return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE),response=await cache.match(key,{ignoreVary:true});
+  // Never mix a partially evicted snapshot with network assets of another release.
+  return response||new Response("Toolbox offline application cache is incomplete. Close all Toolbox tabs, reconnect and remove/rebuild the application cache using Settings if available, or clear this site's cached data.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
+ })());
+});
+async function status(){
+ const cache=await caches.open(CACHE);
+ const present=await Promise.all(assetURLs.map(url=>cache.match(url,{ignoreVary:true})));
+ return {version:VERSION,complete:present.every(Boolean),cached:present.filter(Boolean).length,total:assetURLs.length};
+}
+self.addEventListener("message",event=>{
+ if(event.data?.type!=="TOOLBOX_STATUS"||!event.ports?.[0])return;
+ // No payload is accepted or stored.
+ event.waitUntil(status().then(value=>event.ports[0].postMessage(value)).catch(()=>event.ports[0].postMessage({version:VERSION,complete:false})));
+});
