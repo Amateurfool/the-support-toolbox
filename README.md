@@ -32,5 +32,8 @@ Eight local utilities for JSON, CSV, XML, data conversion, cleaning, file inspec
 ## Networking & Diagnostics v0.5.0 (historical release)
 Ten additional utilities, bringing the directory to 30 entries, 25 available and five planned. All diagnostic processing is local, using pasted or imported information; no active network probes or external diagnostic services. See [network guide](docs/network-guide.md). Automated tests and browser acceptance are tracked in [testing](docs/testing.md).
 
-## Service Desk v0.6.0 (release candidate)
+## Service Desk v0.6.0 (historical release)
 Eight structured local service desk tools. Directory: 37 entries, 33 available and four planned. Editable drafts, synthetic examples, custom templates and session-only priority matrix. No ticket submission or automatic draft storage. See [Service Desk guide](docs/service-guide.md).
+
+## Developer Tools v0.7.0 (release candidate)
+Ten local developer tools, 45 directory entries and 43 available. Includes line diff, worker-isolated regex, restricted source formatting, UUIDs, BigInt base conversion, text transformations and command references/builders. See [developer guide](docs/developer-guide.md).
