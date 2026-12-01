@@ -17,3 +17,7 @@ test("HTTP header duplicates and redaction",()=>{const x=n.headers("HTTP/1.1 200
 test("HTTP request does not infer missing HSTS",()=>assert.equal(n.headers("GET / HTTP/1.1\nHost: example.test").warnings.length,0));
 test("system info key value parsing",()=>{const x=n.system("OS Name: Example OS\nSystem Type: x64-based PC\n   continuation");assert.equal(x.fields[0].name,"OS Name");assert.equal(x.unrecognisedLines.length,1)});
 test("input boundary",()=>assert.throws(()=>n.logs("x".repeat(500001)),/Input limit/));
+
+test("Windows nslookup skips resolver address and recognises answers",()=>{const x=n.dns("Server: resolver.example.test\nAddress: 192.0.2.53\n\nName: example.test\nAddresses: 2001:db8::2\n          192.0.2.1");assert.equal(x.recognised,2);assert.deepEqual(x.records.map(r=>r.type),["AAAA","A"]);assert.ok(x.records.every(r=>r.name==="example.test"))});
+test("blank header input returns no rows",()=>assert.equal(n.headers("\n\n").headers.length,0));
+test("URL parser never requests a resource",()=>{const x=n.url("https://example.test/a?token=abc");assert.equal(x.parameterCount,1);assert.equal(x.path,"/a")});
