@@ -19,7 +19,7 @@ window.toolboxWorkbench = Object.freeze({
     const output = make("textarea", "", outputLabel); output.readOnly = true;
     const status = make("p"); status.setAttribute("role", "status");
     const actions = make("div"); actions.className = "actions";
-    let revision = 0;
+    let revision = 0, alive = true;
     const button = (label, handler) => {
       const b = make("button", label, actions); b.type = "button"; b.addEventListener("click", handler); return b;
     };
@@ -54,6 +54,6 @@ window.toolboxWorkbench = Object.freeze({
       const a = document.createElement("a"); a.href = url; a.download = "toolbox-output.txt"; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
-    return Object.freeze({ destroy() { revision++; input.value = ""; output.value = ""; root.replaceChildren(); } });
+    return Object.freeze({ readOutput() { return alive ? output.value : ""; }, acceptInput(value) { if(!alive)throw Error("Utility closed."); window.toolboxConnected.receive(input,value,invalidate); }, destroy() { alive=false; revision++; input.value = ""; output.value = ""; root.replaceChildren(); } });
   }
 });
