@@ -9,7 +9,7 @@ window.toolboxHelpData=Object.freeze({
   "sql-formatter": {
     "steps": "Paste simple SQL and Process.",
     "example": "select id from Customers",
-    "result": "SELECT id\nFROM Customers",
+    "result": "SELECT and FROM keywords uppercased, with FROM on a new line.",
     "limits": "Heuristic keyword casing and clause breaks; comments, backslashes and dollar quoting rejected. Not full SQL validation."
   },
   "sql-safety-checker": {
@@ -56,7 +56,7 @@ window.toolboxHelpData=Object.freeze({
   },
   "csv-comparison": {
     "steps": "Enter first and second comma-separated datasets; choose unique key column; Process.",
-    "example": "Key id; first: id,name\\n1,A; second: id,name\\n1,B",
+    "example": "Key id. First CSV:\nid,name\n1,A\n\nSecond CSV:\nid,name\n1,B",
     "result": "JSON identifies the changed record.",
     "limits": "Exact values; unique nonempty keys required. No fuzzy matching."
   },
@@ -237,7 +237,7 @@ window.toolboxHelpData=Object.freeze({
   "number-base-converter": {
     "steps": "Choose input base; enter signed integer without prefix; Process.",
     "example": "Decimal: 42",
-    "result": "Binary 101010, octal 52, decimal 42, hex 2a (letter casing may vary).",
+    "result": "Binary 101010, octal 52, decimal 42, hexadecimal 2A.",
     "limits": "BigInt integer conversion only; input limited to 2,048 characters."
   },
   "text-transformation-toolkit": {
