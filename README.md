@@ -1,5 +1,7 @@
 # The Support Toolbox
 
+![The Support Toolbox](assets/images/branding/logo.webp)
+
 Technical tools. One workspace.
 
 An open-source, privacy-focused browser toolkit for IT support, system administration and development.
