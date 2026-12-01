@@ -13,3 +13,9 @@ test("reference and snippets search",()=>{assert.match(sql.specs["sql-quick-refe
 test("numeric IN mode validates values",()=>{assert.equal(sql.inClause("1,2,2",{numeric:true,delimiter:"comma",column:"id"}),"id IN (1, 2)");assert.throws(()=>sql.inClause("1;drop",{numeric:true}))});
 test("builder dialect limits and sorting",()=>{assert.equal(sql.builder("t\n*",{dialect:"sqlserver",rows:"10",sort:"id",desc:true}),"SELECT TOP (10) *\nFROM t\nORDER BY id DESC;");assert.match(sql.builder("t\n*",{dialect:"sqlite",rows:"5"}),/LIMIT 5/)});
 test("comparison ignores outer line whitespace optionally",()=>assert.match(sql.compare("a\n b\n---COMPARE---\na\nb",true),/Identical/));
+test("formatter rejects incomplete syntax",()=>{assert.throws(()=>sql.format("SELECT 'abc"));assert.throws(()=>sql.format("SELECT (1"))});
+test("formatter preserves multiline literal",()=>assert.ok(sql.format("select 'a\n  b'").includes("'a\n  b'")));
+test("safety flags nested WHERE without outer WHERE",()=>assert.match(sql.safety("UPDATE t SET x=(SELECT x FROM u WHERE id=1)"),/statement level/));
+test("safety flags tautology",()=>assert.match(sql.safety("DELETE FROM t WHERE 1=1"),/always-true/));
+test("comparison preserves exact outer whitespace and separator",()=>{assert.match(sql.comparePair(" a","a"),/Line 1/);assert.match(sql.comparePair("---COMPARE---","---COMPARE---"),/Identical/)});
+test("input size limit enforced",()=>assert.throws(()=>sql.inClause("a".repeat(500001))));
