@@ -77,3 +77,11 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Add optional recent-history recording and clearing; retain existing preference migration.
 - Add confirmed workspace reset and strict versioned preference-only backup import/export with theme.
 - Preserve homepage content, all 63 utilities, Connected Workbench and security notices.
+
+## v0.9.5 — Offline Functionality (release candidate)
+
+- Add scope-isolated versioned static application cache and relative PWA identity.
+- Cache 31 allowlisted files, including all utility modules and regex worker; no runtime payload caching.
+- Add offline-readiness status and optional install/update/reload/removal controls in Settings.
+- Preserve normal service-worker waiting lifecycle, explicit reload confirmation, existing homepage content, workspace and connected tools.
+- Add scope, cache lifecycle, allowlist and offline routing tests. Browser acceptance pending.
