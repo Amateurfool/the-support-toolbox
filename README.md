@@ -23,5 +23,11 @@ GNU GPL v3; see LICENSE.
 ## Core Workbench v0.2.0 (historical)
 Development release adds keyword search, favourites, recent utility previews, settings and a local text-processing demonstration. Run `node --test tests/*.test.cjs` from the repository root. Production utilities remain planned.
 
-## Database & SQL v0.3.0 (release candidate)
+## Database & SQL v0.3.0 (historical release)
 Seven local utilities: IN Clause Generator, Formatter, Safety Checker, SELECT Query Builder, Comparison, Quick Reference and Snippet Library. The directory contains 16 entries, seven available and nine planned. Only theme, favourite and recent identifiers persist. SQL input and output are not automatically saved. No database execution or connections. Basic SQL syntax only; dialect-specific row limits and reference examples cover SQL Server, MySQL, PostgreSQL and SQLite. Safety warnings are heuristic, not permission to execute. See [SQL guide](docs/sql-guide.md).
+
+## Data & File Tools v0.4.0 (historical release)
+Eight local utilities for JSON, CSV, XML, data conversion, cleaning, file inspection and encoding. See [data guide](docs/data-guide.md).
+
+## Networking & Diagnostics v0.5.0 (release candidate)
+Ten additional utilities, bringing the directory to 30 entries, 25 available and five planned. All diagnostic processing is local, using pasted or imported information; no active network probes or external diagnostic services. See [network guide](docs/network-guide.md). Automated tests and browser acceptance are tracked in [testing](docs/testing.md).
