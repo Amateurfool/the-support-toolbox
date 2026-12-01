@@ -18,3 +18,8 @@
 - Approved logo in dashboard, error page and README.
 - Responsive branding, favicon and manifest icons.
 - No utility processing changes.
+
+## 0.3.0 — Database & SQL
+- Seven local SQL utilities using the shared Workbench.
+- Basic standard SQL text generation, heuristic safety review, positional comparison and built-in references.
+- No database execution, full dialect parser or safety guarantee.
