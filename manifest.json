@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "The Support Toolbox",
   "short_name": "Support Toolbox",
   "start_url": "./",
@@ -19,5 +20,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "description": "Local-first technical support utilities, available offline after application caching."
 }
