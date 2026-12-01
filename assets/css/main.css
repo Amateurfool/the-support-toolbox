@@ -2,3 +2,5 @@
 .skip{position:absolute;left:1rem;top:-5rem;background:var(--surface);color:var(--text);padding:1rem;z-index:10}.skip:focus{top:1rem}#clear{margin:.5rem 0}#directory{min-width:0}.tile p{overflow-wrap:anywhere}
 
 [hidden]{display:none!important}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.tile{display:flex;flex-direction:column;gap:.5rem}.tile button{align-self:start}.tile small{margin-top:auto}dialog{max-width:min(90vw,32rem);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:.75rem;padding:1.5rem}dialog::backdrop{background:#0008}dialog form{margin-top:1rem}#preview{padding:1rem;background:var(--surface);border-radius:.75rem}#preview h2{margin-top:1rem}
+
+.workbench-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}.workbench-panels textarea{display:block;width:100%;min-height:14rem;resize:vertical;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:.5rem;padding:.75rem;font:1rem/1.5 monospace}@media(max-width:700px){.workbench-panels{grid-template-columns:1fr}}
