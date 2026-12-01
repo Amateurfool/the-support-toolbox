@@ -9,3 +9,6 @@
 - Inspect network requests for unexpected external calls.
 
 Browser execution and deployment verification pending.
+
+- Verify skip link, clear search and description matching.
+- Verify 404 return link on both hosts.
