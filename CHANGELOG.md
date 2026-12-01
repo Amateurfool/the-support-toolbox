@@ -23,3 +23,7 @@
 - Seven local SQL utilities using the shared Workbench.
 - Basic standard SQL text generation, heuristic safety review, positional comparison and built-in references.
 - No database execution, full dialect parser or safety guarantee.
+
+## v0.4.0 — Data & File Tools (release candidate)
+
+Eight local data utilities, CSV table preview and comparison, JSON/XML processing, format conversion, list cleaning, encoding and SHA-256 file inspection. Adds data regression coverage and shared structured-output invalidation. Browser acceptance pending.
