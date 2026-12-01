@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="0.9.5";
+const VERSION="0.9.5.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -38,19 +38,46 @@ const ASSETS=Object.freeze([
 ]);
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
 const homeURL=new URL("index.html",SCOPE).href;
+// Fetch the canonical directory URL on both hosts; keep index.html as the cache key.
+const fetchURL=path=>path==="index.html"?SCOPE:new URL(path,SCOPE).href;
 const assetSet=new Set(assetURLs);
 const expectedType=path=>path.endsWith(".js")?/javascript|ecmascript/i:path.endsWith(".css")?/text\/css/i:path.endsWith(".html")?/text\/html/i:path.endsWith(".json")?/json/i:path.endsWith(".png")?/image\/png/i:path.endsWith(".webp")?/image\/webp/i:/$^/;
+async function reportInstallFailure(code,asset){
+ // Only fixed error codes and allowlisted application paths; never user data.
+ console.error("Toolbox offline setup failed:",code,asset||"application cache");
+ try{
+  const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+  for(const client of clients){
+   const url=new URL(client.url);
+   if(url.origin===new URL(SCOPE).origin&&(url.pathname===new URL(SCOPE).pathname||url.pathname===new URL(homeURL).pathname))
+    client.postMessage({type:"TOOLBOX_INSTALL_FAILURE",version:VERSION,code,asset});
+  }
+ }catch{/* Browser console remains the fallback. */}
+}
 async function install(){
  // Installation is a complete snapshot, not a runtime request cache.
- const cache=await caches.open(CACHE);
+ let asset="",code="CACHE_STORAGE";
  try{
+  const cache=await caches.open(CACHE);
   for(let i=0;i<ASSETS.length;i++){
-   const url=assetURLs[i],response=await fetch(url,{cache:"reload",credentials:"omit",redirect:"error"});
-   if(!response.ok||response.type==="opaque"||!expectedType(ASSETS[i]).test(response.headers.get("content-type")||""))throw Error("Invalid application asset: "+ASSETS[i]);
-   if(ASSETS[i]==="index.html"&&!(await response.clone().text()).includes("Offline Functionality v"+VERSION))throw Error("Application version mismatch");
+   asset=ASSETS[i];
+   const url=assetURLs[i];
+   code="FETCH_FAILED";
+   const response=await fetch(fetchURL(asset),{cache:"reload",credentials:"omit",redirect:"error"});
+   code="INVALID_RESPONSE";
+   if(!response.ok||response.type==="opaque"||response.redirected)throw Error("Invalid application response: "+asset);
+   code="INVALID_CONTENT_TYPE";
+   if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
+   code="VERSION_MISMATCH";
+   if(asset==="index.html"&&!(await response.clone().text()).includes("Offline Functionality v"+VERSION+" ·"))throw Error("Application version mismatch");
+   code="CACHE_STORAGE";
    await cache.put(url,response);
   }
- }catch(e){await caches.delete(CACHE);throw e}
+ }catch(e){
+  try{await caches.delete(CACHE)}catch{/* Retain the original failure diagnostic. */}
+  await reportInstallFailure(code,asset);
+  throw e;
+ }
 }
 self.addEventListener("install",event=>event.waitUntil(install()));
 // No skipWaiting or clients.claim: existing clients keep their version until closed.
