@@ -86,3 +86,6 @@ Check the directory-level unaudited-preview notice and all 25 tool-specific noti
 
 ### v0.9.1 telephone amendment — pending browser acceptance
 On both hosts, verify the UK telephone checkbox masks domestic 01/02 landlines, compact numbers, parenthesised area codes, +44/0044 and optional (0), and existing 07 mobile formats. Check deselection, anonymisation consistency for identical literals, non-phone examples, reset and advisory display. Four additional automated tests. Pattern detection is incomplete; manually inspect outputs. v0.9.0 acceptance remains pending.
+
+### v0.9.1 telephone amendment acceptance — 2026-12-01
+UK Telephone Redaction v0.9.1 accepted. User confirmed 20/20 browser checks passed on GitHub Pages and 20/20 on Cloudflare Pages (40 total). Pre-release workflow 46670168736 passed 154 regression tests and syntax validation. Release merge af0dc73d6d9d4d480c1f2931e1f1e70e38a190bd. Browser results are user-reported, not independently reproduced. Pattern detection limitations and independent security testing advisories remain applicable. The original Stage 9 acceptance checklist remains outstanding; this targeted amendment is accepted separately.
