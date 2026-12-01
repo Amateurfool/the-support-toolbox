@@ -14,3 +14,6 @@ All processing is local. Input and output are not persisted by the application. 
 Text processors accept up to one million UTF-16 code units; shared import allows up to 5 MiB, so some imported inputs exceed the processor limit. CSV accepts up to 50,000 rows including header and 1,000 columns. Conversion to tabular data is capped at 200,000 cells. Large inputs may still cause browser delays. Shared text exports use a .txt filename. File inspector has copy/reset rather than text import/export.
 
 Browser acceptance remains required before closing the release.
+
+## v0.9.8 quality safeguards
+CSV records use a conservative 8-million UTF-16 code-unit estimated pretty-JSON expansion budget, including repeated header names. This applies to viewer, comparison and CSV/TSV conversions; split oversized datasets into smaller batches. Each comparison input is bounded separately. Base64/hex UTF-8 round-trips now preserve a leading U+FEFF and reject unpaired surrogates. JSON nesting is capped at 100 containers, including empty ones.
