@@ -27,3 +27,7 @@
 ## v0.4.0 — Data & File Tools (release candidate)
 
 Eight local data utilities, CSV table preview and comparison, JSON/XML processing, format conversion, list cleaning, encoding and SHA-256 file inspection. Adds data regression coverage and shared structured-output invalidation. Browser acceptance pending.
+
+## v0.5.0 — Networking & Diagnostics (release candidate)
+
+Ten local-first utilities: subnet and IP address analysis, URL decomposition, port and error references, DNS records, log filtering, ping/traceroute interpretation, HTTP headers and system information. Adds synthetic examples and informational commands. No active network probes or external diagnostic services. Browser acceptance pending.
