@@ -1,0 +1,25 @@
+const test=require("node:test"),assert=require("node:assert/strict"),c=require("../assets/js/calculators.js");
+const near=(a,b)=>assert.ok(Math.abs(a-b)<=Math.max(1,Math.abs(b))*1e-10,a+" != "+b);
+test("epoch seconds and milliseconds",()=>{assert.equal(c.timestamp("0","seconds").utc,"1970-01-01T00:00:00.000Z");assert.equal(c.timestamp("-1","milliseconds").unixSeconds,-0.001);assert.equal(c.timestamp("1000","milliseconds").unixSeconds,1)});
+test("ISO offset and fractional milliseconds",()=>{assert.equal(c.timestamp("2024-02-29T00:00:00.1+01:00","iso").utc,"2024-02-28T23:00:00.100Z")});
+test("timestamp rejects invalid dates and missing zone",()=>{for(const v of ["2026-02-29T00:00Z","2026-01-01T24:00Z","2026-01-01T10:00","2026-01-01T10:00+24:00"])assert.throws(()=>c.timestamp(v,"iso"));assert.throws(()=>c.timestamp("1.5","seconds"))});
+test("storage SI and IEC",()=>{assert.equal(c.storage(1,"GB").B,1e9);assert.equal(c.storage(1,"GiB").B,1073741824);near(c.storage(1,"TiB").TB,1.099511627776)});
+test("storage zero and invalid units",()=>{assert.equal(c.storage(0,"B").TiB,0);assert.throws(()=>c.storage(-1,"GB"));assert.throws(()=>c.storage(1,"constructor"))});
+test("file transfer decimal and binary",()=>{near(c.transfer(10,"GB",100,"Mbps",100).seconds,800);near(c.transfer(1,"GiB",1,"Gbps",100).seconds,8.589934592)});
+test("transfer efficiency and invalid denominators",()=>{near(c.transfer(1,"GB",100,"Mbps",50).seconds,160);assert.throws(()=>c.transfer(1,"GB",0,"Mbps",100));assert.throws(()=>c.transfer(1,"GB",100,"Mbps",0));assert.throws(()=>c.transfer(1,"GB",100,"Mbps",101))});
+test("bandwidth active connections and headroom",()=>{const x=c.bandwidth(100,2,"Mbps",50,25);assert.equal(x.baseMbps,100);assert.equal(x.recommendedMbps,125);assert.equal(x.peakMbps,200);assert.throws(()=>c.bandwidth(2.5,2,"Mbps",100,0))});
+test("capacity growth and retention",()=>{const x=c.capacity(100,"GB",10,2,2,30,20);near(x.projectedUsage,121);near(x.additionalRetainedData,60);near(x.recommendedCapacity,217.2)});
+test("capacity zero and invalid months",()=>{assert.equal(c.capacity(0,"TB",0,0,0,0,0).recommendedCapacity,0);assert.throws(()=>c.capacity(1,"TB",10,121,0,0,0))});
+test("date differences across offsets",()=>{const x=c.dates("2026-03-29T00:00+00:00","difference","2026-03-29T03:00+01:00");assert.equal(x.hours,2);assert.equal(c.dates("2026-01-02T00:00Z","difference","2026-01-01T00:00Z").days,-1)});
+test("date addition and subtraction",()=>{assert.equal(c.dates("2024-02-28T12:00Z","add","",1,"days").utc,"2024-02-29T12:00:00.000Z");assert.equal(c.dates("2026-01-01T00:00Z","subtract","",1,"seconds").utc,"2025-12-31T23:59:59.000Z")});
+test("SLA availability and threshold",()=>{const x=c.sla(30,99.9,43.2);near(x.allowedDowntimeMinutes,43.2);near(x.achievedAvailabilityPercent,99.9);assert.equal(x.targetMet,true);assert.equal(c.sla(30,99.9,44).targetMet,false)});
+test("SLA boundaries",()=>{assert.equal(c.sla(1,100,0).targetMet,true);assert.equal(c.sla(1,0,1440).achievedAvailabilityPercent,0);assert.throws(()=>c.sla(0,99,0));assert.throws(()=>c.sla(1,99,1441))});
+test("percentage operations",()=>{assert.equal(c.percentage(200,15,"of").result,30);near(c.percentage(200,15,"increase").result,230);assert.equal(c.percentage(200,15,"decrease").result,170);assert.equal(c.percentage(100,120,"change").percent,20);near(c.percentage(100,120,"difference").percent,200/11);assert.equal(c.percentage(25,100,"share").percent,25)});
+test("percentage zero divisors and signed change",()=>{assert.throws(()=>c.percentage(0,10,"change"));assert.throws(()=>c.percentage(0,0,"difference"));assert.throws(()=>c.percentage(1,0,"share"));assert.equal(c.percentage(-100,-50,"change").percent,50)});
+test("RAID capacities for all levels",()=>{for(const [level,n,usable] of [["0",4,16],["1",4,4],["5",4,12],["6",4,8],["10",4,8]])assert.equal(c.raid(level,n,4,"TB").usableCapacity,usable)});
+test("RAID invalid drive counts and overhead",()=>{assert.throws(()=>c.raid("5",2,1,"TB"));assert.throws(()=>c.raid("6",3,1,"TB"));assert.throws(()=>c.raid("10",5,1,"TB"));assert.equal(c.raid("5",4,4,"TB").redundancyOverheadPercent,25)});
+test("screen ratio and physical dimensions",()=>{const x=c.screen(1920,1080,24);assert.equal(x.aspectRatio,"16:9");assert.equal(x.totalPixels,2073600);near(Math.hypot(x.widthInches,x.heightInches),24);near(x.pixelsPerInch,Math.hypot(1920,1080)/24)});
+test("screen and numeric validation",()=>{assert.throws(()=>c.screen(0,1080,24));assert.throws(()=>c.screen(1920,1080,0));assert.throws(()=>c.storage("","GB"));assert.throws(()=>c.storage("0x10","GB"));assert.throws(()=>c.storage(Infinity,"GB"))});
+
+test("perfect availability rejects any positive downtime",()=>assert.equal(c.sla(1,100,1e-13).targetMet,false));
+test("date arithmetic rejects out of range duration",()=>assert.throws(()=>c.dates("2026-01-01T00:00Z","add","",1000000000,"weeks")));
