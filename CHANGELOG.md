@@ -53,3 +53,11 @@ Ten local utilities, native authenticated encryption and SHA-2 digests, random p
 ## v0.9.1 — UK telephone redaction (release candidate)
 
 Extend Data Redaction and Data Anonymisation to UK geographic landlines and common national/international telephone formats while retaining mobile matching. Updated option labels, synthetic examples, documentation and regression tests. Independent security testing notices remain in place.
+
+## v0.9.2 — Homepage & Navigation Refinement (release candidate)
+
+- Replace the default 63-tile directory with a welcome page, global search, concise purpose statement and dynamic utility/category counts.
+- Compact sidebar and existing logo/header; responsive category navigation and selected-state indication.
+- Retain all utility groups, All tools, Favourites, Recent tools, theme, search shortcut and Settings; move Workbench demonstration into Settings.
+- Preserve general security disclosure and all 25 pre-input advisories. No utility engine or data-storage changes.
+- Add DOM-harness navigation and lifecycle tests; browser visual and functional acceptance pending.

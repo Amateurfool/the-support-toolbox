@@ -43,3 +43,6 @@ Ten local calculators for time, storage, transfer, bandwidth, capacity, uptime, 
 
 ## Security & Privacy v0.9.0 (release candidate)
 Ten local security/privacy tools; all 63 directory entries available across eight categories. Native Web Crypto, document-local pseudonyms, unverified JWT decoding and security review checklists. No external processing. See [security guide](docs/security-guide.md) for limits and safe handling; not independently audited.
+
+## Homepage & Navigation Refinement v0.9.2 (release candidate)
+The default view is now a concise welcome page, with all 63 utilities available through search or the compact sidebar. Home and All tools search the complete registry; category, Favourites and Recent tools views search their own lists. Selecting a navigation item clears the previous search; clearing a Home search restores the welcome page. Workbench demonstration is in Settings. Existing utility engines, preference storage and security safeguards are unchanged. Browser acceptance pending.
