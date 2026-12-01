@@ -45,7 +45,7 @@ window.toolboxWorkbench = Object.freeze({
       const selected = file.files[0]; file.value = "";
       if (!selected) return;
       if (selected.size > 5 * 1024 * 1024) { status.textContent = "File exceeds the 5 MiB limit."; return; }
-      const run = ++revision;
+      const run = ++revision; output.value = ""; status.textContent = "Importing…";
       try { const value = await selected.text(); if (run === revision) { input.value = value; invalidate(); status.textContent = "File imported."; } }
       catch { if (run === revision) status.textContent = "Unable to read file."; }
     });
