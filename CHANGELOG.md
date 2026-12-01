@@ -69,3 +69,11 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - No transfer payload persistence, automatic execution or clipboard use; secret-bearing security tools excluded from routing.
 - Preserve homepage, all 63 utilities and existing security advisories; add connected-workflow testing recommendation.
 - Add transfer policy, shared controller and simulated navigation tests.
+
+## v0.9.4 — Personal Workspace (release candidate)
+
+- Add compact My workspace navigation, up to twelve pins and ordered favourites.
+- Add up to twelve named collections with create, rename, delete, add/remove and reorder controls.
+- Add optional recent-history recording and clearing; retain existing preference migration.
+- Add confirmed workspace reset and strict versioned preference-only backup import/export with theme.
+- Preserve homepage content, all 63 utilities, Connected Workbench and security notices.
