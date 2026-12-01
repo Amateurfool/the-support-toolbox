@@ -1,0 +1,16 @@
+# Developer Tools v0.7.0
+
+All tools process authorised inputs locally. Source is treated as text, not executed, rendered or injected into the page. No commands are run or code uploaded. Copy and download are explicit user actions; reset and navigation clear utility input and output.
+
+- Text Comparison: longest common subsequence line alignment, 1,000 lines and 200,000 UTF-16 code units per side. Adjacent removal/addition runs paired as modifications (heuristic); exact mode or trim outer line whitespace. Line ending styles treated equivalently. Preview limited to 250 rows.
+- Regular Expression Tester: browser JavaScript regex syntax, flags d/g/i/m/s/u/y, 2,000-character pattern, 50,000-character text and 1,000-character replacement. Runs only in a dedicated same-origin worker, terminated on timeout (two-second deadline, subject to browser scheduling), input changes or navigation. No main-thread fallback. Up to 500 displayed matches; match/capture and expansion limits apply. Prefix/suffix replacement tokens excluded. Conservative worst-case replacement bound may reject otherwise valid replacements. Native replacement semantics for supported tokens. The worker script itself is a static site resource; inputs are not transmitted to it over the network.
+- HTML Formatter & Inspector: lexical tag counting, explicit closing tags, quotes and comments, no DOM rendering or resource retrieval. Raw-text/foreign/whitespace-sensitive elements rejected. Formatting rejects non-whitespace text and changes inter-element whitespace; use only for structural previews and review before use. Not a standards-complete HTML validator.
+- CSS Formatter & Minifier: simple flat rules with ordinary declarations only; rejects strings, comments, escapes, functions, at-rules and custom properties. Not a CSS parser or semantic equivalence guarantee.
+- JavaScript Formatter: indentation of existing physical lines using brace depth; no execution or syntax validation. Rejects slash characters, backticks, unsupported strings and continuations. Limit 50,000 characters. Review before use; no guarantee of semantic equivalence for arbitrary input.
+- UUID & GUID Generator: 1–1,000 v4 UUIDs using Web Crypto randomness, not a uniqueness guarantee.
+- Number Base Converter: signed integers (no prefix) in binary, octal, decimal, hexadecimal, using BigInt. Limit 2,048 input characters.
+- Text Transformation Toolkit: uppercase/lowercase, line trimming, collapse whitespace, JSON string escaping/unescaping, counts of UTF-16 units, Unicode code points (not grapheme clusters), whitespace-separated words and physical lines.
+- Command Reference: small searchable offline selection of Windows, Linux, PowerShell and Git examples.
+- Git Command Builder: status, diff, staged diff, list branches, fetch, log, switch/create branch. Restricted branch names and counts; no shell execution. Fetch uses the network if run separately; switch changes the working tree. Review commands against actual repository and permissions.
+
+General source/text limit 200,000 UTF-16 units unless noted. Shared text import allows 5 MiB, so some imported inputs exceed processor limits. Browser acceptance, including worker termination and no source execution, remains required.
