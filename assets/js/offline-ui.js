@@ -29,12 +29,12 @@
   buttons();
  }
  function watch(reg){
-  const observe=worker=>{if(worker)worker.addEventListener("statechange",()=>{if(worker.state==="redundant"&&!reg.active&&!reg.installing){show("Offline setup failed","The application cache could not be prepared. Reconnect and enable offline access again.");registration=null;buttons()}else refresh()})};
+  const observe=worker=>{if(worker)worker.addEventListener("statechange",()=>{if(registration!==reg||disabled)return;if(worker.state==="redundant"&&!reg.active&&(!reg.installing||reg.installing.state==="redundant")){show("Offline setup failed","The application cache could not be prepared. Reconnect and enable offline access again.");registration=null;buttons()}else refresh()})};
   reg.addEventListener("updatefound",()=>{observe(reg.installing);refresh()});observe(reg.installing);
  }
  async function register(){
   if(!supported||busy)return;busy=true;epoch++;buttons();show("Preparing offline access","Checking application cache…");let error=false;
-  try{const reg=await navigator.serviceWorker.register(workerURL,{scope,updateViaCache:"none"});if(!own(reg))throw Error("Unexpected service worker scope");registration=reg;watch(reg);flag(false)}
+  try{const existing=await navigator.serviceWorker.getRegistration(scope);const reg=own(existing)?existing:await navigator.serviceWorker.register(workerURL,{scope,updateViaCache:"none"});if(!own(reg))throw Error("Unexpected service worker scope");registration=reg;watch(reg);flag(false)}
   catch{error=true;registration=null;show("Offline setup unavailable","Unable to register the application service worker. Check connectivity and browser settings.")}
   finally{busy=false;buttons();if(!error)refresh()}
  }
@@ -43,9 +43,11 @@
  reload.addEventListener("click",()=>{if(window.confirm("Reload the Toolbox? Unsaved utility inputs, outputs and transfers will be cleared."))window.location.reload()});
  remove.addEventListener("click",async()=>{
   if(!supported||busy||!window.confirm("Disable offline access and remove cached application files? Preferences are retained. Close all Toolbox tabs and installed windows before reopening online. Current work remains until you close or reload."))return;
-  busy=true;epoch++;buttons();const saved=flag(true);
+  busy=true;epoch++;buttons();
   try{
    const reg=await navigator.serviceWorker.getRegistration(scope);
+   if(own(reg)&&reg.installing){show("Cache preparation in progress","Wait for the current cache installation or update to finish before removing offline access.");return}
+   const saved=flag(true);
    if(own(reg))await reg.unregister();
    for(const name of await caches.keys())if(name.startsWith(prefix))await caches.delete(name);
    registration=null;show("Offline disabled","Application cache removed. Close all Toolbox tabs and windows before reopening online. "+(saved?"Preferences retained.":"Browser storage unavailable; disabled setting may not persist."));
