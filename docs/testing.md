@@ -19,3 +19,6 @@ Repository owner reported all 12 browser checks passed across GitHub Pages and C
 
 ## Stage 2 acceptance (pending)
 Run Node regression tests and syntax checks via Actions. In browser verify favourites, reload persistence, recent order, search aliases, Ctrl+K, settings reset, demo processing, copy, import/export, reset, navigation cleanup, keyboard focus, responsive layout and both themes. Repeat foundation checks after deployment.
+
+### Stage 2 acceptance — 2026-12-01
+User-reported browser acceptance: all 25 checks passed on both GitHub Pages and Cloudflare Pages. Covers foundation regression, search, favourites, recent tools, settings, demonstration processing, clipboard, file import/export, reset, navigation cleanup and deployment consistency. CI run 46640638456 passed regression and syntax checks. Release merge a4c079be5d2278aa87f18d24bfa6da30fa48410b. Browser results are user-reported, not independently reproduced.
