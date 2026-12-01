@@ -38,7 +38,7 @@ function mount(panel,{source,registry,readOutput,confirm,deliver}){
  panel.replaceChildren();const options=destinations(source).map(id=>registry.find(t=>t.id===id&&t.status==="Available")).filter(Boolean);
  panel.hidden=!options.length||typeof readOutput!=="function";if(panel.hidden)return;
  const make=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text||"";parent.append(e);return e};
- make("h3","Send output to…");make("p","Review the output before transferring. Text may still contain sensitive data. Transfer stays in this tab; the current utility is cleared and the destination does not run automatically.");
+ make("h3","Send output to…");make("p","Review the output before transferring. Text may still contain sensitive data. Transfer stays in this tab; the current utility is cleared and the destination does not run automatically. Independent security testing is recommended before using connected workflows for sensitive data.");
  const label=make("label","Destination utility"),select=make("select","",label);for(const t of options){const o=make("option",t.name,select);o.value=t.id}
  select.value=options[0].id;
  const detail=make("p","");detail.className="muted";const refresh=()=>{detail.textContent="Destination field: "+fields[select.value]};select.addEventListener("change",refresh);refresh();
