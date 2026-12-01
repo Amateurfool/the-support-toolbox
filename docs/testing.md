@@ -62,3 +62,6 @@ Networking & Diagnostics v0.5.0 accepted. User confirmed 50/50 browser checks pa
 
 ## Stage 6 — pending browser acceptance
 Verify both hosts: v0.6.0 footer, 37 directory entries and eight Service Desk tools; all four report builders including missing fields and plain/Markdown output; response templates and custom substitution; checklist add/remove/completion/observations; timeline chronological UTC sorting, equal-time order and invalid dates; priority default matrix, custom cells and reset; synthetic examples, output editing, copy/export, reset/navigation clearance, accessibility, responsive layout, themes, favourites/recent, existing utility regression and no external processing or automatic draft persistence. Record actual user-reported checks after deployment.
+
+### Stage 6 acceptance — 2026-12-01
+Service Desk v0.6.0 accepted. User confirmed 50/50 browser checks passed on GitHub Pages and 50/50 on Cloudflare Pages (100 total). Pre-release workflow 46660971366 passed 83 regression tests and syntax validation. Release merge 3c4b1e4489fb681a37ac912ea7814e8a9d50fba0. Browser results are user-reported, not independently reproduced. Documented Service Desk limitations remain applicable. Stage 6 closed.
