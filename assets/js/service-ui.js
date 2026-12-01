@@ -5,9 +5,9 @@ const controls=make("div");controls.className="service-controls";const actions=m
 const invalidate=()=>{out.value="";status.textContent=""};
 const button=(parent,name,fn)=>{const el=make("button",name,parent);el.type="button";el.addEventListener("click",fn);return el};
 function field(parent,name,{multi=false,options=null,value=""}={}){const l=make("label",name,parent),el=make(options?"select":multi?"textarea":"input","",l);if(options)for(const [v,t] of options){const o=make("option",t,el);o.value=v}el.value=value;el.addEventListener("input",invalidate);el.addEventListener("change",invalidate);return el}
-let generate,example,reset;
+let generate,example,reset,transferInput=null;
 if(Object.hasOwn(s.definitions,id)){
-const def=s.definitions[id],inputs={};for(const f of def.fields)inputs[f.key]=field(controls,f.label,{multi:f.multi});const format=field(controls,"Output format",{options:[["plain","Plain text"],["markdown","Markdown"]],value:"plain"});
+const def=s.definitions[id],inputs={};for(const f of def.fields)inputs[f.key]=field(controls,f.label,{multi:f.multi});if(id==="escalation-and-handover-builder")transferInput=inputs.findings;const format=field(controls,"Output format",{options:[["plain","Plain text"],["markdown","Markdown"]],value:"plain"});
 generate=()=>s.report(id,Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value])),format.value);
 example=()=>{for(const [k,v] of Object.entries(inputs))v.value=def.example[k]||"";format.value="plain"};
 reset=()=>{for(const v of Object.values(inputs))v.value="";format.value="plain"};
@@ -31,5 +31,5 @@ button(actions,"Load synthetic example",()=>{example();invalidate();controls.que
 button(actions,"Reset",()=>{reset();invalidate();controls.querySelector("input,select,textarea")?.focus()});
 button(actions,"Copy output",async()=>{if(!out.value){status.textContent="Generate or enter output first.";return}try{await navigator.clipboard.writeText(out.value);if(alive)status.textContent="Output copied."}catch{if(alive){out.focus();out.select();status.textContent="Clipboard unavailable; copy selected text manually."}}});
 button(actions,"Export output",()=>{if(!out.value){status.textContent="Generate or enter output first.";return}const url=URL.createObjectURL(new Blob([out.value],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="toolbox-"+id+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-return {destroy(){alive=false;for(const el of root.querySelectorAll("input,textarea,select")){if(el.type==="checkbox")el.checked=false;else el.value=""}root.replaceChildren()}}
+return {acceptInput:transferInput?value=>{if(!alive)throw Error("Utility closed.");window.toolboxConnected.receive(transferInput,value,invalidate)}:undefined,destroy(){alive=false;for(const el of root.querySelectorAll("input,textarea,select")){if(el.type==="checkbox")el.checked=false;else el.value=""}root.replaceChildren()}}
 }};
