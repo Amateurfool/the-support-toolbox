@@ -85,3 +85,9 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Add offline-readiness status and optional install/update/reload/removal controls in Settings.
 - Preserve normal service-worker waiting lifecycle, explicit reload confirmation, existing homepage content, workspace and connected tools.
 - Add scope, cache lifecycle, allowlist and offline routing tests. Browser acceptance pending.
+
+## v0.9.5.1 — Offline Maintenance (release candidate)
+- Fetch the canonical directory URL while retaining index.html as the cache key and offline navigation alias.
+- Keep strict redirect rejection, credential omission, release/content-type validation, complete-snapshot installation, and scope-specific cache cleanup.
+- Report fixed error categories and static application asset paths in Settings and the developer console; no user payloads or persistent diagnostics.
+- Regression coverage for redirecting index.html hosts, both deployment scopes, and failed update diagnostics. Existing utilities, workspace and PWA configuration unchanged. Browser acceptance pending.
