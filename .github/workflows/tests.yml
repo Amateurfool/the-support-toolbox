@@ -11,4 +11,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.cjs
-      - run: for file in assets/js/*.js; do node --check "$file" || exit 1; done
+      - run: for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done
