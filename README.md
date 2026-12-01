@@ -64,3 +64,6 @@ Local Help Centre with 63 individual guides, 20 application/category/workflow/tr
 
 ## Usability & Productivity v0.9.7 (release candidate)
 Quick launch for all utilities and navigation, workbench keyboard shortcuts, session-only focus/layout controls, optional discard confirmation and consistent shared copy/export feedback. Three new help topics, 126 total entries and a 35-file offline snapshot. See [productivity guide](docs/productivity-guide.md). Existing workspace backup format and maintenance fixes retained.
+
+## Sitewide Quality Audit v0.9.8 (release candidate)
+Source review and focused corrective changes for bounded data/response expansion, Unicode fidelity, JSON depth, clipboard lifecycle, dialog lifecycle, accessible control boundaries and responsive containment, plus updated privacy and help documentation. All 63 utilities, 126 help entries, 82 commands and 35 cached assets retained. See [quality audit](docs/quality-audit.md) for classified findings, evidence and open verification. No independent audit or WCAG conformance claim.
