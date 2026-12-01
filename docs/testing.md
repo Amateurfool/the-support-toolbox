@@ -50,3 +50,6 @@ Database & SQL v0.3.0 accepted. User reported 30/30 browser checks passed on Git
 
 ## Stage 4 — pending browser acceptance
 Check both hosts: v0.4.0 and 21 entries, eight data tools, JSON syntax and exact large integer formatting, CSV multiline/escaped values and malformed input, search/sort and reset/import clearing table, keyed comparison and missing/duplicate keys, XML validity/DTD rejection/optional indentation and mixed content, conversion and formula mitigation, list options/reset, known SHA-256 and file size rejection, Unicode encoding round trips and invalid input, copy/export, theme, keyboard focus, mobile layout, SQL regression, preferences and no network transmission or input persistence. Record user-confirmed results after deployment.
+
+### Stage 4 acceptance — 2026-12-01
+Data & File Tools v0.4.0 accepted. User confirmed 40/40 browser checks passed on GitHub Pages and 40/40 on Cloudflare Pages (80 total). Pre-release workflow 46654382990 passed 49 regression tests and syntax validation. Release merge 0bd58a50b64fb12d04afeabda5c4d312658ce5ac. Browser results are user-reported, not independently reproduced. Documented limitations remain applicable. Stage 4 closed.
