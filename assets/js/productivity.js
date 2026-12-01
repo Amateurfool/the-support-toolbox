@@ -26,7 +26,7 @@ window.toolboxProductivity=(()=>{
  }
  function setLayout(value){wide=!!value;root.dataset.workbenchLayout=wide?"wide":"stacked";layout.setAttribute("aria-pressed",String(wide));layout.textContent=wide?"Stacked layout":"Side-by-side layout"}
  function setFocus(value){focused=!!value;root.dataset.focusMode=focused?"on":"off";focus.setAttribute("aria-pressed",String(focused));focus.textContent=focused?"Show navigation":"Focus mode"}
- function select(index){selected=Math.max(0,Math.min(index,matches.length-1));for(const [i,b] of Array.from(results.querySelectorAll("button")).entries()){b.setAttribute("aria-current",i===selected?"true":"false");if(i===selected)b.scrollIntoView?.({block:"nearest"})}}
+ function select(index){selected=Math.max(0,Math.min(index,matches.length-1));for(const [i,b] of Array.from(results.querySelectorAll("button")).entries()){b.setAttribute("aria-current",i===selected?"true":"false");if(i===selected)b.scrollIntoView?.({block:"nearest"})}if(matches.length)count.textContent=matches.length+" matching commands. Selected: "+matches[selected].label+" — "+matches[selected].group;}
  function refresh(){const found=findCommands(query.value);matches=found;results.replaceChildren();count.textContent=found.length?found.length+" matching commands":"No matching commands.";for(const [i,c] of found.entries()){const b=make(results,"button");b.type="button";make(b,"span",c.label);make(b,"small",c.group);b.addEventListener("click",()=>execute(i));}select(0)}
  function execute(i){const c=matches[i];if(!c)return; if(c.discards&&!allow())return;palette.close();query.value="";results.replaceChildren();matches=[];c.run()}
  function modalOpen(){return palette.open||byId("settings-dialog").open||byId("help-dialog").open}
