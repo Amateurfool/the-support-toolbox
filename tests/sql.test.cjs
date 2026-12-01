@@ -10,3 +10,6 @@ test("builder quotes values",()=>assert.equal(sql.builder("t\nid\nname\nO'Brien"
 test("comparison reports differences",()=>assert.match(sql.compare("SELECT 1\n---COMPARE---\nSELECT 2"),/Line 1/));
 test("all seven processors registered",()=>assert.equal(Object.keys(sql.specs).length,7));
 test("reference and snippets search",()=>{assert.match(sql.specs["sql-quick-reference"][0]("limit"),/SQL Server/);assert.match(sql.specs["sql-snippet-library"][0]("duplicates"),/HAVING/)});
+test("numeric IN mode validates values",()=>{assert.equal(sql.inClause("1,2,2",{numeric:true,delimiter:"comma",column:"id"}),"id IN (1, 2)");assert.throws(()=>sql.inClause("1;drop",{numeric:true}))});
+test("builder dialect limits and sorting",()=>{assert.equal(sql.builder("t\n*",{dialect:"sqlserver",rows:"10",sort:"id",desc:true}),"SELECT TOP (10) *\nFROM t\nORDER BY id DESC;");assert.match(sql.builder("t\n*",{dialect:"sqlite",rows:"5"}),/LIMIT 5/)});
+test("comparison ignores outer line whitespace optionally",()=>assert.match(sql.compare("a\n b\n---COMPARE---\na\nb",true),/Identical/));
