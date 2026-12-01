@@ -1,0 +1,59 @@
+"use strict";
+// Shared text utility controller. No input or output is persisted.
+window.toolboxWorkbench = Object.freeze({
+  mount(root, spec) {
+    if (typeof spec.process !== "function") throw new TypeError("Processor required");
+    root.replaceChildren();
+    const make = (tag, text, parent = root) => {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      parent.append(node);
+      return node;
+    };
+    make("p", "Processing takes place locally in your browser. Do not paste data you are not authorised to handle.");
+    const panels = make("div"); panels.className = "workbench-panels";
+    const left = make("div", "", panels), right = make("div", "", panels);
+    const inputLabel = make("label", "Input", left);
+    const input = make("textarea", "", inputLabel);
+    const outputLabel = make("label", "Output", right);
+    const output = make("textarea", "", outputLabel); output.readOnly = true;
+    const status = make("p"); status.setAttribute("role", "status");
+    const actions = make("div"); actions.className = "actions";
+    let revision = 0;
+    const button = (label, handler) => {
+      const b = make("button", label, actions); b.type = "button"; b.addEventListener("click", handler); return b;
+    };
+    const invalidate = () => { revision++; output.value = ""; status.textContent = ""; };
+    input.addEventListener("input", invalidate);
+    button("Process", async () => {
+      const run = ++revision; output.value = ""; status.textContent = "Processing…";
+      try {
+        const result = await spec.process(input.value);
+        if (run !== revision) return;
+        if (typeof result !== "string") throw new TypeError("Expected text result");
+        output.value = result; status.textContent = "Processing complete.";
+      } catch { if (run === revision) status.textContent = "Unable to process input. Check the utility instructions and input format."; }
+    });
+    button("Copy output", async () => {
+      try { await navigator.clipboard.writeText(output.value); status.textContent = "Output copied."; }
+      catch { output.focus(); output.select(); status.textContent = "Clipboard unavailable. Copy the selected text manually."; }
+    });
+    button("Reset", () => { invalidate(); input.value = ""; input.focus(); });
+    const fileLabel = make("label", "Import text file", left);
+    const file = make("input", "", fileLabel); file.type = "file"; file.accept = ".txt,.csv,.json,.xml,.sql,.log,text/*";
+    file.addEventListener("change", async () => {
+      const selected = file.files[0]; file.value = "";
+      if (!selected) return;
+      if (selected.size > 5 * 1024 * 1024) { status.textContent = "File exceeds the 5 MiB limit."; return; }
+      const run = ++revision; output.value = ""; status.textContent = "Importing…";
+      try { const value = await selected.text(); if (run === revision) { input.value = value; invalidate(); status.textContent = "File imported."; } }
+      catch { if (run === revision) status.textContent = "Unable to read file."; }
+    });
+    button("Export output", () => {
+      const url = URL.createObjectURL(new Blob([output.value], {type:"text/plain;charset=utf-8"}));
+      const a = document.createElement("a"); a.href = url; a.download = "toolbox-output.txt"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    return Object.freeze({ destroy() { revision++; input.value = ""; output.value = ""; root.replaceChildren(); } });
+  }
+});

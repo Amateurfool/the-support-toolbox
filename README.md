@@ -17,3 +17,6 @@ See [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](
 ## Licence
 
 GNU GPL v3; see LICENSE.
+
+## Core Workbench v0.2.0
+Development release adds keyword search, favourites, recent utility previews, settings and a local text-processing demonstration. Run `node --test tests/*.test.cjs` from the repository root. Production utilities remain planned.

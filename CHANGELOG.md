@@ -8,3 +8,8 @@
 ## 0.1.0 — Foundation preview
 - Dashboard, category filters, search, theme preference and planned utility registry.
 - No functional utilities or offline service worker yet.
+
+## 0.2.0 — Core Workbench (pending release)
+- Local favourites and recent history, keyword search and keyboard shortcut.
+- Settings and reusable text workbench with local import/export, copy and reset.
+- Synthetic uppercase demonstration and CI regression tests.

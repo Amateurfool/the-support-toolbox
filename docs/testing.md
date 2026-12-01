@@ -16,3 +16,6 @@ Browser execution and deployment verification pending.
 ## Acceptance record — 2026-12-01
 
 Repository owner reported all 12 browser checks passed across GitHub Pages and Cloudflare Pages: homepage, stylesheets, 12 tiles, category filtering, search and clear, theme switching, theme persistence, responsive layout, custom 404, return link, no visible JavaScript errors, and identical content. Stage 1 accepted. Results are user-reported, not independently browser-tested by the assistant. Offline installation and functional utilities remain out of scope.
+
+## Stage 2 acceptance (pending)
+Run Node regression tests and syntax checks via Actions. In browser verify favourites, reload persistence, recent order, search aliases, Ctrl+K, settings reset, demo processing, copy, import/export, reset, navigation cleanup, keyboard focus, responsive layout and both themes. Repeat foundation checks after deployment.
