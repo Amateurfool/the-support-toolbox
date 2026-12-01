@@ -44,3 +44,6 @@ Browser checks on both hosts after approved deployment (or preview before merge)
 12. Branding, favicon, 404 return, demo, settings and version footer regressions.
 13. Both deployments show equivalent release content.
 Browser checks not yet performed.
+
+### Stage 3 acceptance — 2026-12-01
+Database & SQL v0.3.0 accepted. User reported 30/30 browser checks passed on GitHub Pages and 30/30 on Cloudflare Pages, including all seven SQL utilities, privacy, accessibility, themes and framework regression. Pre-release CI run 46650802368 passed 28 regression tests and syntax validation. Release merge ce9964e113d45ae2014fdb5cef5d8c2d45001ec9. Browser results are user-reported, not independently reproduced. Stage 3 closed.
