@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="0.9.6";
+const VERSION="0.9.7";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -32,6 +32,7 @@ const ASSETS=Object.freeze([
   "assets/js/help-data.js",
   "assets/js/help-topics.js",
   "assets/js/help-ui.js",
+  "assets/js/productivity.js",
   "assets/js/app.js",
   "assets/images/branding/logo.webp",
   "assets/js/regex-worker.js",
@@ -72,7 +73,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(asset==="index.html"&&!(await response.clone().text()).includes("Integrated Help &amp; Documentation v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(asset==="index.html"&&!(await response.clone().text()).includes("Usability &amp; Productivity v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }
