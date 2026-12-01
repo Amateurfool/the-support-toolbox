@@ -25,3 +25,22 @@ User-reported browser acceptance: all 25 checks passed on both GitHub Pages and 
 
 ### Branding v0.2.1 acceptance — 2026-12-01
 All 18 post-deployment checks passed, as reported by the user, covering branding, responsive layout, both themes, favicon, manifest icons, 404, workbench regression and README. Both hosting platforms accepted. CI run 46646910735 succeeded before merge e862079ae1445a6b1089304c85d75662edb18ebe. Browser checks were not independently reproduced.
+
+## Stage 3 acceptance — pending
+CI: run all 28 regression tests and syntax checks. Run 46649690160 passed all 28 tests but failed app.js syntax validation; corrected on development branch. Fresh CI required.
+
+Browser checks on both hosts after approved deployment (or preview before merge):
+1. Dashboard loads with no console errors; 16 entries, seven available SQL tools.
+2. SQL category, search, favourites, recent, planned previews and keyboard focus work.
+3. IN generator text apostrophes, numeric validation, delimiters and optional column.
+4. Formatter preserves quoted text and rejects unsupported syntax.
+5. Safety checker warns on DELETE without WHERE, nested WHERE and tautology.
+6. Builder generates TOP and LIMIT, rejects invalid identifiers, supports sort and filter.
+7. Comparison exact and trim modes, independent input fields.
+8. Reference and snippet searches, empty search and no matches.
+9. Copy, import, export, reset, stale output invalidation and navigation cleanup.
+10. Both themes, narrow layout, keyboard navigation and visible focus.
+11. Network inspection confirms no external SQL requests; storage contains preferences only.
+12. Branding, favicon, 404 return, demo, settings and version footer regressions.
+13. Both deployments show equivalent release content.
+Browser checks not yet performed.
