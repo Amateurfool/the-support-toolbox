@@ -39,3 +39,7 @@ Eight structured service desk utilities, editable output, synthetic examples, re
 ## v0.7.0 — Developer Tools (release candidate)
 
 Ten local tools, highlighted line comparison, time-limited regex worker, restricted source formatting, Web Crypto UUIDs, BigInt conversion, text transformations and command generation. Browser acceptance pending.
+
+## v0.8.0 — Calculators (release candidate)
+
+Ten local calculators, structured forms, examples, labelled outputs, copy/export and documented formulas. Explicit SI/IEC units and ISO time offsets, bounded inputs, theoretical RAID capacity and availability estimates. Browser acceptance pending.
