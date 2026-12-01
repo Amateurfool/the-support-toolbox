@@ -20,3 +20,6 @@ test("RAID capacities for all levels",()=>{for(const [level,n,usable] of [["0",4
 test("RAID invalid drive counts and overhead",()=>{assert.throws(()=>c.raid("5",2,1,"TB"));assert.throws(()=>c.raid("6",3,1,"TB"));assert.throws(()=>c.raid("10",5,1,"TB"));assert.equal(c.raid("5",4,4,"TB").redundancyOverheadPercent,25)});
 test("screen ratio and physical dimensions",()=>{const x=c.screen(1920,1080,24);assert.equal(x.aspectRatio,"16:9");assert.equal(x.totalPixels,2073600);near(Math.hypot(x.widthInches,x.heightInches),24);near(x.pixelsPerInch,Math.hypot(1920,1080)/24)});
 test("screen and numeric validation",()=>{assert.throws(()=>c.screen(0,1080,24));assert.throws(()=>c.screen(1920,1080,0));assert.throws(()=>c.storage("","GB"));assert.throws(()=>c.storage("0x10","GB"));assert.throws(()=>c.storage(Infinity,"GB"))});
+
+test("perfect availability rejects any positive downtime",()=>assert.equal(c.sla(1,100,1e-13).targetMet,false));
+test("date arithmetic rejects out of range duration",()=>assert.throws(()=>c.dates("2026-01-01T00:00Z","add","",1000000000,"weeks")));
