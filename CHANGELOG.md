@@ -49,3 +49,7 @@ Ten local calculators, structured forms, examples, labelled outputs, copy/export
 Ten local utilities, native authenticated encryption and SHA-2 digests, random password generation, limited strength checks, redaction and pseudonymisation, unverified JWT decoding, pasted security header review and checklists. No new dependencies or automatic secret storage. All core categories available. Browser acceptance pending.
 
 - Added a directory-wide unaudited-preview disclosure and independent security testing recommendations for 25 relevant utilities across existing categories.
+
+## v0.9.1 — UK telephone redaction (release candidate)
+
+Extend Data Redaction and Data Anonymisation to UK geographic landlines and common national/international telephone formats while retaining mobile matching. Updated option labels, synthetic examples, documentation and regression tests. Independent security testing notices remain in place.
