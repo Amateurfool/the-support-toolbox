@@ -35,8 +35,10 @@ window.toolboxWorkbench = Object.freeze({
       } catch (error) { if (run === revision) status.textContent = spec.showError && error instanceof Error ? "Unable to process: "+error.message : "Unable to process input. Check the utility instructions and input format."; }
     });
     button("Copy output", async () => {
-      try { await navigator.clipboard.writeText(output.value); status.textContent = "Output copied."; }
-      catch { output.focus(); output.select(); status.textContent = "Clipboard unavailable. Copy the selected text manually."; }
+      if(!output.value){status.textContent="Process input first.";return}
+      const run=revision;
+      try { await navigator.clipboard.writeText(output.value); if(alive&&run===revision)status.textContent = "Output copied."; }
+      catch { if(alive&&run===revision){output.focus(); output.select(); status.textContent = "Clipboard unavailable. Copy the selected text manually.";} }
     });
     button("Reset", () => { invalidate(); input.value = ""; input.focus(); });
     const fileLabel = make("label", "Import text file", left);
@@ -50,6 +52,7 @@ window.toolboxWorkbench = Object.freeze({
       catch { if (run === revision) status.textContent = "Unable to read file."; }
     });
     button("Export output", () => {
+      if(!output.value){status.textContent="Process input first.";return}
       const url = URL.createObjectURL(new Blob([output.value], {type:"text/plain;charset=utf-8"}));
       const a = document.createElement("a"); a.href = url; a.download = "toolbox-output.txt"; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);

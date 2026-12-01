@@ -13,3 +13,6 @@ Three static JavaScript modules contain help data, topics/glossary and UI. The v
 
 ## Maintenance
 Update help when registry, controls, processing, limits or routes change. Review examples against code and existing guides. Update service-worker and UI version, release marker, and exact allowlist if files change. Run regression tests and browser acceptance on both hosts. Browser rendering, offline operation and accessibility remain subject to acceptance; independent security audit remains outstanding.
+
+## v0.9.7 update
+Three new application feature topics cover keyboard shortcuts, Quick launch/focus mode and discard protection (126 searchable entries total, 23 topics). The offline snapshot includes 35 assets. See productivity-guide.md for scope and limitations.

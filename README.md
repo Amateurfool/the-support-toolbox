@@ -61,3 +61,6 @@ Canonical directory URL precaching fixes the Cloudflare Pages index.html redirec
 
 ## Integrated Help & Documentation v0.9.6 (release candidate)
 Local Help Centre with 63 individual guides, 20 application/category/workflow/troubleshooting topics and 40 glossary terms. Contextual help is collapsed by default; the Help Centre does not destroy active workbench sessions. All documentation is included in the versioned 34-file offline application cache. See [Help guide](docs/help-guide.md). Browser acceptance pending.
+
+## Usability & Productivity v0.9.7 (release candidate)
+Quick launch for all utilities and navigation, workbench keyboard shortcuts, session-only focus/layout controls, optional discard confirmation and consistent shared copy/export feedback. Three new help topics, 126 total entries and a 35-file offline snapshot. See [productivity guide](docs/productivity-guide.md). Existing workspace backup format and maintenance fixes retained.
