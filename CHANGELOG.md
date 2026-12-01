@@ -43,3 +43,7 @@ Ten local tools, highlighted line comparison, time-limited regex worker, restric
 ## v0.8.0 — Calculators (release candidate)
 
 Ten local calculators, structured forms, examples, labelled outputs, copy/export and documented formulas. Explicit SI/IEC units and ISO time offsets, bounded inputs, theoretical RAID capacity and availability estimates. Browser acceptance pending.
+
+## v0.9.0 — Security & Privacy (release candidate)
+
+Ten local utilities, native authenticated encryption and SHA-2 digests, random password generation, limited strength checks, redaction and pseudonymisation, unverified JWT decoding, pasted security header review and checklists. No new dependencies or automatic secret storage. All core categories available. Browser acceptance pending.
