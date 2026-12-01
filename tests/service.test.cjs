@@ -12,3 +12,5 @@ test("timeline offset and leap day",()=>assert.equal(new Date(s.parseTimestamp("
 test("default matrix all combinations",()=>{for(let i=1;i<=3;i++)for(let j=1;j<=3;j++)assert.equal(s.priority(i,j).priority,i+j-1)});
 test("custom matrix and invalid choices",()=>{assert.equal(s.priority(1,1,[[2,2,3],[2,3,4],[3,4,5]]).priority,2);assert.throws(()=>s.priority(0,1));assert.throws(()=>s.priority(1,1,[[0]]))});
 test("input limits",()=>{assert.throws(()=>s.response("x".repeat(50001),{}));assert.throws(()=>s.checklist(Array(101).fill({step:"x"})));assert.throws(()=>s.timeline(Array(101).fill({})))});
+
+test("response template expansion is bounded without recursive replacement",()=>{assert.throws(()=>s.response("{{issue}}".repeat(200),{issue:"x".repeat(50000)}),/Response expansion limit/);assert.equal(s.response("{{issue}} {{issue}}",{issue:"{{next}}"}),"{{next}} {{next}}")});
