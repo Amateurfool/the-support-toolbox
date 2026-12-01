@@ -7,10 +7,10 @@ window.toolboxWorkspaceUI=(()=>{
  function collections(root,{prefs,registry,selected,onSelect,refresh,notice}){
   root.replaceChildren();const groups=prefs.get().collections;
   make(root,"p","Create collections of utility shortcuts. Use non-sensitive names only; names and utility IDs are stored locally.");
-  const chooser=make(make(root,"label","Collection"),"select");option(chooser,"","Choose a collection");for(const g of groups)option(chooser,g.id,g.name);chooser.value=selected||"";chooser.addEventListener("change",()=>onSelect(chooser.value));
-  const name=make(make(root,"label","Collection name (1–40 characters)"),"input");name.maxLength=40;name.autocomplete="off";name.spellcheck=false;
+  const chooser=make(make(root,"label","Collection"),"select");chooser.id="collection-chooser";option(chooser,"","Choose a collection");for(const g of groups)option(chooser,g.id,g.name);chooser.value=selected||"";chooser.addEventListener("change",()=>{onSelect(chooser.value);document.getElementById("collection-chooser")?.focus()});
+  const name=make(make(root,"label","Collection name (1–40 characters)"),"input");name.id="collection-name";name.maxLength=40;name.autocomplete="off";name.spellcheck=false;
   const actions=make(root,"div");actions.className="actions";
-  const act=fn=>{try{const saved=fn();refresh();notice(message(saved))}catch(e){notice(e.message)}};
+  const act=fn=>{try{const saved=fn();refresh();document.getElementById("collection-chooser")?.focus();notice(message(saved))}catch(e){notice(e.message)}};
   button(actions,"Create collection",()=>act(()=>{const saved=prefs.createCollection(name.value);onSelect(prefs.get().collections.at(-1).id);return saved}));
   const g=groups.find(x=>x.id===selected);if(!g)return;
   name.value=g.name;
