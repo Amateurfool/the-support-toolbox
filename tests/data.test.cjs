@@ -14,3 +14,11 @@ test("spreadsheet formula mitigation",()=>assert.equal(d.convert('[{"a":"=1+1"}]
 test("nested JSON conversion rejected",()=>assert.throws(()=>d.convert('[{"a":{}}]',"json","csv")));
 test("file inspection SHA256",async()=>{const f=new File(["abc"],"test.txt",{type:"text/plain"});const result=JSON.parse(await d.inspect(f));assert.equal(result.sha256,"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");assert.equal(result.size,3)});
 test("XML DTD rejected before browser parsing",()=>assert.throws(()=>d.xml("<!DOCTYPE x><x/>"),/DTD/));
+
+test("JSON formatter preserves exact number and duplicate key lexemes",()=>assert.equal(d.json(' { "id":9007199254740993, "id":1e400 } ',true),'{"id":9007199254740993,"id":1e400}'));
+test("JSON indentation handles escaped quotes and arrays",()=>assert.equal(d.json('{"a":["x\"y",2]}'),'{\n  "a": [\n    "x\\"y",\n    2\n  ]\n}'));
+test("unsafe conversion number rejected",()=>assert.throws(()=>d.convert('[{"id":9007199254740993}]',"json","csv"),/Unsafe/));
+test("header-only missing key rejected",()=>assert.throws(()=>d.compare("name","id","id"),/Key column/));
+test("CSV column limit enforced",()=>assert.throws(()=>d.csv(Array(1001).fill("a").join(",")),/Column limit/));
+test("comparison identifies added removed and changed records",()=>{const r=d.compare("id,v\n1,a\n2,b","id,v\n2,c\n3,d","id");assert.deepEqual([r.added.length,r.removed.length,r.changed.length],[1,1,1])});
+test("invalid UTF8 and hex rejected",()=>{assert.throws(()=>d.encode("ff","unhex"));assert.throws(()=>d.encode("f","unhex"))});
