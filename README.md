@@ -38,5 +38,8 @@ Eight structured local service desk tools. Directory: 37 entries, 33 available a
 ## Developer Tools v0.7.0 (historical release)
 Ten local developer tools, 45 directory entries and 43 available. Includes line diff, worker-isolated regex, restricted source formatting, UUIDs, BigInt base conversion, text transformations and command references/builders. See [developer guide](docs/developer-guide.md).
 
-## Calculators v0.8.0 (release candidate)
+## Calculators v0.8.0 (historical release)
 Ten local calculators for time, storage, transfer, bandwidth, capacity, uptime, percentage, RAID and displays. Directory: 54 entries, 53 available. Explicit units, formulas, assumptions and bounded numeric inputs. See [Calculators guide](docs/calculators-guide.md).
+
+## Security & Privacy v0.9.0 (release candidate)
+Ten local security/privacy tools; all 63 directory entries available across eight categories. Native Web Crypto, document-local pseudonyms, unverified JWT decoding and security review checklists. No external processing. See [security guide](docs/security-guide.md) for limits and safe handling; not independently audited.
