@@ -8,8 +8,8 @@ window.toolboxProductivity=(()=>{
  function findCommands(text,list=commands){const words=String(text).trim().slice(0,200).toLowerCase().split(/\s+/).filter(Boolean);return list.filter(c=>words.every(w=>(c.label+" "+c.group+" "+(c.keywords||[]).join(" ")).toLowerCase().includes(w)))}
  function hasWork(){if(!activeRoot)return false;return touched||Array.from(activeRoot.querySelectorAll("textarea,input")).some(e=>e.type==="file"?!!e.files?.length:!!e.readOnly&&!!e.value)}
  function allow(message="Leave this utility and discard its current input and output?"){return !enabled||!hasWork()||window.confirm(message)}
- function clear(){activeRoot=null;touched=false;layout.hidden=true}
- function activate(node){activeRoot=node;touched=false;layout.hidden=!node.querySelector(".workbench-panels");}
+ function clear(){if(activeRoot)activeRoot.dataset.layoutEligible="false";activeRoot=null;touched=false;layout.hidden=true}
+ function activate(node,id){activeRoot=node;touched=false;const eligible=!!node.querySelector(".workbench-panels")&&!["sql-query-builder","uuid-and-guid-generator"].includes(id)&&node===byId("sql-root");node.dataset.layoutEligible=String(eligible);layout.hidden=!eligible;for(const button of node.querySelectorAll("button")){const label=button.textContent.trim();const shortcut=["Process","Generate","Calculate"].includes(label)?"Control+Enter Meta+Enter":label==="Copy output"?"Alt+Shift+C":label==="Reset"?"Alt+Shift+R":"";if(shortcut)button.setAttribute("aria-keyshortcuts",shortcut)}}
  function note(){if(activeRoot)touched=true}
  function bindRoot(node){
   node.addEventListener("input",()=>{if(activeRoot===node)note()},true);
@@ -33,7 +33,7 @@ window.toolboxProductivity=(()=>{
  function open(){if(modalOpen())return;query.value="";refresh();palette.showModal();query.focus()}
  function action(labels){if(!activeRoot)return false;const button=Array.from(activeRoot.querySelectorAll("button")).find(b=>!b.disabled&&labels.includes(b.textContent.trim()));if(!button)return false;button.click();return true}
  function key(e){
-  if(e.defaultPrevented||e.isComposing||e.repeat)return false;
+  if(e.defaultPrevented||e.isComposing||e.repeat||typeof e.key!=="string")return false;
   const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
   if(modalOpen())return false;
   if(ctrl&&e.shiftKey&&!e.altKey&&k==="k"){e.preventDefault();open();return true}
