@@ -1,0 +1,12 @@
+const test=require("node:test"),assert=require("node:assert/strict"),sql=require("../assets/js/sql.js");
+test("IN quotes and deduplicates",()=>assert.equal(sql.inClause("O'Brien\n42\n42"),"IN ('O''Brien', '42')"));
+test("IN rejects backslashes",()=>assert.throws(()=>sql.inClause("a\\b")));
+test("formatter preserves quoted text",()=>assert.equal(sql.format("select 'from' from t"),"SELECT 'from' \nFROM t"));
+test("formatter rejects comments",()=>assert.throws(()=>sql.format("select 1 -- comment")));
+test("safety flags destructive statements",()=>assert.match(sql.safety("DELETE FROM t"),/without an apparent WHERE/));
+test("safety never guarantees safety",()=>assert.match(sql.safety("SELECT 1"),/never a safety guarantee/));
+test("builder validates identifiers",()=>assert.throws(()=>sql.builder("t; DROP TABLE t\n*")));
+test("builder quotes values",()=>assert.equal(sql.builder("t\nid\nname\nO'Brien"),"SELECT id\nFROM t\nWHERE name = 'O''Brien';"));
+test("comparison reports differences",()=>assert.match(sql.compare("SELECT 1\n---COMPARE---\nSELECT 2"),/Line 1/));
+test("all seven processors registered",()=>assert.equal(Object.keys(sql.specs).length,7));
+test("reference and snippets search",()=>{assert.match(sql.specs["sql-quick-reference"][0]("limit"),/SQL Server/);assert.match(sql.specs["sql-snippet-library"][0]("duplicates"),/HAVING/)});
