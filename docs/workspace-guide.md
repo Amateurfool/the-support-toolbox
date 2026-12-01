@@ -1,0 +1,13 @@
+# Personal Workspace v0.9.4
+
+The Home welcome content and connected workbench remain unchanged. The sidebar adds Pinned tools and My collections under My workspace alongside Favourites and Recent tools.
+
+- Pin/unpin from any utility tile, maximum 12 pins, independently of favourites. Pinned and Favourite views follow your selected order; Move up/down changes the full saved list even if search filters the visible tiles.
+- My collections: select or create a collection, rename or delete it, add utilities from the selector, remove or reorder shortcut tiles. Maximum 12 collections, up to all 63 utilities per collection; names 1–40 characters, unique case-insensitively, no control characters. Delete removes only shortcuts, not utilities. Use non-sensitive names.
+- Recent tools: last ten unique utility identifiers, enabled by default for compatibility with previous versions. In Settings disable recording (also clears existing history), or clear history without disabling. No timestamps or utility content retained.
+- Reset workspace requires confirmation and removes saved shortcuts, collections and recent IDs, restores recent recording default, retains current theme.
+- Export preferences downloads a versioned JSON backup with theme, ordered favourites, pins, collections (name, identifier and ordered tool IDs), history-enabled flag and recent IDs. It is not an encrypted backup. Keep it private if names or usage are sensitive.
+- Import a local JSON file up to 64 KiB. Strict schema, known utility IDs, unique collection IDs/names, validated lengths and bounds, valid theme and version required. Invalid imports do not change settings. Valid import replaces preferences and theme after explicit confirmation. Cancel leaves settings unchanged. Stale asynchronous reads are ignored after closing Settings or changing preferences.
+- Existing v0.9.3 favourites and recent IDs are migrated when read from the same preference key. Changes are saved locally per browser origin, not synced across browsers or hosts. Storage errors retain session-only state and report failure to save.
+
+No utility input, output, SQL query, token, password, diagnostic log, file contents or connected transfer payload is deliberately included in preference state or backup. Collection names are free text: users must not enter secrets or personal information in them. The backup is not a privacy guarantee. No account, external processing, or new network request. Existing utility/security notices remain in place. Browser extensions and OS access remain outside application control. Independent security review and browser acceptance are separate from automated regression checks.

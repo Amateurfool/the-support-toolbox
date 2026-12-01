@@ -1,29 +1,51 @@
 "use strict";
-window.toolboxPreferences = (() => {
-  const key = "toolbox-workbench-v1";
-  const defaults = () => ({ favourites: [], recent: [] });
-  function read() {
-    try {
-      const value = JSON.parse(localStorage.getItem(key));
-      const ids = new Set(window.toolboxRegistry.map(t => t.id));
-      const clean = x => Array.isArray(x) ? [...new Set(x.filter(v => ids.has(v)))] : [];
-      return { favourites: clean(value?.favourites), recent: clean(value?.recent).slice(0, 10) };
-    } catch { return defaults(); }
-  }
-  let state = read();
-  function save() { try { localStorage.setItem(key, JSON.stringify(state)); return true; } catch { return false; } }
-  return Object.freeze({
-    get: () => ({ favourites: [...state.favourites], recent: [...state.recent] }),
-    toggle(id) {
-      if (!window.toolboxRegistry.some(t => t.id === id)) return false;
-      state.favourites = state.favourites.includes(id) ? state.favourites.filter(v => v !== id) : [...state.favourites, id];
-      return save();
-    },
-    visit(id) {
-      if (!window.toolboxRegistry.some(t => t.id === id)) return false;
-      state.recent = [id, ...state.recent.filter(v => v !== id)].slice(0, 10);
-      return save();
-    },
-    reset() { state = defaults(); try { localStorage.removeItem(key); return true; } catch { return false; } }
-  });
+window.toolboxPreferences=(()=>{
+ const key="toolbox-workbench-v1",ids=new Set(window.toolboxRegistry.map(t=>t.id)),MAX_GROUPS=12,MAX_PINS=12,MAX_BACKUP=65536;
+ const defaults=()=>({favourites:[],recent:[],pins:[],collections:[],historyEnabled:true});
+ const clean=(a,max=ids.size)=>Array.isArray(a)?[...new Set(a.filter(v=>ids.has(v)))].slice(0,max):[];
+ const nameOf=v=>typeof v==="string"?v.trim():"";
+ const validName=v=>typeof v==="string"&&v.length>=1&&v.length<=40&&!/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(v);
+ const validGroupId=v=>typeof v==="string"&&/^c[1-9]\d?$/.test(v);
+ function sanitise(v){
+  const x=defaults();x.favourites=clean(v?.favourites);x.pins=clean(v?.pins,MAX_PINS);x.historyEnabled=v?.historyEnabled!==false;x.recent=x.historyEnabled?clean(v?.recent,10):[];
+  if(Array.isArray(v?.collections)){for(const g of v.collections.slice(0,MAX_GROUPS)){const name=nameOf(g?.name);if(!validGroupId(g?.id)||!validName(name)||x.collections.some(c=>c.id===g.id||c.name.toLowerCase()===name.toLowerCase()))continue;x.collections.push({id:g.id,name,tools:clean(g.tools)})}}
+  return x;
+ }
+ function read(){try{const raw=localStorage.getItem(key);return raw&&raw.length<=MAX_BACKUP?sanitise(JSON.parse(raw)):defaults()}catch{return defaults()}}
+ let state=read();
+ const snapshot=()=>JSON.parse(JSON.stringify(state));
+ function save(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{return false}}
+ function toggleList(which,id,max){if(!ids.has(id))return false;const a=state[which];if(a.includes(id))state[which]=a.filter(x=>x!==id);else{if(a.length>=max)throw Error("Maximum "+max+" tools.");a.push(id)}return save()}
+ function moveList(a,id,delta){const i=a.indexOf(id),j=i+delta;if(![-1,1].includes(delta)||i<0||j<0||j>=a.length)return false;[a[i],a[j]]=[a[j],a[i]];return save()}
+ function group(id){const g=state.collections.find(g=>g.id===id);if(!g)throw Error("Collection unavailable.");return g}
+ function uniqueName(value,except){const name=nameOf(value);if(!validName(name))throw Error("Use a collection name of 1–40 characters without control characters.");if(state.collections.some(g=>g.id!==except&&g.name.toLowerCase()===name.toLowerCase()))throw Error("Collection name already exists.");return name}
+ function parseBackup(raw){
+  if(typeof raw!=="string"||raw.length>MAX_BACKUP)throw Error("Backup exceeds 64 KiB text limit.");let v;try{v=JSON.parse(raw)}catch{throw Error("Invalid JSON backup.")}
+  const exact=(o,keys)=>o!==null&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+  if(!exact(v,["version","theme","workspace"])||v.version!==1||!["dark","light"].includes(v.theme))throw Error("Unsupported workspace backup.");
+  const w=v.workspace;
+  if(!exact(w,["favourites","recent","pins","collections","historyEnabled"])||typeof w.historyEnabled!=="boolean")throw Error("Invalid workspace fields.");
+  const list=(a,max)=>Array.isArray(a)&&a.length<=max&&a.every(id=>ids.has(id))&&new Set(a).size===a.length;
+  if(!list(w.favourites,ids.size)||!list(w.pins,MAX_PINS)||!list(w.recent,10)||(!w.historyEnabled&&w.recent.length)||!Array.isArray(w.collections)||w.collections.length>MAX_GROUPS)throw Error("Invalid utility list or history.");
+  if(w.collections.some(g=>!exact(g,["id","name","tools"])||!validGroupId(g.id)||!validName(g.name)||g.name!==g.name.trim()||!list(g.tools,ids.size))||new Set(w.collections.map(g=>g.id)).size!==w.collections.length||new Set(w.collections.map(g=>g.name.toLowerCase())).size!==w.collections.length)throw Error("Invalid collection.");
+  return {theme:v.theme,workspace:sanitise(w)};
+ }
+ return Object.freeze({
+  get:snapshot,
+  toggle:id=>toggleList("favourites",id,ids.size),
+  togglePin:id=>toggleList("pins",id,MAX_PINS),
+  move(which,id,delta){if(!["favourites","pins"].includes(which))throw Error("Invalid list.");return moveList(state[which],id,delta)},
+  visit(id){if(!ids.has(id))return false;if(!state.historyEnabled)return true;state.recent=[id,...state.recent.filter(v=>v!==id)].slice(0,10);return save()},
+  setHistory(enabled){if(typeof enabled!=="boolean")throw Error("Invalid history setting.");state.historyEnabled=enabled;if(!enabled)state.recent=[];return save()},
+  clearRecent(){state.recent=[];return save()},
+  createCollection(value){if(state.collections.length>=MAX_GROUPS)throw Error("Maximum 12 collections.");const name=uniqueName(value);let n=1;while(state.collections.some(g=>g.id==="c"+n))n++;state.collections.push({id:"c"+n,name,tools:[]});return save()},
+  renameCollection(id,value){const g=group(id);g.name=uniqueName(value,id);return save()},
+  deleteCollection(id){group(id);state.collections=state.collections.filter(g=>g.id!==id);return save()},
+  toggleMember(id,tool){if(!ids.has(tool))throw Error("Unknown utility.");const g=group(id);g.tools=g.tools.includes(tool)?g.tools.filter(t=>t!==tool):[...g.tools,tool];return save()},
+  moveMember(id,tool,delta){return moveList(group(id).tools,tool,delta)},
+  exportBackup(theme){if(!["dark","light"].includes(theme))throw Error("Invalid theme.");return JSON.stringify({version:1,theme,workspace:snapshot()},null,2)},
+  parseBackup,
+  importBackup(raw){const v=parseBackup(raw);state=v.workspace;return {theme:v.theme,saved:save()}},
+  reset(){state=defaults();try{localStorage.removeItem(key);return true}catch{return false}}
+ });
 })();

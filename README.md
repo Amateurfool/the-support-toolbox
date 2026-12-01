@@ -49,3 +49,6 @@ The default view is now a concise welcome page, with all 63 utilities available 
 
 ## Connected Workbench v0.9.3 (release candidate)
 15 curated directional transfers across 12 source utilities, with explicit confirmation, bounded destination input, no automatic processing and no payload persistence. See [Connected Workbench guide](docs/connected-guide.md). Homepage unchanged except release footer. Browser acceptance and independent security audit remain pending.
+
+## Personal Workspace v0.9.4 (release candidate)
+Pinned tools, ordered favourites, custom collections, optional recent history and versioned preference-only JSON backup import/export. See [Personal Workspace guide](docs/workspace-guide.md). Local per-origin preferences, no utility payload persistence. Home and Connected Workbench preserved. Browser acceptance pending.
