@@ -99,3 +99,11 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Add collapsed contextual help, separate existing security warnings and non-destructive help dialog.
 - Advance offline cache version and allowlist to 34 assets; retain normal update lifecycle.
 - Add documentation coverage, example, search and navigation tests.
+
+## v0.9.7 — Usability & Productivity (release candidate)
+
+- Add Quick launch with 82 searchable commands and keyboard selection.
+- Add workbench processing/copy/reset shortcuts, focus mode and eligible paired-panel layout toggle.
+- Add opt-in session-only discard protection for in-application navigation, reset and example replacement; retain transfer confirmation.
+- Improve empty copy/export and stale clipboard feedback for shared text workbenches.
+- Add three integrated help topics; update static cache to 35 assets while preserving accepted offline maintenance fixes.
