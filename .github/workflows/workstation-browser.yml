@@ -1,0 +1,24 @@
+name: Workstation browser acceptance
+on:
+  push:
+    branches: ['feature/homepage-workstation-v1.1']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/workstation-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workstation-browser-evidence
+          path: browser-evidence/
+          if-no-files-found: warn
