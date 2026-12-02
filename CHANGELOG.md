@@ -128,4 +128,4 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Eight registry-driven category cards, global search and existing Quick Launch, favourites, recent tools and Help Centre shortcuts. Collapsible keyboard-operable navigation on narrow screens; both themes retained.
 - Add one optimised local WebP to the cache (36 assets); retain strict MIME/version validation, canonical homepage URL, scope isolation, waiting lifecycle and workspace preferences.
 - Preserve all 63 utility engines, 126 help entries, 82 quick commands, 15 transfer routes and privacy/security limitations. No new runtime dependencies.
-- Owner accepted the refined visual layout. Development build passed 244 regression tests, JavaScript syntax checks and 91 Chrome browser checks. Candidate-specific rerun and separate publication approval required.
+- Owner accepted the refined visual layout. Development build passed 244 regression tests, JavaScript syntax checks and 91 Chrome browser checks. Final candidate passed 244/244 regression and 93/93 Chrome checks, including both real upgrade paths. Separate publication approval and live-host verification required.
