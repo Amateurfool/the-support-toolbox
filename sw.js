@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.0.0-rc.1";
+const VERSION="1.1.0-dev.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -35,6 +35,7 @@ const ASSETS=Object.freeze([
   "assets/js/productivity.js",
   "assets/js/app.js",
   "assets/images/branding/logo.webp",
+  "assets/images/branding/workstation.webp",
   "assets/js/regex-worker.js",
   "assets/js/offline-ui.js",
   "assets/images/branding/icon-192.png",

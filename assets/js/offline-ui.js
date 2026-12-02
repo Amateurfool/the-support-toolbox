@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const VERSION="1.0.0-rc.1",scope=new URL("./",document.baseURI).href,workerURL=new URL("sw.js",scope).href,prefix="support-toolbox::"+scope+"::",disabledKey="support-toolbox-offline-disabled";
+ const VERSION="1.1.0-dev.1",scope=new URL("./",document.baseURI).href,workerURL=new URL("sw.js",scope).href,prefix="support-toolbox::"+scope+"::",disabledKey="support-toolbox-offline-disabled";
  const el=id=>document.getElementById(id),indicator=el("offline-indicator"),detail=el("offline-status"),enable=el("offline-enable"),check=el("offline-check"),reload=el("offline-reload"),remove=el("offline-remove"),install=el("offline-install");
  if(!indicator||!detail)return;
  const supported=window.isSecureContext&&"serviceWorker" in navigator&&"caches" in window;
