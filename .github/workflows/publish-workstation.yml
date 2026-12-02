@@ -1,0 +1,57 @@
+name: Publish and verify workstation prerelease
+on:
+  push:
+    branches: ['ops/publish-workstation-v1.1.0-rc.1']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ea55da4d6a9239bef57473275eff780bab31b8a8
+      - name: Publish only the approved exact commit as prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(git rev-parse HEAD)" = "ea55da4d6a9239bef57473275eff780bab31b8a8"
+          test "$(git rev-parse HEAD^{tree})" = "16c6f906efad99065f630b79019c8d57738c6263"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "ea55da4d6a9239bef57473275eff780bab31b8a8"
+          if gh release view v1.1.0-rc.1 >/dev/null 2>&1; then
+            test "$(gh release view v1.1.0-rc.1 --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          else
+            gh release create v1.1.0-rc.1 --target ea55da4d6a9239bef57473275eff780bab31b8a8 --prerelease --title "Homepage Workstation v1.1.0-rc.1" --notes "Owner-approved workstation prerelease. Prominent support engineer, responsive home, dynamic category cards and existing shortcuts. All 63 utility engines retained; 36 static cache files. Candidate CI: 244/244 regression and 93/93 Chrome checks. Independent security audit, formal accessibility assessment, real-device performance benchmarks and asset rights review remain outstanding. Use synthetic or authorised non-sensitive data; never enter live credentials or tokens. Not a stable release."
+          fi
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.1.0-rc.1 --jq .sha)" = "ea55da4d6a9239bef57473275eff780bab31b8a8"
+          gh release view v1.1.0-rc.1 --json tagName,isPrerelease,isDraft,url
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: github-pages
+            url: https://amateurfool.github.io/the-support-toolbox/
+          - host: cloudflare-pages
+            url: https://the-support-toolbox.pages.dev/
+    env:
+      TOOLBOX_URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/live-workstation-assets.cjs
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/live-workstation-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-workstation-${{ matrix.host }}
+          path: browser-evidence/
+          if-no-files-found: warn
