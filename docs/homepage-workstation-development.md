@@ -1,0 +1,8 @@
+# Homepage Workstation v1.1 development
+
+Approved Option D visual design. Baseline: 28d033312448cd2eaba90f258123dc2cbe8427b7 (v1.0.0-rc.1). Development only; do not merge or deploy until explicit publication approval. The v1.0 release candidate remains frozen.
+
+- Real responsive HTML and CSS, existing navigation and search, existing Quick Launch, Favourites, Recent tools and Help Centre, registry-generated category cards. No fabricated tool counts or example user history.
+- Approved artwork cropped from the visual concept, optimised WebP 903 × 348, 58,942 bytes, Git blob 1d266fe596535f90fc7e513a6c75ef203b6533fa. Byte-for-byte verified via GitHub Base64 read-back. No external image requests.
+- Development cache version 1.1.0-dev.1, 36 allowlisted assets. Preserve strict MIME/version validation, scope, cache activation, privacy and existing independent-assessment limitations.
+- Browser acceptance still required: desktop/tablet/mobile, both themes, category cards/search, keyboard focus, dialog shortcuts, all utilities, preference preservation, offline artwork and PWA update. No claim of independent security audit.
