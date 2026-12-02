@@ -104,17 +104,18 @@ async function main(){
 
    await check(label+" offline regex worker, connected workbench and help",async()=>{
     await context.setOffline(true);
-    await page.locator("#search").fill("regex tester");await page.locator("#open-regex-tester").click();
+    await page.locator("#search").fill("regular expression tester");await page.locator("#open-regular-expression-tester").click();
     const load=page.locator("#sql-root").getByRole("button",{name:/^Load (synthetic )?example$/i});await load.click();await page.locator("#sql-root").getByRole("button",{name:"Process",exact:true}).click();
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll("#sql-root textarea")).some(t=>t.readOnly&&t.value.length>0),{},{timeout:10000});
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll("#sql-root textarea")).some(t=>t.readOnly&&t.value.includes("123")&&t.value.includes("456")),{},{timeout:10000});
     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
     await page.locator("#search").fill("sql query builder");await page.locator("#open-sql-query-builder").click();assert.ok(await page.locator("#connected-panel").isVisible());
     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
     await page.locator("#home-action-help").click();assert.ok(await page.locator("#help-dialog").isVisible());await page.keyboard.press("Escape");
     await context.setOffline(false);
    });
+   await context.setOffline(false);
    await check(label+" normal update check and cache removal preserve workspace",async()=>{
-    await page.locator("#settings").click();await page.locator("#offline-check").click();await page.waitForFunction(()=>!document.querySelector("#offline-check").disabled,{},{timeout:20000});
+    await page.locator("#settings").click();await page.locator("#offline-check").click();await page.waitForFunction(()=>!document.querySelector("#offline-check").disabled&&document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
     const saved=await page.evaluate(()=>JSON.stringify(window.toolboxPreferences.get()));
     await page.locator("#offline-remove").click();await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled",{},{timeout:15000});
