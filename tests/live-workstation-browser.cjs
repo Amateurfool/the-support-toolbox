@@ -5,6 +5,17 @@ const root=path.resolve(__dirname,".."),out=path.join(root,"browser-evidence");
 fs.mkdirSync(out,{recursive:true});
 const results=[];
 async function check(name,fn){try{await fn();results.push({name,pass:true});console.log("PASS "+name)}catch(e){results.push({name,pass:false,error:String(e)});console.error("FAIL "+name+": "+e.message)}}
+async function readyOffline(page){
+ await page.waitForFunction(async()=>{const reg=await navigator.serviceWorker.getRegistration();return reg?.active?.state==="activated"},{},{timeout:30000});
+ for(let attempt=0;attempt<3;attempt++){
+  await page.reload({waitUntil:"load"});
+  try{
+   await page.waitForFunction(()=>!!navigator.serviceWorker.controller&&document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:5000});
+   assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
+   return;
+  }catch(e){console.log("Controlled reload attempt "+(attempt+1)+": "+await page.locator("#offline-status").textContent());if(attempt===2)throw e}
+ }
+}
 async function main(){
  const target=new URL(process.env.TOOLBOX_URL);const origin=target.origin,scope=target.pathname;assert.ok(target.protocol==="https:"&&scope.endsWith("/"));
  const browser=await chromium.launch({channel:"chrome",headless:true});
@@ -39,9 +50,7 @@ async function main(){
   try{
    await page.goto(origin+scope,{waitUntil:"load"});
    await check(label+" fresh cache and controlled reload",async()=>{
-    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{},{timeout:30000});
-    await page.reload({waitUntil:"load"});
-    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    await readyOffline(page);
     assert.match(await page.locator("#offline-status").textContent(),/36\/36/);assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
    });
    await check(label+" category cards match registry and open correct directory",async()=>{
@@ -113,7 +122,7 @@ async function main(){
     await page.locator("#home-action-help").click();assert.ok(await page.locator("#help-dialog").isVisible());await page.keyboard.press("Escape");
     await context.setOffline(false);
    });
-   await context.setOffline(false);
+   await context.setOffline(false);await page.waitForFunction(()=>navigator.onLine,{},{timeout:10000});
    await check(label+" normal update check and cache removal preserve workspace",async()=>{
     await page.locator("#settings").click();await page.locator("#offline-check").click();await page.waitForFunction(()=>!document.querySelector("#offline-check").disabled&&document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
@@ -123,8 +132,7 @@ async function main(){
     assert.equal(await page.evaluate(async()=>!(await caches.keys()).some(k=>k.startsWith("support-toolbox::"+location.origin+new URL("./",location.href).pathname+"::"))),true);
     await page.close();const reopened=await context.newPage();try{
      await reopened.goto(target.href,{waitUntil:"load"});assert.match(await reopened.locator("footer").textContent(),/v1\.1\.0-rc\.1/);await reopened.locator("#settings").click();await reopened.locator("#offline-enable").click();
-     await reopened.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{},{timeout:30000});
-     await reopened.reload({waitUntil:"load"});await reopened.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+     await readyOffline(reopened);
      assert.match(await reopened.locator("#offline-status").textContent(),/36\/36/);assert.equal(await reopened.evaluate(()=>JSON.stringify(window.toolboxPreferences.get())),saved);
     }finally{await reopened.close()}
    });
