@@ -123,11 +123,33 @@ async function main(){
     assert.match(await page.locator("footer").textContent(),/v1\.0\.0-rc\.1/);
     assert.equal(await page.locator(".workstation-art").count(),0);
     const prefix="support-toolbox::"+origin+scope+"::";
-    assert.ok((await page.evaluate(()=>caches.keys())).includes(prefix+"1.0.0-rc.1"));
+    const oldCache=prefix+"1.0.0-rc.1",newCache=prefix+"1.1.0-rc.1";
+    const installed=await page.evaluate(async ({oldCache,newCache,scopeURL})=>{
+     const names=await caches.keys();
+     const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
+     return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
+    },{oldCache,newCache,scopeURL:origin+scope});
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Release Candidate v1\.1\.0-rc\.1/);
     await page.close();
+    // Wait for normal activation with NO controlled pages. Opening another page
+    // during the transition can attach it to the previous worker.
+    let activated=false,last=[];
+    const deadline=Date.now()+20000;
+    while(Date.now()<deadline&&!activated){
+     last=[];
+     for(const worker of context.serviceWorkers()){
+      try{
+       const state=await worker.evaluate(async ({oldCache,newCache})=>({active:self.registration.active?.state,waiting:!!self.registration.waiting,names:await caches.keys()}),{oldCache,newCache});
+       last.push(state);
+       if(state.active==="activated"&&!state.waiting&&!state.names.includes(oldCache)&&state.names.includes(newCache))activated=true;
+      }catch(e){last.push(String(e))}
+     }
+     if(!activated)await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    assert.ok(activated,"Normal activation not confirmed with all pages closed: "+JSON.stringify(last));
     page=await context.newPage();
     await page.goto(origin+scope,{waitUntil:"load"});
-    await page.waitForFunction(async old=>!(await caches.keys()).includes(old),prefix+"1.0.0-rc.1",{timeout:20000});
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
