@@ -1,0 +1,168 @@
+"use strict";
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const root=path.resolve(__dirname,".."),out=path.join(root,"browser-evidence");
+fs.mkdirSync(out,{recursive:true});
+const mime={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".png":"image/png",".webp":"image/webp"};
+let servingRoot=root;
+const server=http.createServer((req,res)=>{
+ let p=new URL(req.url,"http://localhost").pathname;
+ if(p.startsWith("/the-support-toolbox/"))p=p.slice("/the-support-toolbox".length);
+ if(p==="/")p="/index.html";
+ const file=path.resolve(servingRoot,"."+p);
+ if(!file.startsWith(servingRoot+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end("Not found");return}
+ res.writeHead(200,{"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
+});
+const results=[];
+async function check(name,fn){try{await fn();results.push({name,pass:true});console.log("PASS "+name)}catch(e){results.push({name,pass:false,error:String(e)});console.error("FAIL "+name+": "+e.message)}}
+async function main(){
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const origin="http://127.0.0.1:"+server.address().port;
+ const browser=await chromium.launch({channel:"chrome",headless:true});
+ try{
+ for(const [label,width,height] of [["desktop",1440,1000],["tablet",900,1024],["mobile",390,844],["narrow",320,800]]){
+  const context=await browser.newContext({viewport:{width,height},serviceWorkers:"block"}),page=await context.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  try{
+   await page.goto(origin+"/",{waitUntil:"load"});
+   for(const theme of ["dark","light"]){
+    if(theme==="light")await page.locator("#theme").click();
+    await check(label+" "+theme+" layout, mascot, cards and containment",async()=>{
+     const state=await page.evaluate(()=>{const im=document.querySelector(".workstation-art"),search=document.querySelector("#search"),copy=document.querySelector(".workstation-copy"),card=document.querySelector("#home-category-grid button"),r=x=>x.getBoundingClientRect(),over=document.documentElement.scrollWidth>innerWidth+1;return {theme:document.documentElement.dataset.theme,img:im.complete&&im.naturalWidth===903&&im.naturalHeight===348,over,search:r(search).width>0,copy:r(copy).width>0,card:r(card).width>0,cards:document.querySelectorAll("#home-category-grid button").length,order:innerWidth>1050?r(im).left>=r(copy).right-1:r(im).bottom<=r(search).top+1}});
+     assert.equal(state.theme,theme);assert.equal(state.img,true);assert.equal(state.over,false);assert.ok(state.search&&state.copy&&state.card&&state.order,JSON.stringify(state));assert.equal(state.cards,8);
+     assert.equal(await page.locator("#home-tool-count").textContent(),"63");
+     assert.equal(await page.locator("#home-category-count").textContent(),"8");
+     await page.screenshot({path:path.join(out,label+"-"+theme+".png"),fullPage:true,animations:"disabled"});
+    });
+   }
+   await check(label+" search, clear and keyboard focus",async()=>{
+    await page.keyboard.press("Control+k");assert.equal(await page.evaluate(()=>document.activeElement.id),"search");
+    await page.locator("#search").fill("timestamp converter");assert.equal(await page.locator("#tools article").count(),1);assert.equal(await page.locator("#home-intro").isVisible(),false);
+    await page.locator("#clear").click();assert.ok(await page.locator(".workstation-art").isVisible());assert.equal(await page.evaluate(()=>document.activeElement.id),"search");
+   });
+   await check(label+" no uncaught page errors",()=>assert.deepEqual(errors,[]));
+   if(width<=700)await check(label+" compact navigation opens and closes with keyboard",async()=>{const toggle=page.locator("#mobile-nav-toggle");assert.ok(await toggle.isVisible());assert.equal(await page.locator("#categories").isVisible(),false);await toggle.focus();await page.keyboard.press("Enter");assert.equal(await toggle.getAttribute("aria-expanded"),"true");assert.ok(await page.locator("#categories").isVisible());await page.keyboard.press("Space");assert.equal(await toggle.getAttribute("aria-expanded"),"false");assert.equal(await page.locator("#categories").isVisible(),false);});
+  }finally{await context.close()}
+ }
+ for(const scope of ["/","/the-support-toolbox/"]){
+  const label=scope==="/"?"root":"subdirectory",context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),errors=[],external=[];
+  page.on("pageerror",e=>errors.push(e.message));page.on("request",r=>{if(!r.url().startsWith(origin+"/"))external.push(r.url())});page.on("dialog",d=>d.accept());
+  try{
+   await page.goto(origin+scope,{waitUntil:"load"});
+   await check(label+" fresh cache and controlled reload",async()=>{
+    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
+   });
+   await check(label+" category cards match registry and open correct directory",async()=>{
+    const groups=await page.evaluate(()=>[...new Set(window.toolboxRegistry.map(t=>t.category))].map(name=>({name,count:window.toolboxRegistry.filter(t=>t.category===name&&t.status==="Available").length})));
+    for(const group of groups){
+     const card=page.locator("#home-category-grid button").filter({has:page.locator("span",{hasText:group.name})});
+     assert.equal(await card.count(),1);assert.equal(await card.locator("small").textContent(),group.count+" tools");
+     await card.click();assert.equal(await page.locator("#directory-title").textContent(),group.name);assert.equal(await page.locator("#tools article").count(),group.count);
+     await page.locator('#categories button[data-category="Home"]').click();
+    }
+   });
+   await check(label+" five homepage shortcuts and native dialogs",async()=>{
+    await page.locator("#home-action-quick").click();assert.ok(await page.locator("#quick-dialog").isVisible());await page.keyboard.press("Escape");
+    await page.locator("#home-action-help").click();assert.ok(await page.locator("#help-dialog").isVisible());await page.keyboard.press("Escape");
+    for(const [id,name] of [["all","All tools"],["favourites","Favourites"],["recent","Recent tools"]]){
+     await page.locator("#home-action-"+id).click();assert.equal(await page.locator("#directory-title").textContent(),name);await page.locator('#categories button[data-category="Home"]').click();
+    }
+   });
+   if(label==="root"){
+    await page.locator("#home-action-all").click();
+    const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available").map(({id,name})=>({id,name})));
+    assert.equal(tools.length,63);
+    for(const t of tools){
+     await check("real browser mount/reset/back: "+t.name,async()=>{
+      await page.locator("#open-"+t.id).click();assert.ok(await page.locator("#preview").isVisible());assert.equal(await page.locator("#preview-title").textContent(),t.name);
+      const reset=page.locator("#sql-root").getByRole("button",{name:"Reset",exact:true});assert.equal(await reset.count(),1);await reset.click();await page.locator("#back").click();assert.equal(await page.locator("#tools article").count(),63);
+     });
+     if(await page.locator("#preview").isVisible())await page.locator("#back").click();
+    }
+    await page.locator('#categories button[data-category="Home"]').click();
+   }
+   await check(label+" favourites, history, theme and offline reload",async()=>{
+    await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();
+    await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();
+    await page.locator('#categories button[data-category="Home"]').click();await page.locator("#theme").click();
+    await context.setOffline(true);await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"light");assert.ok(await page.locator(".workstation-art").evaluate(im=>im.complete&&im.naturalWidth===903));
+    await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
+    await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
+    await page.locator("#open-timestamp-converter").click();assert.ok(await page.locator("#sql-root").getByRole("button",{name:"Calculate",exact:true}).isVisible());
+    await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();await page.screenshot({path:path.join(out,label+"-offline.png"),fullPage:true});await context.setOffline(false);
+   });
+   await check(label+" security disclosure, no third-party requests or uncaught errors",async()=>{assert.match(await page.locator("#security-preview-notice").textContent(),/not an independently security-audited application/);assert.deepEqual(external,[]);assert.deepEqual(errors,[])});
+  }finally{await context.close()}
+ }
+
+ for(const scope of ["/","/the-support-toolbox/"]){
+  const label=scope==="/"?"root":"subdirectory";
+  await check(label+" actual upgrade from published v1.0.0-rc.1, waiting activation and retained preferences",async()=>{
+   const baseline=process.env.TOOLBOX_BASELINE_ROOT;assert.ok(baseline&&fs.existsSync(path.join(baseline,"sw.js")),"Baseline required");
+   servingRoot=baseline;
+   const context=await browser.newContext({viewport:{width:1440,height:1000}});
+   try{
+    let page=await context.newPage();
+    await page.goto(origin+scope,{waitUntil:"load"});
+    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    assert.match(await page.locator("#offline-status").textContent(),/35\/35/);
+    await page.locator("#theme").click();
+    await page.locator('#categories button[data-category="All tools"]').click();
+    await page.locator("#fav-timestamp-converter").click();
+    await page.locator('#categories button[data-category="Home"]').click();
+    servingRoot=root;
+    await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration();await registration.update()});
+    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,{},{timeout:20000});
+    assert.match(await page.locator("footer").textContent(),/v1\.0\.0-rc\.1/);
+    assert.equal(await page.locator(".workstation-art").count(),0);
+    const prefix="support-toolbox::"+origin+scope+"::";
+    const oldCache=prefix+"1.0.0-rc.1",newCache=prefix+"1.1.0-rc.1";
+    const installed=await page.evaluate(async ({oldCache,newCache,scopeURL})=>{
+     const names=await caches.keys();
+     const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
+     return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
+    },{oldCache,newCache,scopeURL:origin+scope});
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Release Candidate v1\.1\.0-rc\.1/);
+    await page.close();
+    // Wait for normal activation with NO controlled pages. Opening another page
+    // during the transition can attach it to the previous worker.
+    let activated=false,last=[];
+    const deadline=Date.now()+20000;
+    while(Date.now()<deadline&&!activated){
+     last=[];
+     for(const worker of context.serviceWorkers()){
+      try{
+       const state=await worker.evaluate(async ({oldCache,newCache})=>({active:self.registration.active?.state,waiting:!!self.registration.waiting,names:await caches.keys()}),{oldCache,newCache});
+       last.push(state);
+       if(state.active==="activated"&&!state.waiting&&!state.names.includes(oldCache)&&state.names.includes(newCache))activated=true;
+      }catch(e){last.push(String(e))}
+     }
+     if(!activated)await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    assert.ok(activated,"Normal activation not confirmed with all pages closed: "+JSON.stringify(last));
+    page=await context.newPage();
+    await page.goto(origin+scope,{waitUntil:"load"});
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
+    await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
+    assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+    await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
+    await page.locator('#categories button[data-category="Home"]').click();
+    await context.setOffline(true);await page.reload({waitUntil:"load"});
+    assert.ok(await page.locator(".workstation-art").evaluate(im=>im.complete&&im.naturalWidth===903));
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});
+   }finally{servingRoot=root;await context.close()}
+  });
+ }
+ }finally{await browser.close()}
+}
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===93?0:1});

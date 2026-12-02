@@ -6,7 +6,10 @@ Static HTML, CSS and JavaScript with relative asset paths for both hosting platf
 `preferences.js` validates and stores shortcut IDs, ordered collections and history preference; `workbench.js` mounts a text processor with ephemeral input/output and a destroy method. File imports are capped at 5 MiB. The demo is not a production utility. Browser origins maintain independent preferences.
 
 ## Current application
-Help data, topics and UI provide 126 local help entries. `productivity.js` supplies session-only commands/layout/focus and opt-in discard protection. `connected.js` validates 15 explicit transfers without payload persistence. `sw.js` caches 35 assets per version and scope, including the regex worker. Canonical homepage precaching, strict redirect checks and scoped install diagnostics are retained from v0.9.5.1. No independent security or accessibility certification is claimed.
+Help data, topics and UI provide 126 local help entries. `productivity.js` supplies session-only commands/layout/focus and opt-in discard protection. `connected.js` validates 15 explicit transfers without payload persistence. `sw.js` caches 36 assets per version and scope, including the regex worker. Canonical homepage precaching, strict redirect checks and scoped install diagnostics are retained from v0.9.5.1. No independent security or accessibility certification is claimed.
 
 ## Release candidate
 No runtime engine, dependency, storage schema, service-worker policy, manifest identity or asset allowlist changes are planned in v1.0.0-rc.1. The footer, worker and offline interface version advance together. Repository-only documentation is not added to the offline snapshot. See [release preparation](release-v1.0.0-rc.1.md).
+
+## Workstation candidate
+The v1.1 homepage uses real HTML/CSS, local decorative artwork, registry-backed category buttons, and existing guarded navigation and dialogs. Mobile navigation state is transient; no storage schema or utility engine changes. A single WebP is added to the application cache. Browser acceptance is performed in development CI using Chrome and Playwright, which are not runtime dependencies.

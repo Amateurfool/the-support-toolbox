@@ -1,0 +1,31 @@
+name: Workstation browser acceptance
+on:
+  push:
+    branches: ['feature/homepage-workstation-v1.1']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Prepare accepted baseline for isolated upgrade testing
+        run: |
+          git fetch --no-tags --depth=1 origin 28d033312448cd2eaba90f258123dc2cbe8427b7
+          mkdir -p "$RUNNER_TEMP/toolbox-baseline"
+          git archive 28d033312448cd2eaba90f258123dc2cbe8427b7 | tar -x -C "$RUNNER_TEMP/toolbox-baseline"
+      - run: node tests/workstation-browser.cjs
+        env:
+          TOOLBOX_BASELINE_ROOT: ${{ runner.temp }}/toolbox-baseline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workstation-browser-evidence
+          path: browser-evidence/
+          if-no-files-found: warn

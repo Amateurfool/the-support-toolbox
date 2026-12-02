@@ -121,3 +121,11 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Align footer, worker and offline UI version; preserve strict canonical precache, scoped failure diagnostics and normal update lifecycle.
 - Replace stale README preview history with current public documentation; clarify privacy, security, licensing, attribution, distribution and release gates.
 - Add upgrade regression coverage and version/asset consistency checks. Candidate acceptance is not yet recorded; independent security audit, formal accessibility assessment and real-device performance benchmarking remain outstanding.
+
+## v1.1.0-rc.1 — Homepage Workstation (unpublished candidate)
+
+- Approved support engineer illustration, compact welcome banner and genuine interactive HTML/CSS controls.
+- Eight registry-driven category cards, global search and existing Quick Launch, favourites, recent tools and Help Centre shortcuts. Collapsible keyboard-operable navigation on narrow screens; both themes retained.
+- Add one optimised local WebP to the cache (36 assets); retain strict MIME/version validation, canonical homepage URL, scope isolation, waiting lifecycle and workspace preferences.
+- Preserve all 63 utility engines, 126 help entries, 82 quick commands, 15 transfer routes and privacy/security limitations. No new runtime dependencies.
+- Owner accepted the refined visual layout. Development build passed 244 regression tests, JavaScript syntax checks and 91 Chrome browser checks. Final candidate passed 244/244 regression and 93/93 Chrome checks, including both real upgrade paths. Separate publication approval and live-host verification required.
