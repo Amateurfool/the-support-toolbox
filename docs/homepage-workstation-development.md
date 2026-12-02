@@ -8,3 +8,6 @@ Approved Option D visual design. Baseline: 28d033312448cd2eaba90f258123dc2cbe842
 - Browser acceptance still required: desktop/tablet/mobile, both themes, category cards/search, keyboard focus, dialog shortcuts, all utilities, preference preservation, offline artwork and PWA update. No claim of independent security audit.
 
 Visual review of initial browser screenshots identified excessive introductory copy and late mobile mascot placement. Refined to a compact hero, moved full introductory copy below the category cards, matched card order to sidebar, and added a keyboard-operable collapsible mobile navigation menu. Desktop navigation remains unchanged.
+
+
+Owner approved the refined visual result following 244/244 regression and 91/91 real Chrome browser checks at 4470160e1bfaf5d85575981e0db3027f5a7fdb31. Candidate version 1.1.0-rc.1 is prepared separately; no production merge, tag or deployment authorised. See [release preparation](release-v1.1.0-rc.1.md).

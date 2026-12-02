@@ -8,7 +8,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-This branch prepares **v1.0.0-rc.1**, the first release candidate for v1.0.0. The accepted production baseline is **v0.9.8 — Sitewide Quality Audit**. Candidate preparation does not mean a public release or deployment has been approved. See the [release preparation record](docs/release-v1.0.0-rc.1.md) and [changelog](CHANGELOG.md).
+This branch prepares **v1.1.0-rc.1 — Homepage Workstation**, based on the published v1.0.0-rc.1 baseline. The new candidate is approved for preparation, not publication. The separate v1.0 release decision remains outstanding. See [workstation release preparation](docs/release-v1.1.0-rc.1.md) and [changelog](CHANGELOG.md).
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
@@ -30,7 +30,7 @@ Find utilities by search, category or Quick launch (82 commands). Pin tools, ord
 
 ## Getting started
 
-1. Open either hosted site in a modern browser with JavaScript enabled. Search from Home or select a category.
+1. Open either hosted site in a modern browser with JavaScript enabled. Search from Home, select a category card or use the sidebar. The workstation welcome area offers shortcuts to Quick Launch, all utilities, favourites, recent tools and Help Centre. On narrow screens, expand Toolbox navigation when needed.
 2. Choose a utility, read its contextual help and any security notice, and try the synthetic example.
 3. Review the result before copying, exporting or transferring it. No SQL execution, live network probing or automatic ticket submission is provided.
 4. In Settings, manage workspace preferences, backups, recent history and offline access.
@@ -39,7 +39,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 35 application assets can be cached. Enable offline access in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 36 application assets can be cached. Enable offline access in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 
@@ -51,9 +51,9 @@ Read [Privacy](PRIVACY.md), [Security and vulnerability reporting](SECURITY.md),
 
 ## Development and distribution
 
-Run `node --test tests/*.test.cjs` with Node.js 22 and `for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done` in a POSIX shell. GitHub Actions runs the same checks. Actual hosting/browser acceptance is separate.
+Run `node --test tests/*.test.cjs` with Node.js 22 and `for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done` in a POSIX shell. GitHub Actions runs the same checks. The workstation branch also runs Playwright against Chrome; its development-only dependency is not loaded by the hosted application. Actual hosting/browser acceptance is separate.
 
-GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release preparation](docs/release-v1.0.0-rc.1.md).
+GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release preparation](docs/release-v1.1.0-rc.1.md).
 
 ## Licence and credits
 

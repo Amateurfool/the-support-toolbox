@@ -4,12 +4,13 @@ const assert=require("node:assert/strict"),http=require("node:http"),fs=require(
 const root=path.resolve(__dirname,".."),out=path.join(root,"browser-evidence");
 fs.mkdirSync(out,{recursive:true});
 const mime={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".png":"image/png",".webp":"image/webp"};
+let servingRoot=root;
 const server=http.createServer((req,res)=>{
  let p=new URL(req.url,"http://localhost").pathname;
  if(p.startsWith("/the-support-toolbox/"))p=p.slice("/the-support-toolbox".length);
  if(p==="/")p="/index.html";
- const file=path.resolve(root,"."+p);
- if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end("Not found");return}
+ const file=path.resolve(servingRoot,"."+p);
+ if(!file.startsWith(servingRoot+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end("Not found");return}
  res.writeHead(200,{"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
 });
 const results=[];
@@ -98,6 +99,48 @@ async function main(){
    await check(label+" security disclosure, no third-party requests or uncaught errors",async()=>{assert.match(await page.locator("#security-preview-notice").textContent(),/not an independently security-audited application/);assert.deepEqual(external,[]);assert.deepEqual(errors,[])});
   }finally{await context.close()}
  }
+
+ for(const scope of ["/","/the-support-toolbox/"]){
+  const label=scope==="/"?"root":"subdirectory";
+  await check(label+" actual upgrade from published v1.0.0-rc.1, waiting activation and retained preferences",async()=>{
+   const baseline=process.env.TOOLBOX_BASELINE_ROOT;assert.ok(baseline&&fs.existsSync(path.join(baseline,"sw.js")),"Baseline required");
+   servingRoot=baseline;
+   const context=await browser.newContext({viewport:{width:1440,height:1000}});
+   try{
+    let page=await context.newPage();
+    await page.goto(origin+scope,{waitUntil:"load"});
+    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    assert.match(await page.locator("#offline-status").textContent(),/35\/35/);
+    await page.locator("#theme").click();
+    await page.locator('#categories button[data-category="All tools"]').click();
+    await page.locator("#fav-timestamp-converter").click();
+    await page.locator('#categories button[data-category="Home"]').click();
+    servingRoot=root;
+    await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration();await registration.update()});
+    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,{},{timeout:20000});
+    assert.match(await page.locator("footer").textContent(),/v1\.0\.0-rc\.1/);
+    assert.equal(await page.locator(".workstation-art").count(),0);
+    const prefix="support-toolbox::"+origin+scope+"::";
+    assert.ok((await page.evaluate(()=>caches.keys())).includes(prefix+"1.0.0-rc.1"));
+    await page.close();
+    page=await context.newPage();
+    await page.goto(origin+scope,{waitUntil:"load"});
+    await page.waitForFunction(async old=>!(await caches.keys()).includes(old),prefix+"1.0.0-rc.1",{timeout:20000});
+    await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
+    assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+    await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
+    await page.locator('#categories button[data-category="Home"]').click();
+    await context.setOffline(true);await page.reload({waitUntil:"load"});
+    assert.ok(await page.locator(".workstation-art").evaluate(im=>im.complete&&im.naturalWidth===903));
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});
+   }finally{servingRoot=root;await context.close()}
+  });
+ }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length>=80?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===93?0:1});

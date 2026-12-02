@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.1.0-dev.1";
+const VERSION="1.1.0-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
