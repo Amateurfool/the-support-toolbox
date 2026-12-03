@@ -1,0 +1,16 @@
+# Privacy and security operating procedures — proposed owner adoption
+
+## Contact and retention
+Use the-support-toolbox@amateur-fools.co.uk, restrict mailbox access, enable MFA where available, avoid forwarding confidential reports. Confirm provider and retention/transfer arrangements. Proposed schedule: delete routine resolved correspondence after 90 days unless documented need requires longer; review unresolved/security/rights/incident records every 90 days, retain minimum necessary for obligations or defensible claims and document exceptions. Delete unsolicited sensitive attachments promptly when safe. Confirm actual policy before publishing privacy notice. No marketing use.
+
+## Rights requests
+Record receipt date, request and deadline privately. Verify identity proportionately only when necessary; arrange secure communication. Respond without undue delay within applicable statutory deadline (normally one month under UK GDPR, subject to lawful extensions/clock rules). Document outcome, explain refusal/extension and complaint route where required.
+
+## Incidents
+Contain exposure, restrict access, revoke affected credentials, preserve minimal evidence. Assess data types, affected persons, impact and risk; record when aware. Notify ICO without undue delay and where feasible within 72 hours if applicable UK GDPR threshold is met; notify affected individuals without undue delay where required for high risk. Document all personal data breaches and decisions, even if not reportable. Remediate and review. https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/
+
+## Vulnerability reports
+Owner enable private reporting in repository Settings > Advanced Security (or Code security) > Private vulnerability reporting; verify public security page. Use project email to arrange secure disclosure, not to send raw customer logs or credentials. Triage privately, reproduce with synthetic data, agree disclosure, fix and publish advisory if appropriate. No SLA. https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository
+
+## Owner factual self-assessment
+Confirm operator/controller identity, hosting and mail providers, tracking settings, roles/recipients, transfers and safeguards, actual retention, access controls, lawful bases and rights handling. Complete ICO fee self-assessment and retain result privately. Assess applicable trading/site identification obligations. Finalise notice to actual facts; no legal certification.

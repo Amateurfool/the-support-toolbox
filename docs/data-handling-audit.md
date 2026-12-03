@@ -1,0 +1,19 @@
+# Data handling and storage audit — 3 December 2026
+
+Scope: rc.1 architecture and planned rc.2 corrective controls. UK ICO guidance finalised 29 April 2026, PECR regulation 6; purpose-specific exceptions and prior consent where applicable. Internal assessment, not legal certification.
+
+| Data/technology | Purpose and proposed control | Assessment / residual |
+|---|---|---|
+| toolbox-theme localStorage | User appearance, retained until objection/clear | Appearance exception candidate only: clear notice, free objection in Settings |
+| toolbox-workbench-v1 | User favourites, pins, collections, optional history | User preference functionality; history explicit opt-in and withdrawal; legacy recent IDs paused; free objection |
+| toolbox-appearance-disabled | Remember objection locally until change/clear | Sole purpose remembering choice; no identifier |
+| support-toolbox-offline-enabled and existing disabled flag | Explicit offline permission/refusal | Choice record only |
+| Service worker and CacheStorage | 38 allowlisted same-origin static assets; opt-in registration and removal | User-requested offline feature; old release may automatically download update before new code runs; browser HTTP cache outside application |
+| Utility/session memory | Inputs, files, transfers and UI controls | No deliberate persistent storage; browser/OS/extensions may retain; no secure erasure claim |
+| Clipboard/downloads/imports | Explicit user action | Device controlled; backups contain names/selected history; keep private |
+| Hosting access | IP, request metadata and potential logs/cookies | GitHub Pages IP logging; Cloudflare configuration, roles, retention and analytics unverified |
+| Email/GitHub contact | Replies, maintenance, security and rights handling | Address/message may be personal data; provider, recipients, lawful bases and retention require owner verification |
+
+No app account, advertising, external utility service, deliberate tracking cookies or third-party runtime analytics declared. Source review is not a host configuration audit. Potential legitimate interests for enquiries/security require necessity and balancing assessment; legal obligations may apply to rights and incident handling. Do not infer controller identity or fee exemption from personal-project status.
+
+Sources: https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/ ; https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/ ; https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/legitimate-interests ; https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages ; https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment .
