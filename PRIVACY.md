@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-Candidate disclosure for The Support Toolbox v1.1.1-rc.1. See the [website terms and privacy notice](legal/index.html); the owner must confirm hosting configuration, private contact, controller details and storage-law assessment before release.
+Candidate disclosure for The Support Toolbox v1.1.1-rc.1. See the [website terms and privacy notice](legal/index.html); the owner must confirm hosting configuration, contact mailbox operation, controller details and storage-law assessment before release.
 
 The Toolbox is a static browser application. Utility inputs, outputs, imported file contents and Connected Workbench payloads are designed to be processed locally in the browser, without application-managed transmission to a remote processing service or automatic persistence. No account is required by the application. No third-party runtime analytics library is included. This is an implementation description, not independent verification or a guarantee of confidentiality.
 
@@ -21,3 +21,6 @@ Use Settings to clear recent history or disable recording, reset workspace prefe
 Independent security auditing is outstanding. Use synthetic or authorised non-sensitive data unless your organisation has approved the application. Never enter live credentials or access tokens. See [Security](SECURITY.md), [offline guide](docs/offline-guide.md), and [security guide](docs/security-guide.md). Report concerns without posting personal or sensitive information publicly.
 
 Recent history is enabled by default; users can disable it in Settings. Offline preparation normally starts automatically on supported browsers unless disabled. Local storage and service-worker caches are storage/access technologies, not automatically exempt from applicable consent requirements. See the [release preparation record](docs/release-v1.1.1-rc.1.md) for the outstanding assessment. No compliance claim is made.
+
+## Contact and privacy enquiries
+Email [the-support-toolbox@amateur-fools.co.uk](mailto:the-support-toolbox@amateur-fools.co.uk) for privacy enquiries or to arrange a secure reporting route. Information voluntarily provided by email, including your address and message, may be used to respond to enquiries, investigate issues and maintain the project. Avoid sensitive data and identity documents in initial messages. Mailbox access, lawful bases, retention and rights-handling arrangements require owner confirmation before publication.

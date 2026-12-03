@@ -58,3 +58,6 @@ GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no fr
 ## Licence and credits
 
 GNU General Public License version 3; see [LICENSE](LICENSE) and [NOTICE](NOTICE.md). The project is maintained under the Amateurfool GitHub account. No endorsement by any referenced platform, standards organisation or employer is implied.
+
+## Contact
+Project enquiries: [the-support-toolbox@amateur-fools.co.uk](mailto:the-support-toolbox@amateur-fools.co.uk). For vulnerability reports and privacy enquiries, follow the [security](SECURITY.md) and [privacy](PRIVACY.md) guidance; do not include sensitive data in initial messages.
