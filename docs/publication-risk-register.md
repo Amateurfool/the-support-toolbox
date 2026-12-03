@@ -1,5 +1,11 @@
 # Publication risk register v1.0
 
+## Current consolidated status
+
+Current assessment, 3 December 2026: all immediate owner tasks submitted; account-specific IONOS DPA v2.0 and support enquiry recorded. Consolidated provider register v1.1 and transfer assessment v1.1 supersede earlier inconsistent historical notes; public hosting and Google terms reviewed, ordinary Google LLC non-HR UK Extension coverage verified on official register. Cloudflare DPA supported by SSA; registry listing could not be rendered, adequacy verification or appropriate fallback assessment remains. GitHub independent-purpose logging distinguished from project-directed processing; no commercial DPA assumed. IONOS scope/retention/locations and outbound service pending. Fee provisionally resolved, Gmail suitability supported by direct ICO advice, dedicated mailbox verified 7/7. No new expenditure, no publication. Candidate notices updated with supported recipient/retention/transfer information; final review remains open.
+
+Earlier dated entries are historical. See [provider register](service-provider-register.md) and [transfer assessment](international-transfer-assessment.md).
+
 ## OT01a IONOS support enquiry submitted — 3 December 2026
 
 OT01a owner confirms IONOS support ticket successfully created on 3 December 2026 for outstanding email-service clarification. Ticket reference retained privately, not committed. Owner submission complete; provider response pending. Await evidence on contracted inbound/outbound mail service scope, service identification, retention criteria and relevant processing locations/transfer safeguards. Account-specific DPA v2.0 March 2026 remains the basis of review. OT01–OT05 and OT01a submission complete at owner-evidence level; no further immediate owner action except sharing the response when available. Provider assessment and publication gates remain open; other provider assessment work can proceed independently. No expenditure, account changes or publication authorised.

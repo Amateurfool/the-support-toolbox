@@ -1,4 +1,10 @@
 # Internal publication audit — v1.1.1-rc.2
+
+## Current consolidated status
+
+Current assessment, 3 December 2026: all immediate owner tasks submitted; account-specific IONOS DPA v2.0 and support enquiry recorded. Consolidated provider register v1.1 and transfer assessment v1.1 supersede earlier inconsistent historical notes; public hosting and Google terms reviewed, ordinary Google LLC non-HR UK Extension coverage verified on official register. Cloudflare DPA supported by SSA; registry listing could not be rendered, adequacy verification or appropriate fallback assessment remains. GitHub independent-purpose logging distinguished from project-directed processing; no commercial DPA assumed. IONOS scope/retention/locations and outbound service pending. Fee provisionally resolved, Gmail suitability supported by direct ICO advice, dedicated mailbox verified 7/7. No new expenditure, no publication. Candidate notices updated with supported recipient/retention/transfer information; final review remains open.
+
+Earlier dated entries are historical. See [provider register](service-provider-register.md) and [transfer assessment](international-transfer-assessment.md).
 3 December 2026. Owner approved internal review only. Not legal advice, independent assessment or authorisation to release.
 
 ## Evidence and scope
@@ -20,7 +26,7 @@ Audited branch input ee402084edee7f5f5f0898007dbd5c684c29ed7f; technical candida
 | Accessibility / presentation | Static information pages, skip links, landmarks, heading structure, relative assets, browser harness evidence. | Internal checks only; no formal accessibility or real-device certification |
 | Utilities / maintenance | All 63 interfaces covered by prior and current browser suite; utility engines unchanged, prior maintenance and 38-asset cache preserved. | Technical checks pass on audited input; not all real-world workflows independently validated |
 | Service providers | Account facts recorded; IONOS included DPA; consumer Gmail lacks DPA; hosting roles, retention, contracts and applicable transfer safeguards not fully resolved. | Open gate |
-| ICO | Fee enquiry sent, reply pending; Gmail question not yet sent. | Open gate |
+| ICO | Direct ICO advice received; fee provisionally not required, consumer Gmail supported for limited use; dedicated mailbox and retention confirmed. | Provisionally resolved, reassess on change |
 | Site identification | Non-commercial facts support provisional assessment; no home address added. | Provisional, reassess on material change |
 
 ## Final release gate

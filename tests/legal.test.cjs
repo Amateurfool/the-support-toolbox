@@ -19,3 +19,5 @@ test("privacy disclosures explain voluntary contact and absence of automated dec
 test("approved monthly and quarterly retention reviews remain consistent",()=>{for(const p of ["docs/email-retention-policy.md","docs/privacy-security-operations.md"]){const s=read(p);assert.match(s,/at least monthly/);assert.match(s,/at least every 90 days/);}});
 
 test("candidate notices disclose dedicated Gmail and IONOS outbound routing",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);assert.ok(s.includes("incoming email forwarding and outgoing replies from the project address"),p);assert.ok(s.includes("A separate Google Gmail consumer mailbox"),p);}});
+
+test("candidate privacy notices identify transfer safeguards and retention limitations",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);for(const t of ["UK Extension to the EU–US Data Privacy Framework","UK Addendum to the Standard Contractual Clauses","Service-specific IONOS arrangements and final transfer assessment remain under review","how to obtain copies"])assert.ok(s.includes(t),p+" "+t)}});

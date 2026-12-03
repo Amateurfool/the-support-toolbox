@@ -1,5 +1,11 @@
 # Data handling and storage audit — 3 December 2026
 
+## Current consolidated status
+
+Current assessment, 3 December 2026: all immediate owner tasks submitted; account-specific IONOS DPA v2.0 and support enquiry recorded. Consolidated provider register v1.1 and transfer assessment v1.1 supersede earlier inconsistent historical notes; public hosting and Google terms reviewed, ordinary Google LLC non-HR UK Extension coverage verified on official register. Cloudflare DPA supported by SSA; registry listing could not be rendered, adequacy verification or appropriate fallback assessment remains. GitHub independent-purpose logging distinguished from project-directed processing; no commercial DPA assumed. IONOS scope/retention/locations and outbound service pending. Fee provisionally resolved, Gmail suitability supported by direct ICO advice, dedicated mailbox verified 7/7. No new expenditure, no publication. Candidate notices updated with supported recipient/retention/transfer information; final review remains open.
+
+Earlier dated entries are historical. See [provider register](service-provider-register.md) and [transfer assessment](international-transfer-assessment.md).
+
 ## Dedicated mailbox verification — 3 December 2026
 
 Owner confirms dedicated project mailbox verification 7/7 on 3 December 2026: strong unique password, MFA enabled, authorised access only, inbound IONOS forwarding received, outbound replies delivered through IONOS, public project sender identity visible to recipients, and prompt deletion of unnecessary personal information. Separate receiving account previously confirmed. This closes owner verification of the new mailbox and inbox-minimisation arrangements, superseding earlier pending checks. Actual continuing operation and transport settings are not independently audited. Provider legal entities, processing roles, applicable contracts, retention and restricted-transfer safeguards remain separate assessment matters. No private mailbox address, credentials, test messages or personal correspondence committed. No production publication authorised.

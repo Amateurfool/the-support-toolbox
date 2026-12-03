@@ -35,7 +35,7 @@ See [Email Retention Policy v1.0](docs/email-retention-policy.md).
 
 ## Email providers
 
-The project contact address uses IONOS for domain registration, incoming email forwarding and outgoing replies from the project address. A separate Google Gmail consumer mailbox receives and stores project correspondence, independently of everyday personal email. These services may process email addresses, message contents, attachments and routing metadata, including outside the UK. The account-specific terms and applicable transfer arrangements are under review. See [IONOS privacy information](https://www.ionos.co.uk/terms-gtc/privacy-policy/) and [Google privacy policy](https://policies.google.com/privacy?hl=en-GB). For the account-specific review see [service provider register](docs/service-provider-register.md).
+The project contact address uses IONOS for domain registration, incoming email forwarding and outgoing replies from the project address. A separate Google Gmail consumer mailbox receives and stores project correspondence, independently of everyday personal email. These services may process email addresses, message contents, attachments and routing metadata, including outside the UK. GitHub and Cloudflare publish retention criteria based on processing purposes and applicable legal requirements. Google retains account content until removed and may retain other data for security, legal and backup purposes. Google LLC participates in the UK Extension to the EU–US Data Privacy Framework for covered transfers. Cloudflare publishes a Data Processing Addendum including the UK Addendum to the Standard Contractual Clauses, where applicable. IONOS's applicable agreement provides for UK/EEA processing and necessary lawful transfers elsewhere. Service-specific IONOS arrangements and final transfer assessment remain under review. Contact the project for information about applicable safeguards and how to obtain copies. See [Google transfer framework](https://policies.google.com/privacy/frameworks?hl=en-GB), [Cloudflare DPA](https://www.cloudflare.com/cloudflare-customer-dpa/) and [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). See [IONOS privacy information](https://www.ionos.co.uk/terms-gtc/privacy-policy/) and [Google privacy policy](https://policies.google.com/privacy?hl=en-GB). For the account-specific review see [service provider register](docs/service-provider-register.md).
 
 ## Lawful bases for correspondence
 
@@ -43,7 +43,7 @@ For maintainer-controlled correspondence, the approved basis is legitimate inter
 
 **Right to object:** You have the right to object to processing based on legitimate interests. Contact the project using the contact email above; the maintainer will assess your objection and stop the relevant processing unless compelling legitimate grounds that override your interests, rights and freedoms or the establishment, exercise or defence of legal claims justify continuing.
 
-See the [approved assessment](docs/lawful-basis-assessment.md). Provider suitability remains unresolved; no legal compliance certification.
+See the [approved assessment](docs/lawful-basis-assessment.md). Direct ICO advice supports limited consumer Gmail use; final provider/transfer assessment remains open. No legal compliance certification.
 
 ## Voluntary contact and decision-making
 
