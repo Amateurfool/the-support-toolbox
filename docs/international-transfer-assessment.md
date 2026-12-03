@@ -17,7 +17,7 @@ Conservatively assume UK GDPR applies to maintainer-controlled correspondence. A
 ## Evidence and required next actions
 - IONOS: owner-reported forwarding-only and DPA in contract. Check contracting entity and agreement coverage of routing/retention/transfer; no separate mailbox included.
 - Cloudflare: verify account plan and that applicable self-serve terms/DPA cover Pages; keep account evidence privately.
-- GitHub: verify plan (personal Free/Pro or organisation) and applicable terms; do not assume customer DPA covers Pages. If processor terms required but unavailable, resolve or narrow scope.
+- GitHub: GitHub Free confirmed; verify applicable terms and roles; do not assume customer DPA covers Pages. If processor terms required but unavailable, resolve or narrow scope.
 - Google: consumer account with AI Plus. Verify actual entity and applicable certification coverage for any project-initiated US transfer; seek ICO guidance on suitability and role. No migration authorised.
 - Verify retention criteria rather than invent exact days; update final notice with actual applicable safeguards and means of obtaining copies. For any confirmed project-initiated restricted transfer, record recipient and mechanism; complete proportionate data protection test if relying on Article 46 safeguards. No blanket adequacy or certification claim.
 - ICO fee clarification remains pending; Gmail enquiry not yet sent. No publication before mandatory gates resolved and explicit approval. No new expenditure or account changes.
@@ -34,3 +34,6 @@ Sources reviewed 3 December 2026:
 - https://support.google.com/policies/answer/9581826?hl=en
 - https://www.dataprivacyframework.gov/participant/5780-1
 - https://policies.google.com/privacy/frameworks?hl=en-GB
+
+## GitHub account confirmation — 3 December 2026
+Owner confirms GitHub Free subscription on 3 December 2026. GitHub Pages terms expressly support personal and organisational static projects; current free, non-commercial use appears consistent with those stated purposes. GitHub's published customer DPA lists Enterprise Cloud, Enterprise (Unified), Teams and Copilot, not GitHub Free Pages. Do not assume Article 28 coverage. GitHub's privacy statement describes its own controller processing, and Pages documents security IP logging. Assess any separate project-directed processing, including identifiable issue/report handling, applicable legal entity and transfers; do not infer that all processing is independent or that a paid upgrade is required. Plan identification closed; provider roles, retention and applicable contractual/transfer safeguards remain open. Sources: https://github.com/customer-terms ; https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features ; https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages ; https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement .
