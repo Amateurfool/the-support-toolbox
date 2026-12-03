@@ -1,12 +1,16 @@
 # Service provider register — v1.0 (candidate)
 
+## Dedicated mailbox verification — 3 December 2026
+
+Owner confirms dedicated project mailbox verification 7/7 on 3 December 2026: strong unique password, MFA enabled, authorised access only, inbound IONOS forwarding received, outbound replies delivered through IONOS, public project sender identity visible to recipients, and prompt deletion of unnecessary personal information. Separate receiving account previously confirmed. This closes owner verification of the new mailbox and inbox-minimisation arrangements, superseding earlier pending checks. Actual continuing operation and transport settings are not independently audited. Provider legal entities, processing roles, applicable contracts, retention and restricted-transfer safeguards remain separate assessment matters. No private mailbox address, credentials, test messages or personal correspondence committed. No production publication authorised.
+
 ## Dedicated mailbox confirmation — 3 December 2026
 
-Owner confirms on 3 December 2026 that a separate Gmail account has been registered for the project mailbox. Incoming messages to the-support-toolbox@amateur-fools.co.uk are forwarded by IONOS to that mailbox; replies will use the public project address, sent securely through IONOS per owner report. This satisfies the ICO recommendation to separate the receiving mailbox from day-to-day personal use. New account security and end-to-end delivery/reply identity need re-verification because prior mailbox checks predate this account; no specific transport/encryption configuration independently verified. Confirm prompt deletion/minimisation across inbox, sent and other project-controlled copies. No private Gmail address or credentials recorded. Provider roles, contractual scope, retention and applicable transfer safeguards remain separate matters. Fee position remains provisionally resolved by direct ICO advice; no publication authorised.
+Owner confirms on 3 December 2026 that a separate Gmail account has been registered for the project mailbox. Incoming messages to the-support-toolbox@amateur-fools.co.uk are forwarded by IONOS to that mailbox; replies will use the public project address, sent securely through IONOS per owner report. This satisfies the ICO recommendation to separate the receiving mailbox from day-to-day personal use. New account security, delivery/reply identity and prompt minimisation subsequently confirmed by owner (7/7); no specific transport/encryption configuration independently verified. No private Gmail address or credentials recorded. Provider roles, contractual scope, retention and applicable transfer safeguards remain separate matters. Fee position remains provisionally resolved by direct ICO advice; no publication authorised.
 
 ## Current status — ICO webchat, 3 December 2026
 
-Direct ICO Business Advice supports personal Gmail for the limited described use; see current ICO outcome in release record. Separate receiving mailbox recommendation and inbox minimisation require owner confirmation; roles, terms and transfers remain open. Prior unanswered-query notes are historical.
+Direct ICO Business Advice supports personal Gmail for the limited described use; see current ICO outcome in release record. Separate receiving mailbox and inbox minimisation owner-confirmed; roles, terms and transfers remain open. Prior unanswered-query notes are historical.
 Reviewed 3 December 2026. Known services only. Public policy research is not confirmation of account-specific terms or legal compliance.
 
 | Service | Data and role | Retention / transfer / contract review |
@@ -34,7 +38,7 @@ Official sources:
 - Gmail deletion: https://support.google.com/mail/answer/7401?hl=en-gb
 - ICO controller/processor contracts: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/guide-to-accountability-and-governance/contracts/
 
-Outstanding: confirm IONOS provider-level retention/outbound route, Gmail suitability and applicable terms, provider roles and relevant transfer safeguards, owner controller identity and lawful bases, retention implementation and ICO fee position. No passwords, private destination email addresses or account identifiers recorded.
+Outstanding: confirm provider-level retention, applicable terms, roles and relevant transfer safeguards; finalise disclosures and conditional lawful-basis assessment. ICO fee position provisionally resolved, Gmail suitability supported by ICO advice, controller identity and operational adoption confirmed. No passwords, private destination email addresses or account identifiers recorded.
 
 Owner verification, 3 December 2026: Workspace account, IONOS forwarding only, IONOS DPA included in contract (3/3). Owner-reported; no private contracts inspected. Google Workspace administrator guidance: https://knowledge.workspace.google.com/admin/compliance/privacy-compliance-and-records-for-google-workspace-and-cloud-identity . CDPA coverage and transfer provisions require confirmation; no guarantee of data residency.
 
