@@ -14,3 +14,6 @@ Owner confirmed private reporting enabled and the Report a vulnerability option 
 
 ## Owner factual self-assessment
 Confirm operator/controller identity, hosting and mail providers, tracking settings, roles/recipients, transfers and safeguards, actual retention, access controls, lawful bases and rights handling. Complete ICO fee self-assessment and retain result privately. Assess applicable trading/site identification obligations. Finalise notice to actual facts; no legal certification.
+
+### Provider-specific email handling
+IONOS routes the project address to Google Gmail per owner report. Confirm IONOS service type, stored copies and outbound route, and Gmail account type before concluding applicable processor terms. Review Gmail Bin and Sent Mail as well as Inbox and labels; Gmail automatically clears Bin after 30 days, or it can be emptied manually. Review resolved mail at least monthly to meet the 90-day deletion target; review unresolved cases and exceptions every 90 days. Do not empty unrelated personal mail or records subject to legal hold. See [provider register](service-provider-register.md).

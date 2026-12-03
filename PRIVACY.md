@@ -32,3 +32,7 @@ The maintainer must confirm actual controller identity, provider recipients/tran
 Routine general enquiries, suggestions, feedback and bug-report correspondence are normally deleted within 90 days after resolution, or sooner if no longer needed. Unresolved correspondence is reviewed every 90 days. Spam and unsolicited marketing are deleted promptly; unsolicited sensitive material is deleted as soon as safely practicable. Security reports, privacy requests and legal correspondence may be retained only as long as reasonably necessary for their purpose, applicable obligations or legal claims; exceptions are documented and reviewed. This schedule applies to project-controlled email copies, not independent provider retention, backups or public GitHub records. Personal details are removed from feedback before creating public issues wherever unnecessary.
 
 See [Email Retention Policy v1.0](docs/email-retention-policy.md).
+
+## Email providers
+
+The project contact address uses IONOS for domain and mail routing and Google Gmail for receiving and storing correspondence. These services may process email addresses, message contents, attachments and routing metadata, including outside the UK. The account-specific terms and applicable transfer arrangements are under review. See [IONOS privacy information](https://www.ionos.co.uk/terms-gtc/privacy-policy/) and [Google privacy policy](https://policies.google.com/privacy?hl=en-GB). For the account-specific review see [service provider register](docs/service-provider-register.md).

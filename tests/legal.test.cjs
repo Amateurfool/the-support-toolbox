@@ -8,3 +8,5 @@ test("workbench footer and contextual links do not navigate away from active wor
 test("owner-supplied project contact is consistent across site and repository notices",()=>{const email="the-support-toolbox@amateur-fools.co.uk";for(const p of ["about/index.html","legal/index.html","PRIVACY.md","SECURITY.md","README.md"]){const s=read(p);assert.ok(s.includes("mailto:"+email),p);assert.ok(s.includes(email),p)}});
 
 test("approved email retention policy is reflected in public and repository notices",()=>{for(const p of ["legal/index.html","PRIVACY.md","docs/email-retention-policy.md"]){const s=read(p);assert.match(s,/90 days after resolution/);assert.match(s,/every 90 days/);assert.match(s,/backups/);assert.match(s,/legal claims/);}});
+
+test("known email providers are disclosed in candidate privacy notices",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);assert.match(s,/IONOS/);assert.match(s,/Google Gmail/);assert.ok(s.includes("https://www.ionos.co.uk/terms-gtc/privacy-policy/"));assert.ok(s.includes("https://policies.google.com/privacy?hl=en-GB"));}});

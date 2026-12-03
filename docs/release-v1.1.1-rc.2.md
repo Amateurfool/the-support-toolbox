@@ -40,3 +40,7 @@ Owner confirms 5/5 checks for the-support-toolbox@amateur-fools.co.uk: incoming 
 ## Email Retention Policy v1.0 — approved 3 December 2026
 
 Owner approved the retention schedule and incorporation into the public privacy notice. Policy recorded in [Email Retention Policy v1.0](email-retention-policy.md), privacy/security procedures, risk register and data audit. Policy adoption is complete; actual mailbox review/deletion arrangements and provider retention/backup behaviour remain to be confirmed. No publication authorised. Fresh regression and browser checks required for the modified legal page.
+
+## Provider identification — 3 December 2026
+
+Owner identifies IONOS as domain provider and Google Gmail as receiving mailbox. IONOS mail routing inferred from owner-described forwarding; account-level forwarding, outbound routing, stored copies and Gmail plan remain to be confirmed. Added [service provider register](service-provider-register.md) and updated candidate public privacy notices. Official provider policies reviewed; not proof of account-specific agreements, data residency, transfer safeguards or retention. Previous retention-policy commit 8a8e613d8c5de23cea5fd9375cdd9d7bec979dda passed both Actions workflows (47088561754 and 47088561838); fresh checks required for this amendment. No production publication authorised.
