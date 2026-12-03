@@ -1,0 +1,29 @@
+# Internal publication audit — v1.1.1-rc.2
+3 December 2026. Owner approved internal review only. Not legal advice, independent assessment or authorisation to release.
+
+## Evidence and scope
+Audited branch input ee402084edee7f5f5f0898007dbd5c684c29ed7f; technical candidate 9a95866d5a8e8286d65228bbf19caaf8ec4d42fc; accepted production ea55da4d6a9239bef57473275eff780bab31b8a8.
+- Git tree comparison to technical candidate: only PRIVACY.md, seven supporting docs (including new retention, provider and lawful basis records), legal/index.html and tests/legal.test.cjs changed (10 files total). No runtime JS, CSS, service worker, utility engine, branding, manifest or browser harness changes.
+- Compared with production: changes confined to approved About/Legal, storage/consent controls, documentation, associated UI and tests; no utility engine modifications.
+- [Regression and syntax](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47094799079): 259/259 tests, 0 failures/skips; syntax passed.
+- [Isolated Chrome](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47094799091): 99/99 checks; includes existing utility interface/navigation, root/subdirectory, storage and baseline upgrades. Not a full independent security audit or live-host test.
+
+## Findings and disposition
+| Area | Finding / action | Status |
+|---|---|---|
+| Public notice completeness | Clarify voluntary contact, consequences of not supplying details, public GitHub visibility and no project automated decision-making/profiling. | Corrected; fresh tests required |
+| Rights | Explicit objection wording aligned to compelling legitimate grounds overriding individual rights/interests/freedoms; correct repository contact direction. | Corrected; fresh tests required |
+| Retention | Monthly resolved correspondence review was recorded in approval but policy operating rule still stated quarterly; align both procedures. | Corrected |
+| Controller and contact | Authorised identity and project address in both notices, no unnecessary residential details. | Owner-confirmed |
+| Terms / licence / provenance | Statutory rights exceptions, GPL v3, independent assessment caveats retained. | Internal review only; professional and rights review outstanding |
+| Device storage | History and offline opt-in, objection to preferences, legacy migration, withdrawal and scoped static cache. | Technical checks pass on audited input; PECR purpose-specific assessment remains internal |
+| Accessibility / presentation | Static information pages, skip links, landmarks, heading structure, relative assets, browser harness evidence. | Internal checks only; no formal accessibility or real-device certification |
+| Utilities / maintenance | All 63 interfaces covered by prior and current browser suite; utility engines unchanged, prior maintenance and 38-asset cache preserved. | Technical checks pass on audited input; not all real-world workflows independently validated |
+| Service providers | Account facts recorded; IONOS included DPA; consumer Gmail lacks DPA; hosting roles, retention, contracts and applicable transfer safeguards not fully resolved. | Open gate |
+| ICO | Fee enquiry sent, reply pending; Gmail question not yet sent. | Open gate |
+| Site identification | Non-commercial facts support provisional assessment; no home address added. | Provisional, reassess on material change |
+
+## Final release gate
+Do not merge, tag, publish or deploy until unresolved mandatory obligations and serious risks are resolved and owner explicitly approves. Confirm applicable provider roles/contract coverage, restricted-transfer assessment and safeguards, retention details, email suitability and ICO fee outcome; finalise privacy notice to actual facts. Check exact final commit regression/syntax and isolated Chrome workflows, preserve accepted baseline/rollback reference, record any failures; repeat browser verification on both live hosts only after approved publication. Independent security, formal accessibility, asset provenance, cross-browser/installed PWA and real-device performance limitations remain. Do not claim legal certification.
+
+ICO references: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-be-informed/ ; https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-object/ ; https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/a-brief-guide-to-international-transfers/ .

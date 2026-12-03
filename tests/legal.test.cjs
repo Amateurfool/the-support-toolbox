@@ -11,6 +11,9 @@ test("approved email retention policy is reflected in public and repository noti
 
 test("known email providers are disclosed in candidate privacy notices",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);assert.match(s,/IONOS/);assert.match(s,/Google Gmail/);assert.ok(s.includes("https://www.ionos.co.uk/terms-gtc/privacy-policy/"));assert.ok(s.includes("https://policies.google.com/privacy?hl=en-GB"));}});
 
-test("candidate notices state approved lawful bases and distinct right to object",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);for(const t of ["Article 6(1)(f)","Article 6(1)(c)","Right to object:","compelling overriding grounds","PECR"])assert.ok(s.includes(t),p+" "+t);}});
+test("candidate notices state approved lawful bases and distinct right to object",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);for(const t of ["Article 6(1)(f)","Article 6(1)(c)","Right to object:","compelling legitimate grounds that override your interests, rights and freedoms","PECR"])assert.ok(s.includes(t),p+" "+t);}});
 
 test("candidate privacy notices identify the authorised individual controller and project contact",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);for(const t of ["Paul Thompson (Amateurfool)","United Kingdom","non-commercial project","the-support-toolbox@amateur-fools.co.uk"])assert.ok(s.includes(t),p+" "+t);}});
+
+test("privacy disclosures explain voluntary contact and absence of automated decisions",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);for(const t of ["Contacting the project is voluntary","may be unable to reply or investigate","does not use correspondence for automated decisions or profiling","may be visible publicly"])assert.ok(s.includes(t),p+" "+t);}});
+test("approved monthly and quarterly retention reviews remain consistent",()=>{for(const p of ["docs/email-retention-policy.md","docs/privacy-security-operations.md"]){const s=read(p);assert.match(s,/at least monthly/);assert.match(s,/at least every 90 days/);}});

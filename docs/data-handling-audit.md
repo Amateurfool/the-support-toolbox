@@ -40,3 +40,5 @@ Owner confirmed an @gmail.com account with Google AI Plus and no existing IONOS 
 Owner-approved lawful basis assessment (3 December 2026): legitimate interests for necessary ordinary correspondence, maintenance and security; legal obligation where specific statutory duties apply. Conditional on safeguards, provider suitability and implementation. See [assessment](lawful-basis-assessment.md).
 
 Owner confirmed private individual controller identity and authorised disclosure in the candidate privacy notice, 3 December 2026. Operational arrangements adopted 6/6, including retention reviews and rights/incident procedures; provider retention and transfers, email suitability and ICO fee remain unverified. No private case records retained in the public repository.
+
+Internal audit: no project automated decision-making or profiling of correspondence; provision of correspondence voluntary, consequences of withholding relevant information disclosed. Current provider/transfer assessment remains unresolved; owner-adopted retention and operational controls do not establish provider retention or compliance.

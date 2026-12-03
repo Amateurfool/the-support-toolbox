@@ -72,3 +72,7 @@ Previous lawful-basis amendment 2dde6f9d738086e5382858cf8e6c48c2f486d4de passed 
 Owner confirms additional ICO consumer Gmail suitability question not yet sent (3 December 2026). Existing fee enquiry remains pending; no ICO conclusion on email suitability or fees. Both remain publication gates.
 
 Hosting and site-identification follow-up documented in provider register. Site-identification assessment provisional; no new personal information disclosed. Previous commit 0a85a2792ba19dd4d7cf1dad2c61e2f01b2dd639 workflow status at review: [{"name":"Workbench tests","status":"completed","conclusion":"success","id":47094292224},{"name":"Workstation browser acceptance","status":"completed","conclusion":"success","id":47094292200}]. Fresh checks required on final candidate. No publication authorised.
+
+## Internal publication audit — 3 December 2026
+
+See [internal publication audit](internal-publication-audit-v1.1.1-rc.2.md). Audited input ee402084edee7f5f5f0898007dbd5c684c29ed7f passed 259/259 regression tests and syntax checks (47094799079), and 99/99 isolated Chrome acceptance checks (47094799091). Exact tree comparison to technical candidate 9a95866d5a8e8286d65228bbf19caaf8ec4d42fc found only legal page, documentation and legal test changes; runtime JS/CSS, service worker, utilities, assets and browser harness unchanged. Corrected notice completeness and retention schedule consistency; no production changes. New exact candidate requires fresh CI; provider/ICO gates remain open. No publication authorised.

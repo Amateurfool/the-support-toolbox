@@ -41,6 +41,10 @@ The project contact address uses IONOS for domain registration and forwarding-on
 
 For maintainer-controlled correspondence, the approved basis is legitimate interests (UK GDPR Article 6(1)(f)), where necessary and balanced against your rights: responding to enquiries, maintaining and improving the free Toolbox, investigating defects and protecting users and the project. Necessary handling of statutory privacy requests and mandatory breach reporting relies on legal obligation (Article 6(1)(c)) where a specific duty applies. Necessary evidence for legal claims may be retained on legitimate interests or a specific legal obligation, as appropriate. These bases do not determine the lawful bases of independent providers or authorise device storage under PECR.
 
-**Right to object:** You have the right to object to processing based on legitimate interests. Contact the project using the address below; the maintainer will assess your objection and stop the relevant processing unless compelling overriding grounds or the establishment, exercise or defence of legal claims justify continuing.
+**Right to object:** You have the right to object to processing based on legitimate interests. Contact the project using the contact email above; the maintainer will assess your objection and stop the relevant processing unless compelling legitimate grounds that override your interests, rights and freedoms or the establishment, exercise or defence of legal claims justify continuing.
 
 See the [approved assessment](docs/lawful-basis-assessment.md). Provider suitability remains unresolved; no legal compliance certification.
+
+## Voluntary contact and decision-making
+
+Contacting the project is voluntary; there is no account or contract requirement to supply personal information to use the utilities. Without a usable return address or enough relevant information, the maintainer may be unable to reply or investigate. The project does not use correspondence for automated decisions or profiling. If you choose to post on GitHub, your account name and submitted content may be visible publicly; use private reporting for sensitive concerns and avoid providing unnecessary personal information.

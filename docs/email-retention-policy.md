@@ -16,7 +16,7 @@ Approved by the project owner on 3 December 2026. Applies to project-controlled 
 
 - Do not use addresses for marketing, sell data or share unnecessarily.
 - Remove unnecessary personal information before transferring feedback into public GitHub issues. Keep sensitive material out of public repositories.
-- Review mailbox folders and project-controlled copies at least every 90 days; check resolved dates and delete expired or unnecessary messages and attachments, including trash where supported. Do not delete material subject to a justified legal hold.
+- Review resolved correspondence and project-controlled copies at least monthly; delete expired or unnecessary messages and attachments, including trash where supported. Review unresolved correspondence and retention exceptions at least every 90 days. Do not delete material subject to a justified legal hold.
 - Record exceptions with reason, next review date and eventual disposal in a private minimal record. Avoid storing correspondence or personal details in the public repo.
 - Provider backups, provider-controlled retention and public GitHub records are separate; no promise of immediate deletion from independent systems or secure erasure.
 - Review on provider changes and at each material release. Contact: the-support-toolbox@amateur-fools.co.uk.
