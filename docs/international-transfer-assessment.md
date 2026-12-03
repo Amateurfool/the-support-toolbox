@@ -1,5 +1,9 @@
 # International transfer and provider assessment v1.0 — provisional
 
+## OT02–OT04 account verification — 3 December 2026
+
+OT02: owner confirms Cloudflare Workers Free standard self-service account, no custom agreement, contracting company unavailable in account. OT03: owner confirms personal GitHub Free account, standard terms only. OT04: owner confirms newly dedicated mailbox is ordinary free UK consumer Google account, no Workspace agreement. This supersedes earlier Google AI Plus subscription evidence for the old receiving account; no assumption of a paid subscription for new mailbox. All three owner account verification tasks complete. Public standard terms are basis for remaining assessment, not proof of every processing relationship. Assess actual recipient entities, applicable contracts, processing roles, retention and transfers; Cloudflare standard DPA covers applicable processing, GitHub commercial DPA coverage not established, consumer Gmail no processor agreement and ICO suitability advice already recorded. No further owner dashboard search required at present. No account changes, expenditure or publication authorised.
+
 ## OT01 IONOS contract evidence — 3 December 2026
 
 OT01 owner evidence received: IONOS Cloud Ltd, IONOS Instant Domain, legacy pre-July 2022 contract, DPA version 2.1 October 2026 reported; owner reports no explicit email service coverage. Account identification complete; DPA scope not established. Exact private contract start date and agreement omitted from public repository; no independent inspection of account agreement. IONOS help states older contracts may need separate no-cost DPA completion and forwarding-only addresses cannot themselves send. Confirm existing agreement applies to actual inbound forwarding and outbound service (identify service and terms; distinguish sender identity from transport), roles and relevant retention/transfer arrangements; no inference that no explicit mention means excluded. Owner's 7/7 delivery/security checks remain accepted, no repeat required. Sources: https://www.ionos.co.uk/help/index.php?id=3212 and https://www.ionos.co.uk/help/index.php?id=12994 . No account changes, expenditure or publication authorised.
@@ -32,9 +36,9 @@ Conservatively assume UK GDPR applies to maintainer-controlled correspondence. A
 
 ## Evidence and required next actions
 - IONOS: owner-reported forwarding-only and DPA in contract. Check contracting entity and agreement coverage of routing/retention/transfer; no separate mailbox included.
-- Cloudflare: Workers Free confirmed; published standard self-serve terms incorporate DPA for covered processing; confirm actual contracting entity and any account-specific deviations; keep evidence privately.
-- GitHub: GitHub Free confirmed; verify applicable terms and roles; do not assume customer DPA covers Pages. If processor terms required but unavailable, resolve or narrow scope.
-- Google: consumer account with AI Plus. Verify actual entity and applicable certification coverage for any project-initiated US transfer; seek ICO guidance on suitability and role. No migration authorised.
+- Cloudflare: Workers Free, standard self-service account and no custom agreement confirmed; contracting entity unavailable to owner. Assess standard terms and actual recipient/scope.
+- GitHub: personal GitHub Free account, standard terms only confirmed; assess applicable terms and roles; do not assume customer DPA covers Pages. If processor terms required but unavailable, resolve or narrow scope.
+- Google: dedicated free UK consumer account, no Workspace agreement confirmed. Assess actual entity and certification coverage for any project-initiated US transfer; ICO suitability advice already received, role assessment separate. No migration authorised.
 - Verify retention criteria rather than invent exact days; update final notice with actual applicable safeguards and means of obtaining copies. For any confirmed project-initiated restricted transfer, record recipient and mechanism; complete proportionate data protection test if relying on Article 46 safeguards. No blanket adequacy or certification claim.
 - Direct ICO advice received on both questions; fee provisionally resolved and Gmail suitability supported subject to recommendations. Keep transcript privately and reconcile any later reply. No publication before mandatory gates resolved and explicit approval. No new expenditure or account changes.
 
