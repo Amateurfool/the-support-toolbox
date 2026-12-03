@@ -1,1 +1,1 @@
-"use strict";try{document.documentElement.dataset.theme=localStorage.getItem("toolbox-theme")==="light"?"light":"dark"}catch{document.documentElement.dataset.theme="dark"}
+"use strict";try{document.documentElement.dataset.theme=localStorage.getItem("toolbox-appearance-disabled")!=="1"&&localStorage.getItem("toolbox-theme")==="light"?"light":"dark"}catch{document.documentElement.dataset.theme="dark"}
