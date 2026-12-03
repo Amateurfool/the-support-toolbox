@@ -129,3 +129,10 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Add one optimised local WebP to the cache (36 assets); retain strict MIME/version validation, canonical homepage URL, scope isolation, waiting lifecycle and workspace preferences.
 - Preserve all 63 utility engines, 126 help entries, 82 quick commands, 15 transfer routes and privacy/security limitations. No new runtime dependencies.
 - Owner accepted the refined visual layout. Development build passed 244 regression tests, JavaScript syntax checks and 91 Chrome browser checks. Final candidate passed 244/244 regression and 93/93 Chrome checks, including both real upgrade paths. Separate publication approval and live-host verification required.
+
+## v1.1.1-rc.1 — About, Legal & Transparency (unpublished candidate)
+
+- Add standalone, accessible-by-design About and Terms, privacy & legal notices pages, with footer and contextual links that open in a new tab to preserve the workbench.
+- Clarify project independence, authorised use, verification of outputs, lawful liability limits, GPL rights, contact and reporting, device storage, hosting and independent assessment limitations.
+- Cache two additional static pages (38 assets) using canonical directory fetches; retain strict MIME/version validation, scoped diagnostics and normal waiting/activation. No utility engine, preference schema or PWA identity changes.
+- Reconcile stale privacy/security/roadmap records. Owner legal and privacy configuration review, CI, browser acceptance and explicit publication approval remain required.

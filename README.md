@@ -8,7 +8,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-This branch prepares **v1.1.0-rc.1 — Homepage Workstation**, based on the published v1.0.0-rc.1 baseline. The new candidate is approved for preparation, not publication. The separate v1.0 release decision remains outstanding. See [workstation release preparation](docs/release-v1.1.0-rc.1.md) and [changelog](CHANGELOG.md).
+This branch prepares **v1.1.1-rc.1 — About, Legal & Transparency**, based on published v1.1.0-rc.1. The candidate is for preparation only, not publication. The separate final v1.0 release decision remains outstanding. See [release preparation](docs/release-v1.1.1-rc.1.md) and [changelog](CHANGELOG.md).
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
@@ -39,7 +39,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 36 application assets can be cached. Enable offline access in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 38 application assets can be cached. Enable offline access in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 
@@ -47,13 +47,13 @@ Utility processing is designed to be local. The application does not deliberatel
 
 Use synthetic or authorised non-sensitive data unless your organisation has approved the application. Never enter live credentials or access tokens. Security checks, redaction, SQL warnings and diagnostic interpretations are limited aids, not guarantees. Independent security auditing, formal accessibility assessment and real-device performance benchmarking remain outstanding. No independent certification, WCAG conformance or performance guarantee is claimed.
 
-Read [Privacy](PRIVACY.md), [Security and vulnerability reporting](SECURITY.md), [security guide](docs/security-guide.md) and [quality audit](docs/quality-audit.md).
+Read the [About page](about/index.html) and [Terms, privacy & legal notices](legal/index.html), as well as [Privacy](PRIVACY.md), [Security and vulnerability reporting](SECURITY.md), [security guide](docs/security-guide.md) and [quality audit](docs/quality-audit.md).
 
 ## Development and distribution
 
 Run `node --test tests/*.test.cjs` with Node.js 22 and `for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done` in a POSIX shell. GitHub Actions runs the same checks. The workstation branch also runs Playwright against Chrome; its development-only dependency is not loaded by the hosted application. Actual hosting/browser acceptance is separate.
 
-GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release preparation](docs/release-v1.1.0-rc.1.md).
+GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release preparation](docs/release-v1.1.1-rc.1.md).
 
 ## Licence and credits
 

@@ -8,7 +8,7 @@ let servingRoot=root;
 const server=http.createServer((req,res)=>{
  let p=new URL(req.url,"http://localhost").pathname;
  if(p.startsWith("/the-support-toolbox/"))p=p.slice("/the-support-toolbox".length);
- if(p==="/")p="/index.html";
+ if(p.endsWith("/"))p+="index.html";
  const file=path.resolve(servingRoot,"."+p);
  if(!file.startsWith(servingRoot+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end("Not found");return}
  res.writeHead(200,{"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
@@ -53,7 +53,7 @@ async function main(){
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
+    assert.match(await page.locator("#offline-status").textContent(),/38\/38/);
    });
    await check(label+" category cards match registry and open correct directory",async()=>{
     const groups=await page.evaluate(()=>[...new Set(window.toolboxRegistry.map(t=>t.category))].map(name=>({name,count:window.toolboxRegistry.filter(t=>t.category===name&&t.status==="Available").length})));
@@ -96,13 +96,22 @@ async function main(){
     await page.locator("#open-timestamp-converter").click();assert.ok(await page.locator("#sql-root").getByRole("button",{name:"Calculate",exact:true}).isVisible());
     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();await page.screenshot({path:path.join(out,label+"-offline.png"),fullPage:true});await context.setOffline(false);
    });
+   await check(label+" legal and About pages offline, theme and workbench preservation",async()=>{
+    const source=page.locator("#search");await source.fill("timestamp converter");
+    await context.setOffline(true);
+    for(const [href,title] of [["about/","About The Support Toolbox"],["legal/","Terms, privacy & legal notices"]]){
+     const pop=context.waitForEvent("page");await page.locator('footer a[href="'+href+'"]').click();const info=await pop;
+     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.1\.1-rc\.1/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
+    }
+    assert.equal(await source.inputValue(),"timestamp converter");await context.setOffline(false);await page.locator("#clear").click();
+   });
    await check(label+" security disclosure, no third-party requests or uncaught errors",async()=>{assert.match(await page.locator("#security-preview-notice").textContent(),/not an independently security-audited application/);assert.deepEqual(external,[]);assert.deepEqual(errors,[])});
   }finally{await context.close()}
  }
 
  for(const scope of ["/","/the-support-toolbox/"]){
   const label=scope==="/"?"root":"subdirectory";
-  await check(label+" actual upgrade from published v1.0.0-rc.1, waiting activation and retained preferences",async()=>{
+  await check(label+" actual upgrade from published v1.1.0-rc.1, waiting activation and retained preferences",async()=>{
    const baseline=process.env.TOOLBOX_BASELINE_ROOT;assert.ok(baseline&&fs.existsSync(path.join(baseline,"sw.js")),"Baseline required");
    servingRoot=baseline;
    const context=await browser.newContext({viewport:{width:1440,height:1000}});
@@ -112,7 +121,7 @@ async function main(){
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("#offline-status").textContent(),/35\/35/);
+    assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
     await page.locator("#theme").click();
     await page.locator('#categories button[data-category="All tools"]').click();
     await page.locator("#fav-timestamp-converter").click();
@@ -120,16 +129,16 @@ async function main(){
     servingRoot=root;
     await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration();await registration.update()});
     await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.0\.0-rc\.1/);
-    assert.equal(await page.locator(".workstation-art").count(),0);
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
+    assert.equal(await page.locator(".workstation-art").count(),1);
     const prefix="support-toolbox::"+origin+scope+"::";
-    const oldCache=prefix+"1.0.0-rc.1",newCache=prefix+"1.1.0-rc.1";
+    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.1.1-rc.1";
     const installed=await page.evaluate(async ({oldCache,newCache,scopeURL})=>{
      const names=await caches.keys();
      const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
      return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
     },{oldCache,newCache,scopeURL:origin+scope});
-    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Release Candidate v1\.1\.0-rc\.1/);
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Release Candidate v1\.1\.1-rc\.1/);
     await page.close();
     // Wait for normal activation with NO controlled pages. Opening another page
     // during the transition can attach it to the previous worker.
@@ -149,11 +158,11 @@ async function main(){
     assert.ok(activated,"Normal activation not confirmed with all pages closed: "+JSON.stringify(last));
     page=await context.newPage();
     await page.goto(origin+scope,{waitUntil:"load"});
-    assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.1/);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
-    assert.match(await page.locator("#offline-status").textContent(),/36\/36/);
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.1/);
+    assert.match(await page.locator("#offline-status").textContent(),/38\/38/);
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
     await page.locator('#categories button[data-category="Home"]').click();
@@ -165,4 +174,4 @@ async function main(){
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===93?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===95?0:1});

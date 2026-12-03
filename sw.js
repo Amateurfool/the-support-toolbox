@@ -1,10 +1,12 @@
 "use strict";
-const VERSION="1.1.0-rc.1";
+const VERSION="1.1.1-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
 const ASSETS=Object.freeze([
   "index.html",
+  "about/index.html",
+  "legal/index.html",
   "assets/images/branding/icon-32.png",
   "assets/js/theme.js",
   "assets/css/main.css",
@@ -43,8 +45,10 @@ const ASSETS=Object.freeze([
 ]);
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
 const homeURL=new URL("index.html",SCOPE).href;
-// Fetch the canonical directory URL on both hosts; keep index.html as the cache key.
-const fetchURL=path=>path==="index.html"?SCOPE:new URL(path,SCOPE).href;
+// Fetch canonical directory URLs; keep explicit index.html cache keys on both hosts.
+const navigationPaths=["index.html","about/index.html","legal/index.html"];
+const fetchURL=path=>navigationPaths.includes(path)?new URL(path.slice(0,-"index.html".length)||"./",SCOPE).href:new URL(path,SCOPE).href;
+const navigationKeys=new Map(navigationPaths.flatMap(path=>[[fetchURL(path),new URL(path,SCOPE).href],[new URL(path,SCOPE).href,new URL(path,SCOPE).href]]));
 const assetSet=new Set(assetURLs);
 const expectedType=path=>path.endsWith(".js")?/javascript|ecmascript/i:path.endsWith(".css")?/text\/css/i:path.endsWith(".html")?/text\/html/i:path.endsWith(".json")?/json/i:path.endsWith(".png")?/image\/png/i:path.endsWith(".webp")?/image\/webp/i:/$^/;
 async function reportInstallFailure(code,asset){
@@ -74,7 +78,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(asset==="index.html"&&!(await response.clone().text()).includes("Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }
@@ -91,7 +95,7 @@ function requestKey(request){
  if(request.method!=="GET")return null;
  const url=new URL(request.url);
  if(url.search||url.hash)return null;
- if(request.mode==="navigate")return url.href===SCOPE||url.href===homeURL?homeURL:null;
+ if(request.mode==="navigate")return navigationKeys.get(url.href)||null;
  return assetSet.has(url.href)?url.href:null;
 }
 self.addEventListener("fetch",event=>{

@@ -12,7 +12,7 @@ Do not submit customer data, credentials, confidential logs, exploit details or 
 
 ## Supported versions
 
-The accepted production baseline is v0.9.8. v1.0.0-rc.1 is a preparation candidate until approved. No long-term security maintenance commitment is implied. Check the repository for current release status.
+The published baseline is v1.1.0-rc.1. v1.1.1-rc.1 is a preparation candidate until separately approved. No long-term security maintenance commitment is implied. Check the repository for current release status.
 
 ## Development safeguards
 
