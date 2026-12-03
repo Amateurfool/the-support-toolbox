@@ -1,4 +1,8 @@
 # Service provider register — v1.0 (candidate)
+
+## Current status — ICO webchat, 3 December 2026
+
+Direct ICO Business Advice supports personal Gmail for the limited described use; see current ICO outcome in release record. Separate receiving mailbox recommendation and inbox minimisation require owner confirmation; roles, terms and transfers remain open. Prior unanswered-query notes are historical.
 Reviewed 3 December 2026. Known services only. Public policy research is not confirmation of account-specific terms or legal compliance.
 
 | Service | Data and role | Retention / transfer / contract review |

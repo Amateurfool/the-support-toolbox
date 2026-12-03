@@ -22,3 +22,7 @@ Approved by the project owner on 3 December 2026. Applies to project-controlled 
 - Review on provider changes and at each material release. Contact: the-support-toolbox@amateur-fools.co.uk.
 
 Implementation evidence: owner approval and adoption of monthly resolved-mail review and 90-day unresolved/exception review confirmed on 3 December 2026; actual execution remains ongoing, and provider details remain under review. Source: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/ .
+
+## ICO advice follow-up — 3 December 2026
+
+Business Advice recommends avoiding personal data stored in the inbox and a separate project email from everyday personal use. Confirm dedicated receiving account and implement prompt deletion/minimisation of unnecessary personal information, including Inbox, Sent and other project copies. Existing 90-day period remains an outer routine retention limit, not a reason to keep unnecessary messages. Any revised policy or operational arrangements require owner confirmation; no claim of implementation yet.

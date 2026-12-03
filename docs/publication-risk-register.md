@@ -1,5 +1,9 @@
 # Publication risk register v1.0
 
+## Current status — ICO webchat, 3 December 2026
+
+Owner supplied a transcript of direct ICO Registration and Business Advice webchat on 3 December 2026. Based on the described individual, non-commercial project, technical-only feedback and limited retention, Registration advised that registration appears unnecessary. Business Advice stated that personal Gmail is fine for the described limited correspondence, advised appropriate security including MFA and avoiding personal data stored in the inbox, and recommended a separate project email from everyday personal use. Formal incorporation was described as a possible way to list an exempt business, not required by the advice. Treat fee and Gmail advice enquiries as answered, superseding earlier pending/not-sent entries; original email enquiry may still receive a response. Fee gate provisionally resolved on case-specific advice, not a binding exemption ruling; reassess on material change and reconcile any subsequent advice. Gmail suitability supported for described use; confirm whether receiving mailbox is separate from personal use, adopt inbox-minimisation arrangements, and retain only necessary records. No blanket DPA, transfer, processor-role or compliance determination. Raw transcript retained privately by owner, not committed; no adviser names, private account addresses or case references recorded. No publication authorised.
+
 Owner: project maintainer. Review every release. Internal assessment only.
 
 | Risk | Priority | Mitigation / status |
@@ -8,7 +12,7 @@ Owner: project maintainer. Review every release. Internal assessment only.
 | Incomplete notice/controller identification | High | Controller identity and contact confirmed; provider roles, recipient/transfer and provider retention facts and applicable site identification outstanding; lawful-basis assessment approved conditionally; gate |
 | Host telemetry/cookies | High | Owner confirmed optional analytics/tracking checks 5/5 on 3 December 2026 (both hosts); provider operational logging, roles, retention and transfers remain outstanding; repeat network verification after deployment |
 | Mailbox security/retention/rights | High | Owner confirmed mailbox delivery and access security 5/5 on 3 December 2026 (strong unique password, MFA where supported, restricted access); Email Retention Policy v1.0 approved 3 December 2026; owner confirms operational adoption 6/6 on 3 December 2026, including retention reviews and rights/incident procedures; provider arrangements remain outstanding; ongoing execution not independently audited; gate |
-| ICO fee obligation | High | Owner completed official self-assessment 3 December 2026: Tier 1, £52 annually; conservative answers; owner emailed ICO on 3 December 2026 for clarification; response pending; confirmation of applicability and payment/registration if required remain outstanding; gate |
+| ICO fee obligation | High | Provisionally resolved by direct Registration Team advice on 3 December 2026 for stated non-commercial facts; retain transcript privately, reconcile any later email reply and reassess on material change; not a binding legal determination |
 | Misleading liability exclusion | High | Preserve statutory rights and GPL; professional review unavailable, residual uncertainty |
 | Incorrect outputs or unauthorised use | High | No automatic execution; warnings, synthetic tests and independent verification |
 | Vulnerability reporting | High | Contact supplied; owner confirmed private vulnerability reporting enabled and Report a vulnerability option available (2/2, 3 December 2026); configuration check closed; notification delivery and operational handling remain untested |

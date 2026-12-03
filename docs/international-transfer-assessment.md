@@ -1,4 +1,8 @@
 # International transfer and provider assessment v1.0 — provisional
+
+## Current status — ICO webchat, 3 December 2026
+
+ICO webchat answered both fee and personal Gmail questions. Fee provisionally resolved, Gmail use supported for limited described correspondence with security/minimisation recommendations. Separate mailbox and inbox-minimisation follow-up outstanding; provider legal entity, actual roles, retention and applicable transfer mechanisms remain unresolved. No blanket contractual or transfer finding. Earlier pending ICO statements are historical.
 3 December 2026. Internal assessment using ICO guidance updated 15 January 2026. No legal certification or publication authority.
 
 ## Method
@@ -11,7 +15,7 @@ Conservatively assume UK GDPR applies to maintainer-controlled correspondence. A
 | GitHub issues and private reports | Direct submissions to platform; project receives/handles reports. Project posting identifiable email-derived information or sharing reports may initiate a transfer. | Do not transfer identifiable correspondence into public issues; use anonymous/synthetic summaries, private disclosure. Verify contracting entity, any applicable DPA and transfer scope for necessary personal-data processing. |
 | Cloudflare Pages requests | Host selected by project; direct requests, provider security processing and potential processing on behalf of customer must be distinguished. | DPA v6.4 includes self-serve agreements, UK Addendum and SCC mechanism; applicability to actual account and data flow unverified. Verify accepted terms and recipient; adequacy where applicable, otherwise complete data protection test before relying on safeguards. |
 | IONOS routing to Gmail | Project instructs forwarding, potentially initiates disclosure to separate overseas recipient; no retained mailbox reported. Provider transit logs/onward transfers distinct. | Owner confirms IONOS DPA included. Confirm contracting entity, forwarding scope, recipient and any relevant transfer provisions; no fixed transit retention inferred. |
-| Consumer Gmail receipt and replies | Project selects mailbox and may initiate disclosures by storing/sending messages. Google states consumer Gmail is not a processor service and no DPA offered; actual role/suitability requires assessment, not solved by a label. | Google LLC appears active on official DPF list with UK Extension; potentially relevant to covered US transfers, not proof of actual recipient/scope nor a substitute for Article 28 terms if needed. No UK-only claim. ICO suitability question not sent; alternative mailbox only if necessary. |
+| Consumer Gmail receipt and replies | Project selects mailbox and may initiate disclosures by storing/sending messages. Google states consumer Gmail is not a processor service and no DPA offered; actual role/suitability requires assessment, not solved by a label. | Google LLC appears active on official DPF list with UK Extension; potentially relevant to covered US transfers, not proof of actual recipient/scope nor a substitute for Article 28 terms if needed. No UK-only claim. ICO Business Advice supports consumer Gmail for limited described use; follow up separation and inbox minimisation; alternative mailbox only if necessary. |
 | External links | User chooses navigation; no deliberate transmission of utility inputs by project. | Ordinary browser/network metadata possible; reassess if integrations or personal data are added. |
 
 ## Evidence and required next actions
@@ -20,7 +24,7 @@ Conservatively assume UK GDPR applies to maintainer-controlled correspondence. A
 - GitHub: GitHub Free confirmed; verify applicable terms and roles; do not assume customer DPA covers Pages. If processor terms required but unavailable, resolve or narrow scope.
 - Google: consumer account with AI Plus. Verify actual entity and applicable certification coverage for any project-initiated US transfer; seek ICO guidance on suitability and role. No migration authorised.
 - Verify retention criteria rather than invent exact days; update final notice with actual applicable safeguards and means of obtaining copies. For any confirmed project-initiated restricted transfer, record recipient and mechanism; complete proportionate data protection test if relying on Article 46 safeguards. No blanket adequacy or certification claim.
-- ICO fee clarification remains pending; Gmail enquiry not yet sent. No publication before mandatory gates resolved and explicit approval. No new expenditure or account changes.
+- Direct ICO advice received on both questions; fee provisionally resolved and Gmail suitability supported subject to recommendations. Keep transcript privately and reconcile any later reply. No publication before mandatory gates resolved and explicit approval. No new expenditure or account changes.
 
 Sources reviewed 3 December 2026:
 - https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/a-brief-guide-to-international-transfers/

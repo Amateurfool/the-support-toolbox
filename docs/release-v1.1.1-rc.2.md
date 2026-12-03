@@ -1,5 +1,9 @@
 # v1.1.1-rc.2 — Responsible Publication
 
+## Current status — ICO webchat, 3 December 2026
+
+Owner supplied a transcript of direct ICO Registration and Business Advice webchat on 3 December 2026. Based on the described individual, non-commercial project, technical-only feedback and limited retention, Registration advised that registration appears unnecessary. Business Advice stated that personal Gmail is fine for the described limited correspondence, advised appropriate security including MFA and avoiding personal data stored in the inbox, and recommended a separate project email from everyday personal use. Formal incorporation was described as a possible way to list an exempt business, not required by the advice. Treat fee and Gmail advice enquiries as answered, superseding earlier pending/not-sent entries; original email enquiry may still receive a response. Fee gate provisionally resolved on case-specific advice, not a binding exemption ruling; reassess on material change and reconcile any subsequent advice. Gmail suitability supported for described use; confirm whether receiving mailbox is separate from personal use, adopt inbox-minimisation arrangements, and retain only necessary records. No blanket DPA, transfer, processor-role or compliance determination. Raw transcript retained privately by owner, not committed; no adviser names, private account addresses or case references recorded. No publication authorised.
+
 Approved development: UK guidance review, data/storage audit, corrective controls, terms/privacy notices, standards and risk register, operations and attribution, testing. Baseline unpublished rc.1 9f20b88ee16d80bcfb47d19c76750962f86f3f85; production remains v1.1.0-rc.1. Branch feature/responsible-publication-v1.1.1-rc.2. No merge, tag or publication authorised.
 
 - [Responsible Publication Standard](responsible-publication-standard.md)

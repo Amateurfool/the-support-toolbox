@@ -27,3 +27,7 @@ Apply [Lawful Basis and Legitimate Interests Assessment v1.0](lawful-basis-asses
 ## Owner operational adoption — 3 December 2026
 
 Owner confirms 6/6 operational arrangements: monthly review of resolved correspondence; review unresolved correspondence and retention exceptions every 90 days; private record of data protection requests and deadlines; adoption of personal data breach response procedure; adoption of vulnerability handling procedure; keeping confidential reports and unnecessary personal information out of public GitHub issues. Owner-reported adoption, not independently audited or tested in a real incident. Ongoing execution and case-specific compliance remain obligations.
+
+## ICO advice follow-up — 3 December 2026
+
+Business Advice supports personal Gmail for described limited correspondence, recommends MFA, avoiding stored personal data in inbox and separate project email from day-to-day personal use. Owner previously confirmed MFA where supported; confirm receiving-account separation and prompt minimisation/deletion practices. Do not move personal data to another folder merely to evade deletion; keep only necessary minimal records, subject to legal holds. Account-specific roles/transfers remain to be assessed. No paid migration required on this advice alone.
