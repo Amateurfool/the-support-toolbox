@@ -12,7 +12,7 @@ Scope: rc.1 architecture and implemented rc.2 corrective controls (technical can
 | Utility/session memory | Inputs, files, transfers and UI controls | No deliberate persistent storage; browser/OS/extensions may retain; no secure erasure claim |
 | Clipboard/downloads/imports | Explicit user action | Device controlled; backups contain names/selected history; keep private |
 | Hosting access | IP, request metadata and potential logs/cookies | GitHub Pages IP logging; Owner confirms optional tracking disabled and both live network checks clear; provider roles, operational logs, retention and transfers remain unverified |
-| Email/GitHub contact | Replies, maintenance, security and rights handling | Address/message may be personal data; provider, recipients and lawful bases require owner verification; retention policy approved, implementation unverified |
+| Email/GitHub contact | Replies, maintenance, security and rights handling | Address/message may be personal data; provider and recipients require owner verification; lawful-basis assessment and retention policy approved conditionally, implementation unverified |
 
 No app account, advertising, external utility service, deliberate tracking cookies or third-party runtime analytics declared. Source review is not a host configuration audit. Potential legitimate interests for enquiries/security require necessity and balancing assessment; legal obligations may apply to rights and incident handling. Do not infer controller identity or fee exemption from personal-project status.
 
@@ -36,3 +36,5 @@ Latest owner update (3 December 2026): Gmail account type is unverified, superse
 
 ## Latest email arrangement — 3 December 2026
 Owner confirmed an @gmail.com account with Google AI Plus and no existing IONOS mailbox. Treat current receiving mailbox as consumer Gmail, not Workspace; no Google processor agreement established. Zoho free hosting unavailable to owner; personal Outlook/Hotmail not selected and would not establish commercial DPA coverage. Retain current routing pending suitability review; no migration authorised. Additional ICO question proposed, not confirmed sent. ICO fee clarification remains pending.
+
+Owner-approved lawful basis assessment (3 December 2026): legitimate interests for necessary ordinary correspondence, maintenance and security; legal obligation where specific statutory duties apply. Conditional on safeguards, provider suitability and implementation. See [assessment](lawful-basis-assessment.md).

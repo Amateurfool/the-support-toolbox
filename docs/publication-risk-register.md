@@ -5,7 +5,7 @@ Owner: project maintainer. Review every release. Internal assessment only.
 | Risk | Priority | Mitigation / status |
 |---|---|---|
 | Invalid storage permission | High | Explicit history/offline choice, preference objection and migration; implemented; 255 regression and 99 isolated Chrome checks passed at 9a95866d5a8e8286d65228bbf19caaf8ec4d42fc; residual migration limitations remain |
-| Incomplete notice/controller identification | High | Contact supplied; actual identity, roles, lawful bases, recipient/transfer and retention facts outstanding; gate |
+| Incomplete notice/controller identification | High | Contact supplied; actual identity, roles, recipient/transfer and retention facts outstanding; lawful-basis assessment approved conditionally; gate |
 | Host telemetry/cookies | High | Owner confirmed optional analytics/tracking checks 5/5 on 3 December 2026 (both hosts); provider operational logging, roles, retention and transfers remain outstanding; repeat network verification after deployment |
 | Mailbox security/retention/rights | High | Owner confirmed mailbox delivery and access security 5/5 on 3 December 2026 (strong unique password, MFA where supported, restricted access); Email Retention Policy v1.0 approved 3 December 2026; actual implementation, provider arrangements and rights/incident response remain outstanding; gate |
 | ICO fee obligation | High | Owner completed official self-assessment 3 December 2026: Tier 1, £52 annually; conservative answers; owner emailed ICO on 3 December 2026 for clarification; response pending; confirmation of applicability and payment/registration if required remain outstanding; gate |

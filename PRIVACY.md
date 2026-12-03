@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-Candidate disclosure for The Support Toolbox v1.1.1-rc.2. See the [website terms and privacy notice](legal/index.html); the owner has verified optional tracking configuration and mailbox operation; controller details, provider arrangements, lawful bases and the remaining release gates require confirmation.
+Candidate disclosure for The Support Toolbox v1.1.1-rc.2. See the [website terms and privacy notice](legal/index.html); the owner has verified optional tracking configuration and mailbox operation; controller details, provider arrangements and the remaining release gates require confirmation; lawful-basis assessment approved conditionally.
 
 The Toolbox is a static browser application. Utility inputs, outputs, imported file contents and Connected Workbench payloads are designed to be processed locally in the browser, without application-managed transmission to a remote processing service or automatic persistence. No account is required by the application. No third-party runtime analytics library is included. This is an implementation description, not independent verification or a guarantee of confidentiality.
 
@@ -23,9 +23,9 @@ Independent security auditing is outstanding. Use synthetic or authorised non-se
 Recent history and offline preparation are off until explicitly enabled in Settings. Legacy recent IDs are dormant until chosen or cleared. Users can object to persistent theme and workspace preferences; this removes saved copies and permits session-only operation. Existing automatically registered workers are unregistered where possible until a choice is made; prior caches can be removed in Settings. Local storage and service-worker caches are storage/access technologies, not automatically exempt from applicable consent requirements. See the [release preparation record](docs/release-v1.1.1-rc.2.md) for the outstanding assessment. No compliance claim is made.
 
 ## Contact and privacy enquiries
-Email [the-support-toolbox@amateur-fools.co.uk](mailto:the-support-toolbox@amateur-fools.co.uk) for privacy enquiries or to arrange a secure reporting route. Information voluntarily provided by email, including your address and message, may be used to respond to enquiries, investigate issues and maintain the project. Avoid sensitive data and identity documents in initial messages. Mailbox delivery and access security are owner-confirmed. Lawful bases, provider arrangements and rights-handling implementation require owner confirmation before publication.
+Email [the-support-toolbox@amateur-fools.co.uk](mailto:the-support-toolbox@amateur-fools.co.uk) for privacy enquiries or to arrange a secure reporting route. Information voluntarily provided by email, including your address and message, may be used to respond to enquiries, investigate issues and maintain the project. Avoid sensitive data and identity documents in initial messages. Mailbox delivery and access security are owner-confirmed. Provider arrangements and rights-handling implementation require owner confirmation before publication.
 
-The maintainer must confirm actual controller identity, provider recipients/transfers, lawful bases and implementation of the approved retention policy before release. See [data handling audit](docs/data-handling-audit.md) and [owner operating procedures](docs/privacy-security-operations.md).
+The maintainer must confirm actual controller identity, provider recipients/transfers and implementation of the approved retention policy before release. See [data handling audit](docs/data-handling-audit.md) and [owner operating procedures](docs/privacy-security-operations.md).
 
 ## Email retention — approved policy v1.0
 
@@ -36,3 +36,11 @@ See [Email Retention Policy v1.0](docs/email-retention-policy.md).
 ## Email providers
 
 The project contact address uses IONOS for domain registration and forwarding-only email routing, and Google Gmail (consumer account) for receiving and storing correspondence. These services may process email addresses, message contents, attachments and routing metadata, including outside the UK. The account-specific terms and applicable transfer arrangements are under review. See [IONOS privacy information](https://www.ionos.co.uk/terms-gtc/privacy-policy/) and [Google privacy policy](https://policies.google.com/privacy?hl=en-GB). For the account-specific review see [service provider register](docs/service-provider-register.md).
+
+## Lawful bases for correspondence
+
+For maintainer-controlled correspondence, the approved basis is legitimate interests (UK GDPR Article 6(1)(f)), where necessary and balanced against your rights: responding to enquiries, maintaining and improving the free Toolbox, investigating defects and protecting users and the project. Necessary handling of statutory privacy requests and mandatory breach reporting relies on legal obligation (Article 6(1)(c)) where a specific duty applies. Necessary evidence for legal claims may be retained on legitimate interests or a specific legal obligation, as appropriate. These bases do not determine the lawful bases of independent providers or authorise device storage under PECR.
+
+**Right to object:** You have the right to object to processing based on legitimate interests. Contact the project using the address below; the maintainer will assess your objection and stop the relevant processing unless compelling overriding grounds or the establishment, exercise or defence of legal claims justify continuing.
+
+See the [approved assessment](docs/lawful-basis-assessment.md). Provider suitability remains unresolved; no legal compliance certification.

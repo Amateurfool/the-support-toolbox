@@ -20,3 +20,6 @@ IONOS routes the project address to Google Gmail per owner report. Owner confirm
 
 ## Latest email arrangement — 3 December 2026
 Owner confirmed an @gmail.com account with Google AI Plus and no existing IONOS mailbox. Treat current receiving mailbox as consumer Gmail, not Workspace; no Google processor agreement established. Zoho free hosting unavailable to owner; personal Outlook/Hotmail not selected and would not establish commercial DPA coverage. Retain current routing pending suitability review; no migration authorised. Additional ICO question proposed, not confirmed sent. ICO fee clarification remains pending.
+
+## Approved lawful bases
+Apply [Lawful Basis and Legitimate Interests Assessment v1.0](lawful-basis-assessment.md), owner-approved 3 December 2026. Record objections privately; assess and stop relevant processing unless lawful overriding grounds or legal claims justify continuation. No blanket permission for processing or provider suitability; review on material change.
