@@ -52,3 +52,8 @@ Owner confirms Google Workspace mailbox, IONOS forwarding-only configuration, an
 Owner corrects Gmail account type to standard personal Gmail. IONOS forwarding-only configuration and included DPA remain confirmed. This supersedes the earlier Workspace selection and proposed CDPA verification. Google confirms no processor agreement for consumer Gmail. Suitability, actual provider roles, lawful basis, transfers, retention and alternative arrangements if needed remain open; no legal compliance conclusion or publication authorised.
 
 Latest owner update (3 December 2026): Gmail account type is unverified, superseding both earlier selections. IONOS forwarding-only configuration and included DPA remain confirmed. No Google processor agreement assumed; provider gate remains open. No publication authorised.
+
+## Latest email arrangement — 3 December 2026
+Owner confirmed an @gmail.com account with Google AI Plus and no existing IONOS mailbox. Treat current receiving mailbox as consumer Gmail, not Workspace; no Google processor agreement established. Zoho free hosting unavailable to owner; personal Outlook/Hotmail not selected and would not establish commercial DPA coverage. Retain current routing pending suitability review; no migration authorised. Additional ICO question proposed, not confirmed sent. ICO fee clarification remains pending.
+
+Draft [lawful basis assessment](lawful-basis-assessment.md) prepared for owner review; not adopted or inserted as a final public claim. Provider suitability and ICO fee remain open. No publication authorised.
