@@ -42,3 +42,5 @@ Owner-approved lawful basis assessment (3 December 2026): legitimate interests f
 Owner confirmed private individual controller identity and authorised disclosure in the candidate privacy notice, 3 December 2026. Operational arrangements adopted 6/6, including retention reviews and rights/incident procedures; provider retention and transfers, email suitability and ICO fee remain unverified. No private case records retained in the public repository.
 
 Internal audit: no project automated decision-making or profiling of correspondence; provision of correspondence voluntary, consequences of withholding relevant information disclosed. Current provider/transfer assessment remains unresolved; owner-adopted retention and operational controls do not establish provider retention or compliance.
+
+See [international transfer assessment](international-transfer-assessment.md) for distinction between local payloads, direct visitor requests, provider onward transfers and project-directed disclosure/forwarding. No blanket no-transfer conclusion.
