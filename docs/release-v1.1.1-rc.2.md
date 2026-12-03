@@ -47,3 +47,6 @@ Owner identifies IONOS as domain provider and Google Gmail as receiving mailbox.
 
 ## Provider account verification — 3 December 2026
 Owner confirms Google Workspace mailbox, IONOS forwarding-only configuration, and IONOS DPA included in contract (3/3). No separate IONOS mailbox reported; this does not exclude provider transit logs or backups. Google Workspace CDPA status and relevant transfer arrangements remain to be confirmed. Public privacy notices updated with confirmed service types; no private account details or contracts stored. Previous provider amendment 66885e46d5bd38c02b578b286b71838eafde916a passed Workbench tests (47089005902) and browser acceptance (47089006060). Fresh tests required for this amendment. No publication authorised.
+
+## Corrected email account verification — 3 December 2026
+Owner corrects Gmail account type to standard personal Gmail. IONOS forwarding-only configuration and included DPA remain confirmed. This supersedes the earlier Workspace selection and proposed CDPA verification. Google confirms no processor agreement for consumer Gmail. Suitability, actual provider roles, lawful basis, transfers, retention and alternative arrangements if needed remain open; no legal compliance conclusion or publication authorised.

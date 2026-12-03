@@ -29,3 +29,5 @@ Owner approved Email Retention Policy v1.0 on 3 December 2026. Routine resolved 
 Owner identified IONOS domain/mail routing and Google Gmail mailbox on 3 December 2026. Provider identity confirmed; forwarding-only versus retained IONOS mailbox, outbound routing, Gmail consumer versus Workspace plan, and applicable processing contracts and transfer arrangements remain unverified. See [service provider register](service-provider-register.md).
 
 Owner account verification (3 December 2026): IONOS forwarding-only configuration, IONOS DPA included in contract, and Google Workspace mailbox confirmed. No separate IONOS mailbox reported. Outbound routing, provider transient copies, retention, Workspace CDPA coverage and applicable transfer safeguards remain unverified.
+
+Correction, 3 December 2026: owner confirms standard personal Gmail rather than Workspace; IONOS forwarding-only and DPA included unchanged. No Workspace CDPA assumed. Consumer account suitability, actual processing roles and relevant safeguards remain unverified.

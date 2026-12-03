@@ -21,3 +21,5 @@ No risk acceptance overrides legal duties. If a mandatory obligation cannot be e
 Provider update (3 December 2026): IONOS and Google Gmail identified by owner. Google distinguishes consumer Gmail (no processor agreement offered) from Workspace services with potential CDPA coverage. Do not assume processor status or require a paid plan without assessing actual service and role. IONOS account-specific DPA and forwarding configuration require verification. Provider gate remains open.
 
 Subsequent owner verification (3 December 2026): IONOS forwarding only, IONOS DPA included, Google Workspace mailbox (3/3). Prior account-type and IONOS contract-status questions resolved. Workspace CDPA coverage, provider processing roles, retention, transfers and implementation remain open; owner evidence only.
+
+Correction (3 December 2026): consumer Gmail, not Workspace. Earlier Workspace CDPA check superseded and not applicable; IONOS confirmations unchanged. Consumer Gmail suitability/role assessment remains a publication gate; no paid upgrade assumed. If an Article 28 processor agreement is required for the chosen arrangement, select a suitable service before approval.
