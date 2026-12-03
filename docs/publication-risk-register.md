@@ -4,7 +4,7 @@ Owner: project maintainer. Review every release. Internal assessment only.
 
 | Risk | Priority | Mitigation / status |
 |---|---|---|
-| Invalid storage permission | High | Explicit history/offline choice, preference objection and migration; require implementation and browser evidence |
+| Invalid storage permission | High | Explicit history/offline choice, preference objection and migration; implemented; require browser evidence |
 | Incomplete notice/controller identification | High | Contact supplied; actual identity, roles, lawful bases, recipient/transfer and retention facts outstanding; gate |
 | Host telemetry/cookies | High | No declared app analytics; verify both host dashboards and network evidence, disable optional tracking; gate |
 | Mailbox security/retention/rights | High | Owner test mailbox, MFA/access, retention and response process; gate |

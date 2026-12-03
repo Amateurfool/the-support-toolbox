@@ -35,3 +35,5 @@ Published v1.1.0-rc.1 is the baseline for v1.1.1 About, Legal & Transparency, be
 | v2.0 | Integrated Support Environment |
 
 Independent assessment limitations remain; v1.1.1 requires separate owner approval before publication. See [release record](release-v1.1.1-rc.1.md).
+
+Responsible Publication v1.1.1-rc.2 expands the About, Legal & Transparency candidate before v1.2. Owner factual verification, risk review, testing and explicit publication approval remain required; full professional review is unavailable and no certification is implied.

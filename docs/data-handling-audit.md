@@ -1,6 +1,6 @@
 # Data handling and storage audit — 3 December 2026
 
-Scope: rc.1 architecture and planned rc.2 corrective controls. UK ICO guidance finalised 29 April 2026, PECR regulation 6; purpose-specific exceptions and prior consent where applicable. Internal assessment, not legal certification.
+Scope: rc.1 architecture and implemented rc.2 corrective controls (verification pending). UK ICO guidance finalised 29 April 2026, PECR regulation 6; purpose-specific exceptions and prior consent where applicable. Internal assessment, not legal certification.
 
 | Data/technology | Purpose and proposed control | Assessment / residual |
 |---|---|---|

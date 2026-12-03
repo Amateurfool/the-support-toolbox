@@ -136,3 +136,8 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Clarify project independence, authorised use, verification of outputs, lawful liability limits, GPL rights, contact and reporting, device storage, hosting and independent assessment limitations.
 - Cache two additional static pages (38 assets) using canonical directory fetches; retain strict MIME/version validation, scoped diagnostics and normal waiting/activation. No utility engine, preference schema or PWA identity changes.
 - Reconcile stale privacy/security/roadmap records. Owner legal and privacy configuration review, CI, browser acceptance and explicit publication approval remain required.
+
+## v1.1.1-rc.2 — Responsible Publication (unpublished candidate)
+- Recent history and offline access opt-in; pause legacy recent IDs without losing favourites, pins or collections. Add persistent preference objection and session-only operation. Legacy automatic offline registration is stopped where possible; cache removal remains explicit.
+- Add storage/data inventory, responsible publication standard, risk register, operational procedures and attribution register; update privacy disclosures and integrated help. Preserve GPL and statutory rights.
+- Retain 63 utilities, 126 help entries, 82 commands, 15 transfer routes and 38 assets. Require fresh regression/Chrome checks, owner factual verification and publication approval.

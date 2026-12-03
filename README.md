@@ -8,7 +8,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-This branch prepares **v1.1.1-rc.1 — About, Legal & Transparency**, based on published v1.1.0-rc.1. The candidate is for preparation only, not publication. The separate final v1.0 release decision remains outstanding. See [release preparation](docs/release-v1.1.1-rc.1.md) and [changelog](CHANGELOG.md).
+This branch prepares **v1.1.1-rc.2 — Responsible Publication**, building on the unpublished v1.1.1-rc.1 candidate and published v1.1.0-rc.1. The candidate is for preparation only, not publication. The separate final v1.0 release decision remains outstanding. See [release preparation](docs/release-v1.1.1-rc.2.md) and [changelog](CHANGELOG.md).
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
@@ -39,7 +39,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 38 application assets can be cached. Enable offline access in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 38 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 
@@ -53,7 +53,7 @@ Read the [About page](about/index.html) and [Terms, privacy & legal notices](leg
 
 Run `node --test tests/*.test.cjs` with Node.js 22 and `for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done` in a POSIX shell. GitHub Actions runs the same checks. The workstation branch also runs Playwright against Chrome; its development-only dependency is not loaded by the hosted application. Actual hosting/browser acceptance is separate.
 
-GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release preparation](docs/release-v1.1.1-rc.1.md).
+GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release preparation](docs/release-v1.1.1-rc.2.md).
 
 ## Licence and credits
 
@@ -61,3 +61,6 @@ GNU General Public License version 3; see [LICENSE](LICENSE) and [NOTICE](NOTICE
 
 ## Contact
 Project enquiries: [the-support-toolbox@amateur-fools.co.uk](mailto:the-support-toolbox@amateur-fools.co.uk). For vulnerability reports and privacy enquiries, follow the [security](SECURITY.md) and [privacy](PRIVACY.md) guidance; do not include sensitive data in initial messages.
+
+## Responsible publication
+Recent history and offline access are opt-in. Users can object to persistent appearance/workspace preferences in Settings. See the [Responsible Publication Standard](docs/responsible-publication-standard.md), [storage and data audit](docs/data-handling-audit.md) and [risk register](docs/publication-risk-register.md). No legal compliance certification is implied.

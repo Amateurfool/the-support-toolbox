@@ -13,3 +13,6 @@ No runtime engine, dependency, storage schema, service-worker policy, manifest i
 
 ## Workstation candidate
 The v1.1 homepage uses real HTML/CSS, local decorative artwork, registry-backed category buttons, and existing guarded navigation and dialogs. Mobile navigation state is transient; no storage schema or utility engine changes. A single WebP is added to the application cache. Browser acceptance is performed in development CI using Chrome and Playwright, which are not runtime dependencies.
+
+## Responsible Publication v1.1.1-rc.2
+Theme/workspace persistence can be refused through Settings. A local objection flag prevents reads/writes of those preferences; old saved copies are removed on refusal. History starts off, legacy IDs are dormant, and explicit confirmation is stored with workspace preferences. Offline registration is explicit; permission/refusal is stored locally. The 38-asset allowlist and normal service worker lifecycle remain intact. See data-handling-audit.md for storage scope and residual risks.
