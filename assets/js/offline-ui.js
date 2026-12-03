@@ -66,7 +66,7 @@
    const data=event.data;
    if(disabled||event.source?.scriptURL!==workerURL||data?.type!=="TOOLBOX_INSTALL_FAILURE")return;
    const reasons={FETCH_FAILED:"Download failed (network, blocked request or redirect)",INVALID_RESPONSE:"Unexpected HTTP response",INVALID_CONTENT_TYPE:"Unexpected content type",VERSION_MISMATCH:"Application release mismatch",CACHE_STORAGE:"Browser cache storage failed"};
-   if(!Object.hasOwn(reasons,data.code)||typeof data.asset!=="string"||! /^(?:(?:about/|legal/)?index\.html|manifest\.json|assets\/[a-z0-9./_-]{1,100})?$/.test(data.asset))return;
+   if(!Object.hasOwn(reasons,data.code)||typeof data.asset!=="string"||! /^(?:(?:about\/|legal\/)?index\.html|manifest\.json|assets\/[a-z0-9./_-]{1,100})?$/.test(data.asset))return;
    lastFailure=reasons[data.code]+(data.asset?" — "+data.asset:"")+". Reconnect and retry offline setup or Check for updates. See the developer tools Console for details.";
    epoch++;
    if(registration?.active)refresh();
