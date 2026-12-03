@@ -8,7 +8,7 @@ Approved development: UK guidance review, data/storage audit, corrective control
 - [Operating procedures](privacy-security-operations.md)
 - [Attribution register](attribution-register.md)
 
-Owner factual gates: controller identity, hosting provider roles, logs and retention, mailbox provider and retention-policy implementation, provider transfers and conditional lawful-basis safeguards, ICO fee determination and site-identification obligations. Update notices to actual facts. Full professional review unavailable; internal review is not certification. Preserve independent security, formal accessibility, asset-provenance and real-device performance/cross-browser/installed-PWA limitations.
+Remaining owner factual gates: hosting provider roles, logs and retention, mailbox provider suitability, provider transfers and conditional lawful-basis safeguards, ICO fee determination and applicable site-identification obligations. Controller identity and operational arrangements are owner-confirmed. Update notices to actual facts. Full professional review unavailable; internal review is not certification. Preserve independent security, formal accessibility, asset-provenance and real-device performance/cross-browser/installed-PWA limitations.
 
 Require final regression and browser evidence against exact commit, fresh and prior-release upgrades, storage choices and migration, both scope layouts, cache recovery and owner review. No publication before explicit approval. Live tests separate. Technical candidate 9a95866d5a8e8286d65228bbf19caaf8ec4d42fc passed 255/255 automated regression tests and 99/99 isolated Chrome acceptance checks (Actions runs 47078256546 and 47078256457).
 
@@ -60,3 +60,11 @@ Draft [lawful basis assessment](lawful-basis-assessment.md) prepared for owner r
 
 ## Lawful basis assessment approval — 3 December 2026
 Owner approved Lawful Basis and Legitimate Interests Assessment v1.0 and its safeguards, conditional on outstanding provider assessment and actual implementation. Candidate public and repository privacy notices updated with purposes, Article 6(1)(f)/(c), legitimate interests and separate right to object. ICO fee and consumer Gmail suitability remain publication gates; additional ICO question not confirmed sent. Controller identity, site identification, provider roles/transfers and retention/rights/incident implementation remain outstanding. Previous commit dfade343906f34330871e329feced963a9cd434e passed Workbench tests (47093470325) and browser acceptance (47093470310); fresh checks required. No publication authorised.
+
+## Controller identity and operational verification — 3 December 2026
+
+Owner confirms operation as a private individual, independent non-commercial project, and authorises the controller name Paul Thompson for the public privacy notice. Controller identity is recorded in the candidate legal page and repository privacy notice only; no residential address, private telephone, employer or other unnecessary personal information added. Site-identification obligations remain a separate assessment.
+
+Owner confirms 6/6 operational arrangements: monthly review of resolved correspondence; review unresolved correspondence and retention exceptions every 90 days; private record of data protection requests and deadlines; adoption of personal data breach response procedure; adoption of vulnerability handling procedure; keeping confidential reports and unnecessary personal information out of public GitHub issues. Owner-reported adoption, not independently audited or tested in a real incident. Ongoing execution and case-specific compliance remain obligations.
+
+Previous lawful-basis amendment 2dde6f9d738086e5382858cf8e6c48c2f486d4de passed Workbench tests (47093761517) and browser acceptance (47093761523). Fresh checks required for this amendment. ICO fee, consumer Gmail suitability, provider processing/retention/transfers and separate site-identification assessment remain open. No publication authorised.

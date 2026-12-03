@@ -23,3 +23,7 @@ Owner confirmed an @gmail.com account with Google AI Plus and no existing IONOS 
 
 ## Approved lawful bases
 Apply [Lawful Basis and Legitimate Interests Assessment v1.0](lawful-basis-assessment.md), owner-approved 3 December 2026. Record objections privately; assess and stop relevant processing unless lawful overriding grounds or legal claims justify continuation. No blanket permission for processing or provider suitability; review on material change.
+
+## Owner operational adoption — 3 December 2026
+
+Owner confirms 6/6 operational arrangements: monthly review of resolved correspondence; review unresolved correspondence and retention exceptions every 90 days; private record of data protection requests and deadlines; adoption of personal data breach response procedure; adoption of vulnerability handling procedure; keeping confidential reports and unnecessary personal information out of public GitHub issues. Owner-reported adoption, not independently audited or tested in a real incident. Ongoing execution and case-specific compliance remain obligations.

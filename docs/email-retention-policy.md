@@ -21,4 +21,4 @@ Approved by the project owner on 3 December 2026. Applies to project-controlled 
 - Provider backups, provider-controlled retention and public GitHub records are separate; no promise of immediate deletion from independent systems or secure erasure.
 - Review on provider changes and at each material release. Contact: the-support-toolbox@amateur-fools.co.uk.
 
-Implementation evidence: owner approval recorded; routine review/deletion arrangements and provider details require confirmation. Source: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/ .
+Implementation evidence: owner approval and adoption of monthly resolved-mail review and 90-day unresolved/exception review confirmed on 3 December 2026; actual execution remains ongoing, and provider details remain under review. Source: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/ .

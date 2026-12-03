@@ -12,3 +12,5 @@ test("approved email retention policy is reflected in public and repository noti
 test("known email providers are disclosed in candidate privacy notices",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);assert.match(s,/IONOS/);assert.match(s,/Google Gmail/);assert.ok(s.includes("https://www.ionos.co.uk/terms-gtc/privacy-policy/"));assert.ok(s.includes("https://policies.google.com/privacy?hl=en-GB"));}});
 
 test("candidate notices state approved lawful bases and distinct right to object",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);for(const t of ["Article 6(1)(f)","Article 6(1)(c)","Right to object:","compelling overriding grounds","PECR"])assert.ok(s.includes(t),p+" "+t);}});
+
+test("candidate privacy notices identify the authorised individual controller and project contact",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);for(const t of ["Paul Thompson (Amateurfool)","United Kingdom","non-commercial project","the-support-toolbox@amateur-fools.co.uk"])assert.ok(s.includes(t),p+" "+t);}});
