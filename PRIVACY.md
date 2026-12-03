@@ -35,7 +35,7 @@ See [Email Retention Policy v1.0](docs/email-retention-policy.md).
 
 ## Email providers
 
-The project contact address uses IONOS for domain registration and forwarding-only email routing, and Google Gmail (consumer account) for receiving and storing correspondence. These services may process email addresses, message contents, attachments and routing metadata, including outside the UK. The account-specific terms and applicable transfer arrangements are under review. See [IONOS privacy information](https://www.ionos.co.uk/terms-gtc/privacy-policy/) and [Google privacy policy](https://policies.google.com/privacy?hl=en-GB). For the account-specific review see [service provider register](docs/service-provider-register.md).
+The project contact address uses IONOS for domain registration, incoming email forwarding and outgoing replies from the project address. A separate Google Gmail consumer mailbox receives and stores project correspondence, independently of everyday personal email. These services may process email addresses, message contents, attachments and routing metadata, including outside the UK. The account-specific terms and applicable transfer arrangements are under review. See [IONOS privacy information](https://www.ionos.co.uk/terms-gtc/privacy-policy/) and [Google privacy policy](https://policies.google.com/privacy?hl=en-GB). For the account-specific review see [service provider register](docs/service-provider-register.md).
 
 ## Lawful bases for correspondence
 

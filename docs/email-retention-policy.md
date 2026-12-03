@@ -1,5 +1,9 @@
 # Email Retention Policy v1.0
 
+## Dedicated mailbox confirmation — 3 December 2026
+
+Owner confirms on 3 December 2026 that a separate Gmail account has been registered for the project mailbox. Incoming messages to the-support-toolbox@amateur-fools.co.uk are forwarded by IONOS to that mailbox; replies will use the public project address, sent securely through IONOS per owner report. This satisfies the ICO recommendation to separate the receiving mailbox from day-to-day personal use. New account security and end-to-end delivery/reply identity need re-verification because prior mailbox checks predate this account; no specific transport/encryption configuration independently verified. Confirm prompt deletion/minimisation across inbox, sent and other project-controlled copies. No private Gmail address or credentials recorded. Provider roles, contractual scope, retention and applicable transfer safeguards remain separate matters. Fee position remains provisionally resolved by direct ICO advice; no publication authorised.
+
 Approved by the project owner on 3 December 2026. Applies to project-controlled copies of correspondence for The Support Toolbox, including inbox, sent mail, folders and downloaded copies. The 90-day period is a project policy, not a statutory time limit.
 
 | Category | Retention |

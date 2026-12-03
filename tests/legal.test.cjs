@@ -17,3 +17,5 @@ test("candidate privacy notices identify the authorised individual controller an
 
 test("privacy disclosures explain voluntary contact and absence of automated decisions",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);for(const t of ["Contacting the project is voluntary","may be unable to reply or investigate","does not use correspondence for automated decisions or profiling","may be visible publicly"])assert.ok(s.includes(t),p+" "+t);}});
 test("approved monthly and quarterly retention reviews remain consistent",()=>{for(const p of ["docs/email-retention-policy.md","docs/privacy-security-operations.md"]){const s=read(p);assert.match(s,/at least monthly/);assert.match(s,/at least every 90 days/);}});
+
+test("candidate notices disclose dedicated Gmail and IONOS outbound routing",()=>{for(const p of ["legal/index.html","PRIVACY.md"]){const s=read(p);assert.ok(s.includes("incoming email forwarding and outgoing replies from the project address"),p);assert.ok(s.includes("A separate Google Gmail consumer mailbox"),p);}});
