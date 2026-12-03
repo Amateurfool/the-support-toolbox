@@ -6,3 +6,5 @@ test("legal notice retains statutory rights, local storage limitations and indep
 test("workbench footer and contextual links do not navigate away from active work",()=>{const s=read("index.html");for(const match of s.matchAll(/<a href="(?:about\/|legal\/[^"]*)"[^>]*>/g)){assert.match(match[0],/target="_blank"/);assert.match(match[0],/rel="noopener noreferrer"/)}assert.match(s,/<footer>.*href="about\/".*href="legal\/"/);assert.match(s,/href="legal\/#privacy"/);assert.match(s,/href="legal\/#safe-use"/)});
 
 test("owner-supplied project contact is consistent across site and repository notices",()=>{const email="the-support-toolbox@amateur-fools.co.uk";for(const p of ["about/index.html","legal/index.html","PRIVACY.md","SECURITY.md","README.md"]){const s=read(p);assert.ok(s.includes("mailto:"+email),p);assert.ok(s.includes(email),p)}});
+
+test("approved email retention policy is reflected in public and repository notices",()=>{for(const p of ["legal/index.html","PRIVACY.md","docs/email-retention-policy.md"]){const s=read(p);assert.match(s,/90 days after resolution/);assert.match(s,/every 90 days/);assert.match(s,/backups/);assert.match(s,/legal claims/);}});

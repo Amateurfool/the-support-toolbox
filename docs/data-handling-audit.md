@@ -12,7 +12,7 @@ Scope: rc.1 architecture and implemented rc.2 corrective controls (technical can
 | Utility/session memory | Inputs, files, transfers and UI controls | No deliberate persistent storage; browser/OS/extensions may retain; no secure erasure claim |
 | Clipboard/downloads/imports | Explicit user action | Device controlled; backups contain names/selected history; keep private |
 | Hosting access | IP, request metadata and potential logs/cookies | GitHub Pages IP logging; Owner confirms optional tracking disabled and both live network checks clear; provider roles, operational logs, retention and transfers remain unverified |
-| Email/GitHub contact | Replies, maintenance, security and rights handling | Address/message may be personal data; provider, recipients, lawful bases and retention require owner verification |
+| Email/GitHub contact | Replies, maintenance, security and rights handling | Address/message may be personal data; provider, recipients and lawful bases require owner verification; retention policy approved, implementation unverified |
 
 No app account, advertising, external utility service, deliberate tracking cookies or third-party runtime analytics declared. Source review is not a host configuration audit. Potential legitimate interests for enquiries/security require necessity and balancing assessment; legal obligations may apply to rights and incident handling. Do not infer controller identity or fee exemption from personal-project status.
 
@@ -23,3 +23,5 @@ Source inspection: all 28 assets/js runtime JavaScript files reviewed with a tar
 Owner-reported hosting verification, 3 December 2026: GitHub Pages configuration checked; Cloudflare Web Analytics disabled; Zaraz not configured; both production sites' network checks clear (5/5). Not independently reproduced; this does not establish absence of operational logging or all possible tracking. Repeat after rc.2 deployment.
 
 Owner-reported mailbox verification, 3 December 2026: 5/5 delivery and access-security checks passed (incoming and outgoing mail, strong unique password, MFA where supported, restricted access). Mail provider identity, retention, processing roles, recipients and transfers remain to be verified. No credentials or correspondence retained in the repository.
+
+Owner approved Email Retention Policy v1.0 on 3 December 2026. Routine resolved correspondence: normally delete within 90 days, earlier if unnecessary; unresolved and exceptional records reviewed every 90 days. Provider-held copies, backups and public GitHub records are not governed by the project mailbox deletion schedule. Actual implementation and provider retention/transfer details remain unverified. See [retention policy](email-retention-policy.md) and ICO storage limitation guidance: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/ .
