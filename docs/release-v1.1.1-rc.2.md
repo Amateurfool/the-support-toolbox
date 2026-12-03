@@ -8,7 +8,7 @@ Approved development: UK guidance review, data/storage audit, corrective control
 - [Operating procedures](privacy-security-operations.md)
 - [Attribution register](attribution-register.md)
 
-Owner factual gates: controller identity, hosting provider roles, logs and retention, mailbox receipt/security/provider/retention, lawful bases and transfers, ICO fee self-assessment and site-identification obligations. Update notices to actual facts. Full professional review unavailable; internal review is not certification. Preserve independent security, formal accessibility, asset-provenance and real-device performance/cross-browser/installed-PWA limitations.
+Owner factual gates: controller identity, hosting provider roles, logs and retention, mailbox provider/retention, lawful bases and transfers, ICO fee self-assessment and site-identification obligations. Update notices to actual facts. Full professional review unavailable; internal review is not certification. Preserve independent security, formal accessibility, asset-provenance and real-device performance/cross-browser/installed-PWA limitations.
 
 Require final regression and browser evidence against exact commit, fresh and prior-release upgrades, storage choices and migration, both scope layouts, cache recovery and owner review. No publication before explicit approval. Live tests separate. Technical candidate 9a95866d5a8e8286d65228bbf19caaf8ec4d42fc passed 255/255 automated regression tests and 99/99 isolated Chrome acceptance checks (Actions runs 47078256546 and 47078256457).
 
@@ -32,3 +32,7 @@ Owner update, 3 December 2026: the owner has emailed the ICO to clarify whether 
 ## Private vulnerability reporting verification — 3 December 2026
 
 Owner confirms 2/2 checks: GitHub private vulnerability reporting is enabled, and the Report a vulnerability option is available on the repository Security page. This closes the configuration verification requirement. Owner-reported evidence, not independently reproduced. Actual submission, notification delivery and response procedures have not been tested. Maintain the private reporting route and use synthetic data for any later testing. No production deployment authorised.
+
+## Mailbox verification — 3 December 2026
+
+Owner confirms 5/5 checks for the-support-toolbox@amateur-fools.co.uk: incoming email received, outgoing email delivered, strong unique password, multi-factor authentication enabled where supported, and access restricted to authorised individuals. This closes the mailbox delivery and access-security verification checklist. Owner-reported results, not independently reproduced; no credentials or test correspondence recorded. Provider identity, processing arrangements, retention, transfers and rights/incident handling remain outstanding. Maintain these controls and review them when provider or access changes.
