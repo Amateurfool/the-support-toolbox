@@ -117,6 +117,15 @@ async function main(){
     await page.locator("#settings").click();await page.locator("#remember-preferences").check();await page.keyboard.press("Escape");
     assert.ok(await page.evaluate(()=>localStorage.getItem("toolbox-workbench-v1")));
    });
+   await check(label+" cross-tab history withdrawal prevents further recording",async()=>{
+    await page.locator("#settings").click();await page.locator("#history-enabled").check();await page.keyboard.press("Escape");
+    const other=await context.newPage();
+    try{await other.goto(origin+scope,{waitUntil:"load"});await other.locator("#settings").click();assert.equal(await other.locator("#history-enabled").isChecked(),true);await other.locator("#history-enabled").uncheck();await other.keyboard.press("Escape");
+     await page.locator("#home-action-all").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("toolbox-workbench-v1")).historyEnabled),false);
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("toolbox-workbench-v1")).recent.length),0);
+    }finally{await other.close()}
+   });
    await check(label+" security disclosure, no third-party requests or uncaught errors",async()=>{assert.match(await page.locator("#security-preview-notice").textContent(),/not an independently security-audited application/);assert.deepEqual(external,[]);assert.deepEqual(errors,[])});
   }finally{await context.close()}
  }
@@ -189,4 +198,4 @@ async function main(){
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===97?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===99?0:1});

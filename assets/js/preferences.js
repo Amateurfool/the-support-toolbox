@@ -16,11 +16,12 @@ window.toolboxPreferences=(()=>{
  }
  function read(){try{if(!remembered())return defaults();const raw=localStorage.getItem(key);if(!raw||raw.length>MAX_BACKUP)return defaults();const v=JSON.parse(raw),x=sanitise(v);historyChoice=v?.historyChoice===true;if(!historyChoice){legacyRecent=v?.historyEnabled===false?clean(v?.legacyRecent,10):clean(v?.recent,10);x.historyEnabled=false;x.recent=[]}return x}catch{return defaults()}}
  let state=read();
- const snapshot=()=>JSON.parse(JSON.stringify(state));
- function save(){try{if(!remembered())return false;localStorage.setItem(key,JSON.stringify({...state,historyChoice,...(!historyChoice&&legacyRecent.length?{legacyRecent}: {})}));return true}catch{return false}}
+ function syncHistory(){if(!remembered())return;try{const raw=localStorage.getItem(key),v=raw&&raw.length<=MAX_BACKUP?JSON.parse(raw):null;historyChoice=v?.historyChoice===true;state.historyEnabled=historyChoice&&v?.historyEnabled===true;state.recent=state.historyEnabled?clean(v?.recent,10):[];legacyRecent=historyChoice?[]:v?.historyEnabled===false?clean(v?.legacyRecent,10):clean(v?.recent,10)}catch{historyChoice=false;state.historyEnabled=false;state.recent=[];legacyRecent=[]}}
+ const snapshot=()=>{syncHistory();return JSON.parse(JSON.stringify(state))};
+ function save(historyAction=false){try{if(!remembered())return false;if(!historyAction)syncHistory();localStorage.setItem(key,JSON.stringify({...state,historyChoice,...(!historyChoice&&legacyRecent.length?{legacyRecent}: {})}));return true}catch{return false}}
  window.addEventListener?.("storage",event=>{
   if((event.key===objectionKey&&event.newValue==="1")||event.key===null){sessionOnly=true;historyChoice=false;legacyRecent=[];state.historyEnabled=false;state.recent=[]}
-  if(event.key===key){try{const v=event.newValue&&JSON.parse(event.newValue);if(!v?.historyChoice||!v.historyEnabled){state.historyEnabled=false;state.recent=[];legacyRecent=(!v?.historyChoice&&v?.historyEnabled===false)?clean(v?.legacyRecent,10):[];historyChoice=!!v?.historyChoice}}catch{state.historyEnabled=false;state.recent=[];legacyRecent=[]}}
+  if(event.key===key)syncHistory();
  });
  function toggleList(which,id,max){if(!ids.has(id))return false;const a=state[which];if(a.includes(id))state[which]=a.filter(x=>x!==id);else{if(a.length>=max)throw Error("Maximum "+max+" tools.");a.push(id)}return save()}
  function moveList(a,id,delta){const i=a.indexOf(id),j=i+delta;if(![-1,1].includes(delta)||i<0||j<0||j>=a.length)return false;[a[i],a[j]]=[a[j],a[i]];return save()}
@@ -40,13 +41,13 @@ window.toolboxPreferences=(()=>{
  return Object.freeze({
   get:snapshot,
   remembered,
-  setRemember(enabled){if(typeof enabled!=="boolean")throw Error("Invalid preference.");sessionOnly=!enabled;if(!enabled){historyChoice=false;legacyRecent=[];state.historyEnabled=false;state.recent=[]}try{if(enabled){localStorage.removeItem(objectionKey);return save()}localStorage.setItem(objectionKey,"1");localStorage.removeItem(key);localStorage.removeItem("toolbox-theme");return true}catch{return false}},
+  setRemember(enabled){if(typeof enabled!=="boolean")throw Error("Invalid preference.");sessionOnly=!enabled;if(!enabled){historyChoice=false;legacyRecent=[];state.historyEnabled=false;state.recent=[]}try{if(enabled){localStorage.removeItem(objectionKey);return save(true)}localStorage.setItem(objectionKey,"1");localStorage.removeItem(key);localStorage.removeItem("toolbox-theme");return true}catch{return false}},
   toggle:id=>toggleList("favourites",id,ids.size),
   togglePin:id=>toggleList("pins",id,MAX_PINS),
   move(which,id,delta){if(!["favourites","pins"].includes(which))throw Error("Invalid list.");return moveList(state[which],id,delta)},
-  visit(id){if(!ids.has(id))return false;if(!state.historyEnabled)return true;state.recent=[id,...state.recent.filter(v=>v!==id)].slice(0,10);return save()},
-  setHistory(enabled){if(typeof enabled!=="boolean")throw Error("Invalid history setting.");historyChoice=true;state.historyEnabled=enabled;if(enabled&&legacyRecent.length)state.recent=legacyRecent.slice();if(!enabled)state.recent=[];legacyRecent=[];return save()},
-  clearRecent(){state.recent=[];legacyRecent=[];return save()},
+  visit(id){if(!ids.has(id))return false;syncHistory();if(!state.historyEnabled)return true;state.recent=[id,...state.recent.filter(v=>v!==id)].slice(0,10);return save(true)},
+  setHistory(enabled){if(typeof enabled!=="boolean")throw Error("Invalid history setting.");syncHistory();historyChoice=true;state.historyEnabled=enabled;if(enabled&&legacyRecent.length)state.recent=legacyRecent.slice();if(!enabled)state.recent=[];legacyRecent=[];return save(true)},
+  clearRecent(){syncHistory();state.recent=[];legacyRecent=[];return save(true)},
   createCollection(value){if(state.collections.length>=MAX_GROUPS)throw Error("Maximum 12 collections.");const name=uniqueName(value);let n=1;while(state.collections.some(g=>g.id==="c"+n))n++;state.collections.push({id:"c"+n,name,tools:[]});return save()},
   renameCollection(id,value){const g=group(id);g.name=uniqueName(value,id);return save()},
   deleteCollection(id){group(id);state.collections=state.collections.filter(g=>g.id!==id);return save()},
@@ -54,7 +55,7 @@ window.toolboxPreferences=(()=>{
   moveMember(id,tool,delta){return moveList(group(id).tools,tool,delta)},
   exportBackup(theme){if(!["dark","light"].includes(theme))throw Error("Invalid theme.");return JSON.stringify({version:1,theme,workspace:snapshot()},null,2)},
   parseBackup,
-  importBackup(raw){const v=parseBackup(raw);state=v.workspace;historyChoice=true;legacyRecent=[];return {theme:v.theme,saved:save()}},
+  importBackup(raw){const v=parseBackup(raw);state=v.workspace;historyChoice=true;legacyRecent=[];return {theme:v.theme,saved:save(true)}},
   reset(){state=defaults();historyChoice=false;legacyRecent=[];try{localStorage.removeItem(key);return true}catch{return false}}
  });
 })();
