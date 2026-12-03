@@ -31,3 +31,5 @@ Owner identified IONOS domain/mail routing and Google Gmail mailbox on 3 Decembe
 Owner account verification (3 December 2026): IONOS forwarding-only configuration, IONOS DPA included in contract, and Google Workspace mailbox confirmed. No separate IONOS mailbox reported. Outbound routing, provider transient copies, retention, Workspace CDPA coverage and applicable transfer safeguards remain unverified.
 
 Correction, 3 December 2026: owner confirms standard personal Gmail rather than Workspace; IONOS forwarding-only and DPA included unchanged. No Workspace CDPA assumed. Consumer account suitability, actual processing roles and relevant safeguards remain unverified.
+
+Latest owner update (3 December 2026): Gmail account type is unverified, superseding both earlier selections. IONOS forwarding-only configuration and included DPA remain confirmed. No Google processor agreement assumed; provider gate remains open. No publication authorised.
