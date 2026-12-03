@@ -22,3 +22,7 @@ Optional analytics and tracking: 5/5 confirmed by the owner on the existing prod
 - Cloudflare Pages browser network check clear.
 
 This closes the optional analytics/tracking configuration check only. Owner-reported results, not independently reproduced. Provider operational logging, processing roles, retention and transfers remain separate factual checks. Repeat network verification on both hosts after any authorised rc.2 deployment.
+
+## ICO fee self-assessment — 3 December 2026
+
+Owner reports completion of the official ICO fee checker, with a Tier 1 result of £52 annually (current direct-debit discount £5). Assessment answers were conservative and relied on proposed identifiable project correspondence and maintenance activities. This is a questionnaire result, not a binding determination of liability or evidence of registration/payment. Recommend confirming applicability with the ICO given the free independent project and absence of remote utility processing. Fee obligation/registration remains a publication gate: record verified payment/registration or an adequately supported exemption decision privately. No personal registration details or registration reference supplied.
