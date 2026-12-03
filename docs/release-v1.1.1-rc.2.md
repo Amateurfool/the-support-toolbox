@@ -26,3 +26,5 @@ This closes the optional analytics/tracking configuration check only. Owner-repo
 ## ICO fee self-assessment — 3 December 2026
 
 Owner reports completion of the official ICO fee checker, with a Tier 1 result of £52 annually (current direct-debit discount £5). Assessment answers were conservative and relied on proposed identifiable project correspondence and maintenance activities. This is a questionnaire result, not a binding determination of liability or evidence of registration/payment. Recommend confirming applicability with the ICO given the free independent project and absence of remote utility processing. Fee obligation/registration remains a publication gate: record verified payment/registration or an adequately supported exemption decision privately. No personal registration details or registration reference supplied.
+
+Owner update, 3 December 2026: the owner has emailed the ICO to clarify whether the fee applies to this independent non-commercial project. Response pending; other preparation and owner verification may continue. This does not resolve the fee obligation or authorise publication.
