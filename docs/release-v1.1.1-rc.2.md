@@ -8,7 +8,7 @@ Approved development: UK guidance review, data/storage audit, corrective control
 - [Operating procedures](privacy-security-operations.md)
 - [Attribution register](attribution-register.md)
 
-Owner factual gates: controller identity, hosting provider roles, logs and retention, mailbox receipt/security/provider/retention, private vulnerability reporting, lawful bases and transfers, ICO fee self-assessment and site-identification obligations. Update notices to actual facts. Full professional review unavailable; internal review is not certification. Preserve independent security, formal accessibility, asset-provenance and real-device performance/cross-browser/installed-PWA limitations.
+Owner factual gates: controller identity, hosting provider roles, logs and retention, mailbox receipt/security/provider/retention, lawful bases and transfers, ICO fee self-assessment and site-identification obligations. Update notices to actual facts. Full professional review unavailable; internal review is not certification. Preserve independent security, formal accessibility, asset-provenance and real-device performance/cross-browser/installed-PWA limitations.
 
 Require final regression and browser evidence against exact commit, fresh and prior-release upgrades, storage choices and migration, both scope layouts, cache recovery and owner review. No publication before explicit approval. Live tests separate. Technical candidate 9a95866d5a8e8286d65228bbf19caaf8ec4d42fc passed 255/255 automated regression tests and 99/99 isolated Chrome acceptance checks (Actions runs 47078256546 and 47078256457).
 
@@ -28,3 +28,7 @@ This closes the optional analytics/tracking configuration check only. Owner-repo
 Owner reports completion of the official ICO fee checker, with a Tier 1 result of £52 annually (current direct-debit discount £5). Assessment answers were conservative and relied on proposed identifiable project correspondence and maintenance activities. This is a questionnaire result, not a binding determination of liability or evidence of registration/payment. Recommend confirming applicability with the ICO given the free independent project and absence of remote utility processing. Fee obligation/registration remains a publication gate: record verified payment/registration or an adequately supported exemption decision privately. No personal registration details or registration reference supplied.
 
 Owner update, 3 December 2026: the owner has emailed the ICO to clarify whether the fee applies to this independent non-commercial project. Response pending; other preparation and owner verification may continue. This does not resolve the fee obligation or authorise publication.
+
+## Private vulnerability reporting verification — 3 December 2026
+
+Owner confirms 2/2 checks: GitHub private vulnerability reporting is enabled, and the Report a vulnerability option is available on the repository Security page. This closes the configuration verification requirement. Owner-reported evidence, not independently reproduced. Actual submission, notification delivery and response procedures have not been tested. Maintain the private reporting route and use synthetic data for any later testing. No production deployment authorised.

@@ -11,7 +11,7 @@ Owner: project maintainer. Review every release. Internal assessment only.
 | ICO fee obligation | High | Owner completed official self-assessment 3 December 2026: Tier 1, £52 annually; conservative answers; owner emailed ICO on 3 December 2026 for clarification; response pending; confirmation of applicability and payment/registration if required remain outstanding; gate |
 | Misleading liability exclusion | High | Preserve statutory rights and GPL; professional review unavailable, residual uncertainty |
 | Incorrect outputs or unauthorised use | High | No automatic execution; warnings, synthetic tests and independent verification |
-| Vulnerability reporting | High | Contact supplied; owner enable/confirm private reporting and secure disclosure |
+| Vulnerability reporting | High | Contact supplied; owner confirmed private vulnerability reporting enabled and Report a vulnerability option available (2/2, 3 December 2026); configuration check closed; notification delivery and operational handling remain untested |
 | Incident handling | High | Procedure documented, owner implement; retain minimum private record |
 | IP/asset provenance | Medium | Attribution register; independent rights review outstanding |
 | Accessibility/real-device/security | Medium/High | Automated testing not certification; preserve limitations |
