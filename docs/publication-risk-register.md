@@ -4,9 +4,9 @@ Owner: project maintainer. Review every release. Internal assessment only.
 
 | Risk | Priority | Mitigation / status |
 |---|---|---|
-| Invalid storage permission | High | Explicit history/offline choice, preference objection and migration; implemented; require browser evidence |
+| Invalid storage permission | High | Explicit history/offline choice, preference objection and migration; implemented; 255 regression and 99 isolated Chrome checks passed at 9a95866d5a8e8286d65228bbf19caaf8ec4d42fc; residual migration limitations remain |
 | Incomplete notice/controller identification | High | Contact supplied; actual identity, roles, lawful bases, recipient/transfer and retention facts outstanding; gate |
-| Host telemetry/cookies | High | No declared app analytics; verify both host dashboards and network evidence, disable optional tracking; gate |
+| Host telemetry/cookies | High | Owner confirmed optional analytics/tracking checks 5/5 on 3 December 2026 (both hosts); provider operational logging, roles, retention and transfers remain outstanding; repeat network verification after deployment |
 | Mailbox security/retention/rights | High | Owner test mailbox, MFA/access, retention and response process; gate |
 | ICO fee obligation | High | Complete official self-assessment, record outcome and pay if required; gate |
 | Misleading liability exclusion | High | Preserve statutory rights and GPL; professional review unavailable, residual uncertainty |

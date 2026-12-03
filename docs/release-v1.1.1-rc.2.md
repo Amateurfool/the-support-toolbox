@@ -8,6 +8,17 @@ Approved development: UK guidance review, data/storage audit, corrective control
 - [Operating procedures](privacy-security-operations.md)
 - [Attribution register](attribution-register.md)
 
-Owner factual gates: controller identity, both host dashboards, mailbox receipt/security/provider/retention, private vulnerability reporting, lawful bases and transfers, ICO fee self-assessment and site-identification obligations. Update notices to actual facts. Full professional review unavailable; internal review is not certification. Preserve independent security, formal accessibility, asset-provenance and real-device performance/cross-browser/installed-PWA limitations.
+Owner factual gates: controller identity, hosting provider roles, logs and retention, mailbox receipt/security/provider/retention, private vulnerability reporting, lawful bases and transfers, ICO fee self-assessment and site-identification obligations. Update notices to actual facts. Full professional review unavailable; internal review is not certification. Preserve independent security, formal accessibility, asset-provenance and real-device performance/cross-browser/installed-PWA limitations.
 
-Require final regression and browser evidence against exact commit, fresh and prior-release upgrades, storage choices and migration, both scope layouts, cache recovery and owner review. No publication before explicit approval. Live tests separate. No passed counts claimed before results.
+Require final regression and browser evidence against exact commit, fresh and prior-release upgrades, storage choices and migration, both scope layouts, cache recovery and owner review. No publication before explicit approval. Live tests separate. Technical candidate 9a95866d5a8e8286d65228bbf19caaf8ec4d42fc passed 255/255 automated regression tests and 99/99 isolated Chrome acceptance checks (Actions runs 47078256546 and 47078256457).
+
+## Owner verification — 3 December 2026
+
+Optional analytics and tracking: 5/5 confirmed by the owner on the existing production deployment.
+- GitHub Pages configuration checked.
+- Cloudflare Web Analytics disabled.
+- Cloudflare Zaraz not configured.
+- GitHub Pages browser network check clear.
+- Cloudflare Pages browser network check clear.
+
+This closes the optional analytics/tracking configuration check only. Owner-reported results, not independently reproduced. Provider operational logging, processing roles, retention and transfers remain separate factual checks. Repeat network verification on both hosts after any authorised rc.2 deployment.

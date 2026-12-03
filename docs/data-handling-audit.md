@@ -1,6 +1,6 @@
 # Data handling and storage audit — 3 December 2026
 
-Scope: rc.1 architecture and implemented rc.2 corrective controls (verification pending). UK ICO guidance finalised 29 April 2026, PECR regulation 6; purpose-specific exceptions and prior consent where applicable. Internal assessment, not legal certification.
+Scope: rc.1 architecture and implemented rc.2 corrective controls (technical candidate tested). UK ICO guidance finalised 29 April 2026, PECR regulation 6; purpose-specific exceptions and prior consent where applicable. Internal assessment, not legal certification.
 
 | Data/technology | Purpose and proposed control | Assessment / residual |
 |---|---|---|
@@ -11,7 +11,7 @@ Scope: rc.1 architecture and implemented rc.2 corrective controls (verification 
 | Service worker and CacheStorage | 38 allowlisted same-origin static assets; opt-in registration and removal | User-requested offline feature; old release may automatically download update before new code runs; browser HTTP cache outside application |
 | Utility/session memory | Inputs, files, transfers and UI controls | No deliberate persistent storage; browser/OS/extensions may retain; no secure erasure claim |
 | Clipboard/downloads/imports | Explicit user action | Device controlled; backups contain names/selected history; keep private |
-| Hosting access | IP, request metadata and potential logs/cookies | GitHub Pages IP logging; Cloudflare configuration, roles, retention and analytics unverified |
+| Hosting access | IP, request metadata and potential logs/cookies | GitHub Pages IP logging; Owner confirms optional tracking disabled and both live network checks clear; provider roles, operational logs, retention and transfers remain unverified |
 | Email/GitHub contact | Replies, maintenance, security and rights handling | Address/message may be personal data; provider, recipients, lawful bases and retention require owner verification |
 
 No app account, advertising, external utility service, deliberate tracking cookies or third-party runtime analytics declared. Source review is not a host configuration audit. Potential legitimate interests for enquiries/security require necessity and balancing assessment; legal obligations may apply to rights and incident handling. Do not infer controller identity or fee exemption from personal-project status.
@@ -19,3 +19,5 @@ No app account, advertising, external utility service, deliberate tracking cooki
 Sources: https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/ ; https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/ ; https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/legitimate-interests ; https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages ; https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment .
 
 Source inspection: all 28 assets/js runtime JavaScript files reviewed with a targeted storage/network API scan and inspection of matching persistence controllers. Browser storage access identified in app.js, theme.js, preferences.js and offline-ui.js; explicit clipboard calls in tool controllers. Service worker fetch/cache is static allowlist only. This is source-level evidence, not a guarantee against browser/OS retention, hosting behaviour or all possible code paths. Same-origin history changes are synchronised from saved state before recording and unrelated saves; simultaneous cross-tab writes are not transactional. Old-version tabs must be closed to complete migration.
+
+Owner-reported hosting verification, 3 December 2026: GitHub Pages configuration checked; Cloudflare Web Analytics disabled; Zaraz not configured; both production sites' network checks clear (5/5). Not independently reproduced; this does not establish absence of operational logging or all possible tracking. Repeat after rc.2 deployment.
