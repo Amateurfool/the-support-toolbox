@@ -86,12 +86,12 @@ window.toolboxHelpTopics=Object.freeze([
   {
     "title": "Updates and cache recovery",
     "section": "Troubleshooting",
-    "body": "Check for updates online in Settings. A new version waits until all Toolbox tabs and installed windows close; no forced refresh. Reload clears unsaved work. If assets are missing, reconnect, remove offline cache, close all tabs/windows, reopen online and enable offline access. If UI fails to load, unregister service worker and delete only Toolbox caches in browser site tools. Clearing all site data may also erase preferences; export first if possible."
+    "body": "Enable offline access in Settings explicitly; it is off by default. Check for updates online in Settings. A new version waits until all Toolbox tabs and installed windows close; no forced refresh. Reload clears unsaved work. If assets are missing, reconnect, remove offline cache, close all tabs/windows, reopen online and enable offline access. If UI fails to load, unregister service worker and delete only Toolbox caches in browser site tools. Clearing all site data may also erase preferences; export first if possible."
   },
   {
     "title": "Privacy and security",
     "section": "Application features",
-    "body": "Use synthetic or authorised non-sensitive data unless your organisation approves the tool. No accounts, external processing or deliberate storage of utility inputs/outputs. Preferences and offline-disabled flag are stored locally; fixed application assets cached. Hosting logs, browser extensions, clipboard, downloaded files, device access and browser/OS memory are outside application control. Secure erasure cannot be guaranteed. Independent testing remains outstanding."
+    "body": "Use synthetic or authorised non-sensitive data unless your organisation approves the tool. No accounts, external processing or deliberate storage of utility inputs/outputs. Theme and workspace preferences can be disabled in Settings; recent history and offline access are off until chosen. Device choice flags are stored locally; only fixed application assets are cached. Hosting logs, browser extensions, clipboard, downloaded files, device access and browser/OS memory are outside application control. Secure erasure cannot be guaranteed. Independent testing remains outstanding."
   },
   {
     "title": "Input errors and missing results",

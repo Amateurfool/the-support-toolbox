@@ -1,7 +1,7 @@
 name: Workstation browser acceptance
 on:
   push:
-    branches: ['feature/homepage-workstation-v1.1', 'feature/about-legal-transparency-v1.1.1']
+    branches: ['feature/homepage-workstation-v1.1', 'feature/about-legal-transparency-v1.1.1', 'feature/responsible-publication-v1.1.1-rc.2']
   workflow_dispatch:
 permissions:
   contents: read

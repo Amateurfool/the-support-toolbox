@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const read=p=>fs.readFileSync(p,"utf8");
-const version="1.1.1-rc.1";
+const version="1.1.1-rc.2";
 function setup(scope="https://example.test/the-support-toolbox/",bad=null){
  const handlers={},stores=new Map(),requests=[],fetches=[],deletions=[],diagnostics=[],logs=[];
  const cacheName="support-toolbox::"+scope+"::"+version;
@@ -26,10 +26,10 @@ test("status after removal does not create a new cache; no forced activation",as
 test("no runtime cache writes or payload persistence APIs",()=>{const s=read("sw.js");assert.equal((s.match(/cache\.put\(/g)||[]).length,1);assert.doesNotMatch(s,/localStorage|sessionStorage|indexedDB|request\.text\(|request\.json\(|request\.formData\(/);assert.match(s,/event\.data\?\.type!=="TOOLBOX_STATUS"/)});
 test("offline UI uses relative scope and deliberate reload/removal and installation",()=>{const s=read("assets/js/offline-ui.js");assert.match(s,/new URL\("\.\/",document\.baseURI\)/);assert.match(s,/reg\.unregister\(\)/);assert.match(s,/name\.startsWith\(prefix\)/);assert.match(s,/window\.confirm\("Reload the Toolbox/);assert.match(s,/window\.confirm\("Disable offline access/);assert.match(s,/beforeinstallprompt/);assert.match(s,/reg\.waiting/);assert.match(s,/getRegistration\(scope\)/);assert.doesNotMatch(s,/prefs\.reset|localStorage\.clear\(/)});
 
-function uiSetup({disabled=false,online=true,controlled=true,waiting=false,supported=true,existing=true}={}){
+function uiSetup({disabled=false,online=true,controlled=true,waiting=false,supported=true,existing=true,chosen=true}={}){
  const scope="https://example.test/the-support-toolbox/",workerURL=scope+"sw.js",prefix="support-toolbox::"+scope+"::",key="support-toolbox-offline-disabled";
  const elements=new Map(),storage=new Map([["toolbox-workbench-v1","example preferences"],["toolbox-theme","dark"]]),windowEvents={},workerEvents={},calls={registered:0,updated:0,unregistered:0,reloaded:0,deleted:[],confirm:0};let consent=true;
- if(disabled)storage.set(key,"1");
+ if(disabled)storage.set(key,"1");else if(chosen)storage.set("support-toolbox-offline-enabled","1");
  const element=id=>{if(!elements.has(id))elements.set(id,{id,textContent:"",hidden:false,disabled:false,events:{},addEventListener(k,f){this.events[k]=f}});return elements.get(id)};
  const worker={scriptURL:workerURL,state:"activated",addEventListener(){},postMessage(data,ports){assert.equal(data.type,"TOOLBOX_STATUS");ports[0].deliver({version,complete:true,cached:38,total:38})}};
  const reg={scope,active:worker,waiting:waiting?worker:null,installing:null,addEventListener(){},async update(){calls.updated++},async unregister(){calls.unregistered++;return true}};
@@ -73,3 +73,5 @@ test("workstation artwork is cached offline and failure preserves previous snaps
 
 test("About and legal canonical routes and explicit aliases are available offline on both scopes",async()=>{for(const scope of ["https://example.test/","https://example.test/the-support-toolbox/"]){const h=setup(scope);await h.wait("install");for(const p of ["about/","about/index.html","legal/","legal/index.html"]){assert.match(await (await h.request(scope+p,"GET","navigate")).text(),/Release Candidate/)}assert.ok(h.fetches.some(x=>x.url===scope+"about/"));assert.ok(h.fetches.some(x=>x.url===scope+"legal/"));assert.equal(h.request(scope+"legal/?secret=example","GET","navigate"),undefined);assert.equal(h.request(scope+"legal/other","GET","navigate"),undefined)}});
 test("missing or stale legal page rejects snapshot and preserves prior published cache",async()=>{for(const bad of ["legal/index.html","legal-version"]){const h=setup(undefined,bad),prior="support-toolbox::"+h.scope+"::1.1.0-rc.1";h.stores.set(prior,new Map());await assert.rejects(h.wait("install"));assert.ok(h.stores.has(prior));assert.equal(h.stores.has(h.cacheName),false);assert.equal(h.diagnostics[0].asset,"legal/index.html")}});
+
+test("fresh offline access waits for explicit opt-in; legacy registration is unregistered without deleting preferences",async()=>{const h=uiSetup({chosen:false,existing:false,controlled:false});await h.settle();assert.equal(h.calls.registered,0);assert.equal(h.element("offline-indicator").textContent,"Offline disabled");await h.click("offline-enable");await h.settle();assert.equal(h.calls.registered,1);assert.equal(h.storage.get("support-toolbox-offline-enabled"),"1");const legacy=uiSetup({chosen:false,existing:true});await legacy.settle();assert.equal(legacy.calls.unregistered,1);assert.equal(legacy.calls.registered,0);assert.equal(legacy.calls.deleted.length,0);assert.equal(legacy.storage.get("toolbox-workbench-v1"),"example preferences")});

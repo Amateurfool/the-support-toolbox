@@ -50,6 +50,11 @@ async function main(){
   try{
    await page.goto(origin+scope,{waitUntil:"load"});
    await check(label+" fresh cache and controlled reload",async()=>{
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
+    assert.equal(await page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration())),false);
+    assert.equal(await page.evaluate(async()=>(await caches.keys()).length),0);
+    await page.locator("#settings").click();assert.equal(await page.locator("#history-enabled").isChecked(),false);
+    await page.locator("#history-enabled").check();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
@@ -101,9 +106,16 @@ async function main(){
     await context.setOffline(true);
     for(const [href,title] of [["about/","About The Support Toolbox"],["legal/","Terms, privacy & legal notices"]]){
      const pop=context.waitForEvent("page");await page.locator('footer a[href="'+href+'"]').click();const info=await pop;
-     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.1\.1-rc\.1/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
+     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.1\.1-rc\.2/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
     }
     assert.equal(await source.inputValue(),"timestamp converter");await context.setOffline(false);await page.locator("#clear").click();
+   });
+   await check(label+" device storage objection and history withdrawal",async()=>{
+    await page.locator("#settings").click();await page.locator("#history-enabled").uncheck();await page.locator("#remember-preferences").uncheck();
+    assert.equal(await page.evaluate(()=>localStorage.getItem("toolbox-workbench-v1")),null);assert.equal(await page.evaluate(()=>localStorage.getItem("toolbox-theme")),null);
+    await page.keyboard.press("Escape");await page.locator("#theme").click();assert.equal(await page.evaluate(()=>localStorage.getItem("toolbox-theme")),null);
+    await page.locator("#settings").click();await page.locator("#remember-preferences").check();await page.keyboard.press("Escape");
+    assert.ok(await page.evaluate(()=>localStorage.getItem("toolbox-workbench-v1")));
    });
    await check(label+" security disclosure, no third-party requests or uncaught errors",async()=>{assert.match(await page.locator("#security-preview-notice").textContent(),/not an independently security-audited application/);assert.deepEqual(external,[]);assert.deepEqual(errors,[])});
   }finally{await context.close()}
@@ -132,13 +144,13 @@ async function main(){
     assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
     assert.equal(await page.locator(".workstation-art").count(),1);
     const prefix="support-toolbox::"+origin+scope+"::";
-    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.1.1-rc.1";
+    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.1.1-rc.2";
     const installed=await page.evaluate(async ({oldCache,newCache,scopeURL})=>{
      const names=await caches.keys();
      const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
      return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
     },{oldCache,newCache,scopeURL:origin+scope});
-    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Release Candidate v1\.1\.1-rc\.1/);
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Release Candidate v1\.1\.1-rc\.2/);
     await page.close();
     // Wait for normal activation with NO controlled pages. Opening another page
     // during the transition can attach it to the previous worker.
@@ -158,10 +170,13 @@ async function main(){
     assert.ok(activated,"Normal activation not confirmed with all pages closed: "+JSON.stringify(last));
     page=await context.newPage();
     await page.goto(origin+scope,{waitUntil:"load"});
-    assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.1/);
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
+    await page.locator("#settings").click();assert.equal(await page.locator("#history-enabled").isChecked(),false);await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
+    await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.1/);
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
     assert.match(await page.locator("#offline-status").textContent(),/38\/38/);
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
@@ -174,4 +189,4 @@ async function main(){
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===95?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===97?0:1});
