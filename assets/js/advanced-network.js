@@ -70,7 +70,8 @@ function latency(s){
    const n=vals.length+censored+timeout;if(!n)throw Error("No samples supplied.");const a=vals.sort((a,b)=>a-b),count=a.length;
    return {format:"Explicit samples",attempts:n,timeoutCount:timeout,timeoutPercent:Number((timeout/n*100).toFixed(2)),exactSamples:count,censoredSamples:censored,medianExactMs:count?(a[(count-1)>>1]+a[count>>1])/2:null,p95ExactMs:count?a[Math.ceil(.95*count)-1]:null,reportedPacketLossPercent:null,reportedLatencySummary:null};
   }
-  const r=net.pingTrace(block);if(r.hops.length)throw Error("Use ping summaries, not traceroute hops, for latency comparison.");
+  const normalised=block.split(/\r\n|\r|\n/).map(line=>/^\s*\d+\s+bytes from\s+/i.test(line)?"Ping reply: "+line.trim():line).join("\n");
+  const r=net.pingTrace(normalised);if(r.hops.length)throw Error("Use ping summaries, not traceroute hops, for latency comparison.");
   if(r.packetLossPercent===null&&r.reportedLatencySummary===null&&r.replyCount===0)throw Error("No supported ping evidence recognised.");
   const loss=r.packetLossPercent;
   const summary=r.reportedLatencySummary;
