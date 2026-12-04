@@ -40,8 +40,8 @@
   const reportPanel=make(host,"section");reportPanel.hidden=true;reportPanel.setAttribute("aria-label","Evidence summary");
   const status=make(host,"p");status.setAttribute("role","status");
   const actions=make(host,"div");actions.className="actions";
-  let raw=null,read=()=>{},restore=()=>{},configMode=null,fields=[],readConfig=null,readGenerator=null;
-  const invalidate=()=>{revision++;outputText=parameterText="";output.value=params.value=preview.value=previewParams.value="";params.closest("label").hidden=preview.closest("label").hidden=previewParams.closest("label").hidden=true;status.textContent="";reportPanel.hidden=true;reportPanel.replaceChildren()};
+  let raw=null,read=()=>{},restore=()=>{},configMode=null,fields=[],readConfig=null,readGenerator=null,reviewBundle="",bundleCopy=null,bundleExport=null;
+  const invalidate=()=>{revision++;outputText=parameterText="";output.value=params.value=preview.value=previewParams.value="";params.closest("label").hidden=preview.closest("label").hidden=previewParams.closest("label").hidden=true;status.textContent="";reviewBundle="";if(bundleCopy)bundleCopy.hidden=true;if(bundleExport)bundleExport.hidden=true;reportPanel.hidden=true;reportPanel.replaceChildren()};
   host.addEventListener("input",invalidate);const onChange=e=>{if(e.target.tagName==="SELECT")invalidate()};host.addEventListener("change",onChange);
   const group=(parent,legend)=>{const f=make(parent,"fieldset");make(f,"legend",legend);const g=make(f,"div");g.className="sql-controls";return g};
   const integer=(v,label,min,max)=>{if(!/^-?\d+$/.test(v))throw Error(label+" requires an integer");const n=Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+" outside supported range");return n};
@@ -126,6 +126,25 @@
    for(const row of rows.slice(0,200)){const line=make(body,"tr");for(const value of row){const td=make(line,"td",value===null||value===undefined?"Not reported":String(value));td.style.overflowWrap="anywhere";td.style.verticalAlign="top"}}
    if(rows.length>200)make(reportPanel,"p","First 200 entries displayed here; review the bounded report for remaining details.");
   }
+  function planHierarchy(p){
+   make(reportPanel,"h3","Saved operator hierarchy");
+   make(reportPanel,"p","Selected operator relationships from the imported plan. Not a complete SSMS plan or a performance recommendation. Costs are estimates; actual counters can be totals.");
+   const tree=make(reportPanel,"ul");tree.className="sql-plan-tree";const nodes=new Map();
+   for(const op of p.operators.slice(0,200)){
+    const parent=nodes.get(op.parentOperator),depth=parent?parent.depth+1:0;
+    let list=tree;
+    if(parent&&depth<=6){if(!parent.list){parent.list=make(parent.item,"ul");parent.list.className="sql-plan-tree"}list=parent.list;}
+    const item=make(list,"li");item.dataset.operator=String(op.index);const label=make(item,"div");label.className="sql-plan-node";
+    make(label,"strong","#"+op.index+" "+(op.physical??op.logical??"Unknown operation"));
+    if(op.parentOperator!==null)make(label,"small"," Parent #"+op.parentOperator);
+    const target=op.object?[op.object.schema,op.object.table,op.object.index].filter(Boolean).join(" · "):"";
+    if(target)make(label,"p",target);
+    make(label,"p","Estimated rows: "+(op.estimatedRows??"Not reported")+" · Actual rows total: "+(op.actualRows??"Not reported")+" · Reported executions: "+(op.actualExecutions??"Not reported"));
+    nodes.set(op.index,{item,list:null,depth});
+   }
+   if(p.operators.length>200)make(reportPanel,"p","Hierarchy shows the first 200 operators; use the detailed report for remaining bounded evidence.");
+   if(!p.operators.length)make(reportPanel,"p","No supported relational operators found.");
+  }
   if(mode==="test-data"){
    inputPanel.hidden=true;
    const g=group(form,"Synthetic dataset"),count=field(g,"Row count","input",[],"10"),seed=field(g,"Seed","input",[],"42"),format=field(g,"Export format","select",["json","csv","tsv","sql"]),table=field(g,"SQL target table","input",[],"test_data");
@@ -158,7 +177,15 @@
     const second=field(inputPanel,"Second schema snapshot JSON","textarea");
     localImport(inputPanel,"Import first snapshot",raw,500000,".json,application/json");
     localImport(inputPanel,"Import second snapshot",second,500000,".json,application/json");
-    make(inputPanel,"p","Version 1 structured snapshots only; exact definition-text differences, not semantic equivalence or migration scripts.");
+    make(inputPanel,"p","Compare matching snapshot formats: v1 exact definition text, v2 structured metadata, or SQL Server column-catalogue JSON. Never infer database completeness or run migration scripts from these results.");
+    const formats=make(inputPanel,"details");make(formats,"summary","Snapshot formats and review-only SQL Server capture template");
+    make(formats,"p","Version 1: {version:1,objects:[{schema,table,kind,name,definition}]}. Version 2: {version:2,dialect,objects:[{schema,table,kind,name,metadata}]}. Supports table, column, primaryKey, foreignKey, index and constraint metadata. The limited SQL Server column-catalogue adapter accepts the JSON array from the template below; it does not capture keys or indexes. Metadata visibility depends on permissions. SQL Server 2016+ reference only; actual database compatibility has not been tested. Review and run separately only in an authorised test database.");
+    const template=make(formats,"pre",E.catalogQuery);template.style.whiteSpace="pre-wrap";template.style.overflowWrap="anywhere";
+    button(formats,"Copy review-only metadata template",async()=>{const run=revision;try{await navigator.clipboard.writeText(E.catalogQuery);if(alive&&run===revision)status.textContent="Review-only metadata template copied. Verify permissions and target database."}catch{if(alive&&run===revision)status.textContent="Clipboard unavailable; select and copy the displayed template manually."}});
+    button(inputPanel,"Load synthetic schema example",()=>{
+     const snapshot=(type,nullable)=>JSON.stringify({version:2,dialect:"sqlserver",objects:[{schema:"dbo",table:"SyntheticBookings",kind:"table",name:"",metadata:{}},{schema:"dbo",table:"SyntheticBookings",kind:"column",name:"ID",metadata:{typeSchema:"sys",dataType:type,nullable}},{schema:"dbo",table:"SyntheticBookings",kind:"primaryKey",name:"PK_SyntheticBookings",metadata:{columns:["ID"]}}]},null,2);
+     raw.value=snapshot("int",false);second.value=snapshot("bigint",false);invalidate();raw.focus()
+    });
     read=()=>({report:E.compareSchemas(raw.value,second.value),notice:"Changes are relative to the second snapshot. Verify dependencies and definitions independently."});
    }
   }else if(scriptModes.has(mode)){
@@ -259,9 +286,10 @@
     if(outputText.length>1000000)throw Error("Output limit");
     output.value=outputText;params.value=parameterText;params.closest("label").hidden=!parameterText;
     if(r.preview){preview.value=r.preview;previewParams.value=JSON.stringify(r.previewParameters??[],null,2);preview.closest("label").hidden=previewParams.closest("label").hidden=false;}
-    if(mode==="plan"){const p=r.report;reportPanel.hidden=false;make(reportPanel,"p",p.statements.length+" statements, "+p.operators.length+" relational operators, "+p.warnings.length+" warning records, "+p.missingIndexes.length+" missing-index suggestions.");evidenceTable("Relational operators",["Operator","Parent","Physical operation","Estimated rows","Actual rows (total)","Reported executions"],p.operators.map(o=>[o.index,o.parentOperator,o.physical,o.estimatedRows,o.actualRows,o.actualExecutions]));}
-    if(mode==="schema"){const p=r.report;reportPanel.hidden=false;make(reportPanel,"p",Object.entries(p.counts).map(([k,v])=>k+": "+v).join(" · "));evidenceTable("Added",["Schema","Table","Object","Definition"],p.added.map(o=>[o.schema,o.table,o.kind+" "+o.name,o.definition]));evidenceTable("Removed",["Schema","Table","Object","Definition"],p.removed.map(o=>[o.schema,o.table,o.kind+" "+o.name,o.definition]));evidenceTable("Changed",["Table","Object","Before","After"],p.changed.map(o=>[o.before.table,o.before.kind+" "+o.before.name,o.before.definition,o.after.definition]));}
-    status.textContent=r.notice||"Review results; lexical findings are not a safety assurance.";
+    if(mode==="plan"){const p=r.report;reportPanel.hidden=false;make(reportPanel,"p",p.statements.length+" statements, "+p.operators.length+" relational operators, "+p.warnings.length+" warning records, "+p.missingIndexes.length+" missing-index suggestions.");planHierarchy(p);evidenceTable("Relational operators",["Operator","Parent","Physical operation","Estimated rows","Actual rows (total)","Reported executions"],p.operators.map(o=>[o.index,o.parentOperator,o.physical,o.estimatedRows,o.actualRows,o.actualExecutions]));if(p.warnings.length)evidenceTable("Reported warnings",["Operator","Types"],p.warnings.map(w=>[w.operator,w.types.join(", ")]));if(p.missingIndexes.length){make(reportPanel,"p","Optimizer suggestions only — do not create indexes automatically. Estimated impact is not measured performance improvement.");evidenceTable("Missing-index suggestions",["Object","Reported estimated impact","Column groups"],p.missingIndexes.map(i=>[[i.schema,i.table].filter(Boolean).join("."),i.estimatedImpact,i.columnGroups.map(g=>(g.usage??"Unknown")+": "+g.columns.join(", ")).join("; ")]));}}
+    if(mode==="schema"){const p=r.report;reportPanel.hidden=false;make(reportPanel,"p","Format: "+p.format+" · "+Object.entries(p.counts).map(([k,v])=>k+": "+v).join(" · "));make(reportPanel,"p",p.notice);evidenceTable("Added",["Schema","Table","Object","Definition"],p.added.map(o=>[o.schema,o.table,o.kind+" "+o.name,o.definition]));evidenceTable("Removed",["Schema","Table","Object","Definition"],p.removed.map(o=>[o.schema,o.table,o.kind+" "+o.name,o.definition]));evidenceTable("Changed",["Schema / table","Object","Changed fields","Before","After"],p.changed.map(o=>[o.before.schema+"."+o.before.table,o.before.kind+" "+o.before.name,o.changedFields?.join(", ")??"Definition text",o.before.definition,o.after.definition]));make(reportPanel,"h3","Migration review — not migration SQL");const checklist=make(reportPanel,"ul");for(const item of p.migrationReview)make(checklist,"li",item);if(p.truncated)make(reportPanel,"p","Detailed changes are capped; totals include all detected changes.");}
+    if(parameterText||r.preview){const bundle={kind:"review-only-sql-template",dialect:r.dialect??dialect.value,notice:r.notice??"No SQL executed or validated. Review and bind separately.",output:outputText,parameters:r.parameters??[],...(r.preview?{preview:r.preview,previewParameters:r.previewParameters??[]}:{})};reviewBundle=JSON.stringify(bundle,null,2);if(reviewBundle.length>2000000)throw Error("Review bundle size limit");bundleCopy.hidden=bundleExport.hidden=false;}
+    status.textContent=(r.notice||"Review results; lexical findings are not a safety assurance.")+(reviewBundle?" Copy/export the review bundle to retain parameter definitions and preview mappings.":"");
    }catch{invalidate();status.textContent="Unable to process. Check required fields, supported syntax, dialect and limits."}
   });
   button(actions,"Copy output",async()=>{
@@ -275,6 +303,14 @@
    const url=URL.createObjectURL(new Blob([outputText],{type:"text/plain;charset=utf-8"}));
    const a=document.createElement("a");a.href=url;a.download="sql-workbench-output.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
+  bundleCopy=button(actions,"Copy review bundle",async()=>{
+   if(!reviewBundle)return;const run=revision;
+   try{await navigator.clipboard.writeText(reviewBundle);if(alive&&run===revision)status.textContent="Review bundle copied with bindings and warnings."}
+   catch{if(alive&&run===revision)status.textContent="Clipboard unavailable; use Export review bundle instead."}
+  });bundleCopy.hidden=true;
+  bundleExport=button(actions,"Export review bundle",()=>{
+   if(!reviewBundle)return;const url=URL.createObjectURL(new Blob([reviewBundle],{type:"application/json;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="sql-review-bundle.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });bundleExport.hidden=true;
   button(actions,"Reset",()=>{
    for(const e of host.querySelectorAll("input,textarea,select")){if(e.tagName==="SELECT")e.selectedIndex=0;else e.value=""}
    restore();invalidate();dialect.focus();
