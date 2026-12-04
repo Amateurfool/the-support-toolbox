@@ -181,7 +181,7 @@ async function main(){
      await panel.getByRole("button",{name:"Reset",exact:true}).click();assert.equal(await panel.locator("#investigation-output").inputValue(),"");assert.equal(await panel.locator("#investigation-target").inputValue(),"");
      await panel.locator("#investigation-input").fill(snapshot);await panel.getByRole("button",{name:"Restore snapshot"}).click();assert.deepEqual(JSON.parse(await panel.locator("#investigation-output").inputValue()),data);
      await panel.locator("#investigation-reviewed").check();await page.locator("#connected-panel").getByRole("button",{name:"Send output to…"}).click();
-     await page.waitForFunction(()=>document.querySelector("#preview-title").textContent==="Escalation & Handover Builder");
+     await page.waitForFunction(()=>document.querySelector("#preview-title").textContent==="Escalation and Handover Builder");
      await page.locator("#back").click();await page.locator("#clear").click();assert.equal(external.length,before);
     }finally{await context.setOffline(false)}
    });
