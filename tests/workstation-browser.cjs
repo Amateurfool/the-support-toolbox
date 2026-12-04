@@ -335,7 +335,7 @@ async function main(){
     await page.locator("#settings").click();await page.locator("#history-enabled").check();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
     await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("#offline-status").textContent(),/38\/38/);
+    assert.match(await page.locator("#offline-status").textContent(),/47\/47/);
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
     const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.2.0-rc.1",newCache=prefix+"1.3.0-rc.1";
     // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
@@ -369,7 +369,7 @@ async function main(){
       const reg=await navigator.serviceWorker.getRegistration(),names=await caches.keys();
       const size=names.includes(oldCache)?(await (await caches.open(oldCache)).keys()).length:0;
       last={old:names.includes(oldCache),next:names.includes(newCache),size,installing:!!reg.installing,waiting:!!reg.waiting};
-      if(last.old&&!last.next&&last.size===38&&!last.installing&&!last.waiting){
+      if(last.old&&!last.next&&last.size===47&&!last.installing&&!last.waiting){
        if(!stableSince)stableSince=Date.now();
        if(Date.now()-stableSince>=500)return last;
       }else stableSince=0;
@@ -377,7 +377,7 @@ async function main(){
      }
      return last;
     },{oldCache,newCache});
-    assert.deepEqual(settled,{old:true,next:false,size:38,installing:false,waiting:false});
+    assert.deepEqual(settled,{old:true,next:false,size:47,installing:false,waiting:false});
     console.log(label+" failed upgrade settled: "+JSON.stringify(settled)+"; failed asset requests: "+failedAssetRequests);
     assert.match(await page.locator("footer").textContent(),/v1\.2\.0-rc\.1/);
     // Reopen offline using the accepted snapshot; serve the accepted version while establishing the second controlled client to avoid an automatic competing candidate install.
@@ -403,4 +403,4 @@ async function main(){
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===127?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===153?0:1});

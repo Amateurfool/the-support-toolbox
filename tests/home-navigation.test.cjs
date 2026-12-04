@@ -17,7 +17,7 @@ function setup(){
   click(){this.fire("click")}
   showModal(){this.open=true}
   close(){this.open=false;this.fire("close")}
-  querySelectorAll(q){const result=[];for(const c of this.children){if(q==="button"&&c.tagName==="button"||q==='button[aria-pressed="true"]'&&c.tagName==="button"&&c.attrs["aria-pressed"]==="true")result.push(c);result.push(...c.querySelectorAll(q))}return result}
+  querySelectorAll(q){const result=[];for(const c of this.children){if(q==="select"&&c.tagName==="select"||q==="button"&&c.tagName==="button"||q==='button[aria-pressed="true"]'&&c.tagName==="button"&&c.attrs["aria-pressed"]==="true")result.push(c);result.push(...c.querySelectorAll(q))}return result}
   querySelector(q){return this.querySelectorAll(q)[0]||null}
  }
  for(const m of html.matchAll(/<([a-z][a-z0-9-]*)\b([^>]*\bid="([^"]+)"[^>]*)>/g)){const e=new El(m[1]);e.id=m[3];e.hidden=/\bhidden\b/.test(m[2]);nodes.set(e.id,e)}
