@@ -40,6 +40,24 @@ function comparison(roles,confirmed){
  const deltas=confirmed===true?values.slice(1).map((b,i)=>({againstRole:i+1,affectedMinusOtherSeconds:difference(a.observedSeconds,b.observedSeconds),affectedMinusOtherMedianMs:Object.fromEntries(phases.map(p=>[p,difference(a.medianMs[p],b.medianMs[p])]))})):null;
  return {confirmedComparable:confirmed===true,values,deltas,limitations:["Percentages use valid HTTP(S) HAR entries, not total site requests; markers can overlap.","Differences compare sample medians, not matched requests; timing phases may overlap. Positive differences mean higher affected values.","Comparability is an engineer observation, not verified by the Toolbox."]};
 }
-const api=Object.freeze({analyseHar,comparison,MAX_CHARS,MAX_ENTRIES});
+// Selected English Test-NetConnection display fields only, no host identifiers.
+function windowsConnection(text){
+ if(typeof text!=="string"||text.length>20000)throw Error("Windows evidence limit: 20,000 characters.");
+ if(!text.trim())return null;
+ const known=["ComputerName","RemotePort","TcpTestSucceeded","PingSucceeded","PingReplyDetails (RTT)"];
+ const values=Object.create(null);
+ for(const l of text.split(/\r?\n/)){
+  const m=l.trim().match(/^([^:]+?)\s*:\s*(.*)$/);if(!m||!known.includes(m[1]))continue;
+  if(Object.hasOwn(values,m[1]))throw Error("Duplicate selected fields; paste one result per role.");
+  values[m[1]]=m[2];
+ }
+ const flag=k=>{const v=values[k];return v==="True"?true:v==="False"?false:null};
+ const port=values.RemotePort,remotePort=typeof port==="string"&&/^\d{1,5}$/.test(port)&&+port>=1&&+port<=65535?+port:null;
+ const raw=values["PingReplyDetails (RTT)"],rtt=typeof raw==="string"&&/^\d{1,8}(?:\.\d{1,3})?\s*ms$/i.test(raw)&&parseFloat(raw)<=86400000?parseFloat(raw):null;
+ const tcp=flag("TcpTestSucceeded"),ping=flag("PingSucceeded");
+ if(tcp===null&&ping===null)throw Error("No supported success indicator found.");
+ return {remotePort,tcpTestSucceeded:tcp,pingSucceeded:ping,pingReplyRttMs:ping===true?rtt:null};
+}
+const api=Object.freeze({windowsConnection,analyseHar,comparison,MAX_CHARS,MAX_ENTRIES});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.toolboxNetworkEvidence=api;
 })(typeof globalThis==="object"?globalThis:this);

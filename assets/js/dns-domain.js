@@ -36,17 +36,73 @@ function parse(s){
 function split(s,marker){const parts=bounded(s).split(new RegExp("^"+marker+"\\s*$","m"));if(parts.length!==2||parts.some(x=>!x.trim()))throw Error("Provide two non-empty evidence blocks separated by "+marker+".");return parts.map(parse)}
 const set=arr=>[...new Set(arr)].sort();
 const diff=(a,b)=>a.filter(x=>!b.includes(x));
+// Native console formats cannot establish raw DNS RCODE, AD, server identity or completeness.
+// The Question line is explicitly engineer-supplied, never inferred from returned names.
+function nativeResolver(s){
+ const lines=s.trim().split(/\r?\n/),q=lines.shift()?.match(/^Question:\s+(\S+)\s+IN\s+(A|AAAA|NS|CNAME|PTR)$/i);
+ if(!q||!name(q[1]))throw Error("Native evidence requires Question: hostname IN A (or AAAA, NS, CNAME, PTR) as first line.");
+ const question={owner:name(q[1]),type:q[2].toUpperCase()};
+ const records=[],headers=[],flags=[];let unrecognised=0,malformed=0,format=null;
+ const add=(owner,type,value,ttl,section)=>{
+  if(records.length>=MAX)throw Error("Record limit of 2,000 exceeded.");
+  const n=name(owner),v=canonical(type,value);
+  if(!n||v===null||ttl!==null&&(!Number.isInteger(ttl)||ttl<0||ttl>2147483647)){malformed++;return}
+  records.push({owner:n,ttl,type,value:v,section});
+ };
+ const head=lines.findIndex(l=>/^\s*Name\s+Type\s+TTL\s+Section\s+(IPAddress|NameHost)\s*$/i.test(l));
+ if(head>=0){
+  format="Resolve-DnsName selected table";
+  for(const line of lines.slice(0,head))if(line.trim())unrecognised++;
+  const col=lines[head].trim().split(/\s+/).at(-1).toLowerCase();
+  for(const l of lines.slice(head+1)){
+   if(!l.trim()||/^\s*[-\s]+\s*$/.test(l))continue;
+   const m=l.trim().match(/^(\S+)\s+(A|AAAA|NS|CNAME|PTR)\s+(\d+)\s+(Answer|Authority|Additional)\s+(\S+)$/i);
+   if(!m){unrecognised++;continue}
+   const type=m[2].toUpperCase();
+   if((col==="ipaddress")!==["A","AAAA"].includes(type)){malformed++;continue}
+   add(m[1],type,m[5],Number(m[3]),m[4].toLowerCase());
+  }
+ }else{
+  format="nslookup address list";let answer=null,continuation=false,serverCount=0,answerCount=0;
+  if(!["A","AAAA"].includes(question.type))throw Error("This nslookup format supports only A or AAAA address lists.");
+  for(const l of lines){
+   if(!l.trim()){continuation=false;continue}
+   if(/^\s*Server:/i.test(l)){serverCount++;answer=null;continuation=false;continue}
+   if(/^\s*Non-authoritative answer:\s*$/i.test(l)){continuation=false;continue}
+   const m=l.match(/^\s*Name:\s*(\S+)\s*$/i);if(m){answer=name(m[1]);answerCount++;continuation=false;if(answer!==question.owner)malformed++;continue}
+   const addr=l.match(/^\s*Addresses?:\s*(\S+)\s*$/i);
+   const candidate=addr?.[1]||(continuation?l.match(/^\s+(\S+)\s*$/)?.[1]:null);
+   if(candidate){
+    // Resolver address is not a returned answer.
+    if(!answer&&addr&&answerCount===0)continue;
+    if(answer){let ip;try{ip=net.ip(candidate)}catch{malformed++;continuation=false;continue}
+     const type=ip.version===4?"A":"AAAA";
+     if(type!==question.type){malformed++;continuation=false;continue}
+     add(answer,type,candidate,null,"answer");continuation=true;continue;}
+   }
+   unrecognised++;continuation=false;
+  }
+  if(serverCount>1||answerCount!==1)malformed++;
+ }
+ const eligible=records.filter(r=>r.section==="answer");
+ // Limit comparison to direct answers of the supplied owner/type; chains and partial
+ // native output require review in the original utility.
+ const nativeComparable=eligible.length>0&&eligible.every(r=>r.owner===question.owner&&r.type===question.type)&&!unrecognised&&!malformed;
+ return {records,headers,questions:[question],flags,unrecognised,malformed,format,nativeComparable};
+}
 function resolver(s){
- const [a,b]=split(s,"=== RESOLVER B ===");
+ const parts=bounded(s).split(/^=== RESOLVER B ===[ \t]*$/m);
+ if(parts.length!==2||parts.some(x=>!x.trim()))throw Error("Provide two non-empty evidence blocks separated by === RESOLVER B ===.");
+ const [a,b]=parts.map(p=>/^Question:/i.test(p.trim())?nativeResolver(p):parse(p));
  if([a,b].some(x=>x.headers.length>1||x.questions.length>1||x.flags.length>1))throw Error("Provide one DNS response per resolver.");
- const summary=x=>({reportedStatus:x.headers[0]??null,reportedAD:x.flags.length?x.flags[0].includes("ad"):null,question:x.questions[0]??null,answerRecords:x.records.filter(r=>r.section==="answer"||r.section==="unspecified").length,unrecognisedLines:x.unrecognised,unsupportedOrMalformedRdata:x.malformed});
+ const summary=x=>({format:x.format??"dig-style",questionOrigin:x.format?"Engineer supplied":"Reported question section",reportedStatus:x.headers[0]??null,reportedAD:x.flags.length?x.flags[0].includes("ad"):null,question:x.questions[0]??null,answerRecords:x.records.filter(r=>r.section==="answer"||r.section==="unspecified").length,unrecognisedLines:x.unrecognised,unsupportedOrMalformedRdata:x.malformed});
  const sa=summary(a),sb=summary(b);
- const comparable=!!sa.question&&!!sb.question&&sa.question.owner===sb.question.owner&&sa.question.type===sb.question.type&&sa.reportedStatus!==null&&sb.reportedStatus!==null;
+ const comparable=!!sa.question&&!!sb.question&&sa.question.owner===sb.question.owner&&sa.question.type===sb.question.type&&(a.format?a.nativeComparable:sa.reportedStatus!==null)&&(b.format?b.nativeComparable:sb.reportedStatus!==null);
  const collect=x=>x.records.filter(r=>(r.section==="answer"||r.section==="unspecified")&&r.value!==null);
  const aa=collect(a),bb=collect(b),key=r=>JSON.stringify([r.owner,r.type,r.value]),ka=set(aa.map(key)),kb=set(bb.map(key));
  const describe=(keys,rows)=>keys.map(k=>{const r=rows.find(x=>key(x)===k);return {owner:r.owner,type:r.type,value:r.type==="TXT"?"[TXT value omitted]":r.value}});
- const matchingTtl=ka.filter(k=>kb.includes(k)).map(k=>{const r=aa.find(x=>key(x)===k);return {owner:r.owner,type:r.type,ttlA:set(aa.filter(x=>key(x)===k).map(x=>x.ttl)),ttlB:set(bb.filter(x=>key(x)===k).map(x=>x.ttl))}});
- return {source:"Pasted DNS evidence, not live resolution",resolverA:sa,resolverB:sb,matchingQuestion:comparable,comparison:comparable?{sameReportedStatus:sa.reportedStatus===sb.reportedStatus,onlyA:describe(diff(ka,kb),aa),onlyB:describe(diff(kb,ka),bb),matchingSupportedRecords:ka.filter(k=>kb.includes(k)).length,matchingTtl}:null,limitations:["Only a single dig-style response per block; supported types A, AAAA, CNAME, DNAME, PTR, NS, MX, TXT and DS.","Unsupported or malformed data is excluded. Missing question/status prevents comparison. TTL differences can reflect caching; different answers can be legitimate.","AD is a reported resolver flag, not independent DNSSEC validation. Review names and addresses before sharing."]};
+ const matchingTtl=ka.filter(k=>kb.includes(k)).map(k=>{const r=aa.find(x=>key(x)===k);return {owner:r.owner,type:r.type,ttlA:set(aa.filter(x=>key(x)===k&&x.ttl!==null).map(x=>x.ttl)),ttlB:set(bb.filter(x=>key(x)===k&&x.ttl!==null).map(x=>x.ttl))}});
+ return {source:"Pasted DNS evidence, not live resolution",resolverA:sa,resolverB:sb,matchingQuestion:comparable,comparison:comparable?{sameReportedStatus:sa.reportedStatus!==null&&sb.reportedStatus!==null?sa.reportedStatus===sb.reportedStatus:null,onlyA:describe(diff(ka,kb),aa),onlyB:describe(diff(kb,ka),bb),matchingSupportedRecords:ka.filter(k=>kb.includes(k)).length,matchingTtl}:null,limitations:["One dig-style response or supported English Windows address/name table per block. Native input requires engineer-supplied Question line; DNS response status and AD remain unknown.","Unsupported or malformed data is excluded. Native comparison requires direct matching owner/type and no unrecognised or malformed lines; dig comparison requires question/status evidence. Unknown TTL is omitted. Differences can be legitimate; no proof of complete response.","AD is a reported resolver flag, not independent DNSSEC validation. Review names and addresses before sharing."]};
 }
 function tags(value){const map=Object.create(null),duplicates=[];let invalid=0;for(const t of value.split(";")){if(!t.trim())continue;const m=t.trim().match(/^([a-z][a-z0-9_]*)\s*=\s*(.*)$/i);if(!m){invalid++;continue}const k=m[1].toLowerCase();if(Object.hasOwn(map,k))duplicates.push(k);else map[k]=m[2].trim()}return {map,duplicates,invalid}}
 function email(s){

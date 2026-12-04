@@ -52,7 +52,7 @@ function project(o){
  if(o.schema==="toolbox-connectivity-comparison-v2"&&Array.isArray(o.roles)&&o.roles.length===3){
   source=sources[0];topic="Connectivity";
   const outcomes=["Not checked","Loads normally","Loads slowly","Partially loads","Fails to load","Access denied / HTTP error"];
-  metrics={comparable:bool(o.comparison?.confirmedComparable),roles:o.roles.map((r,i)=>({slot:i+1,outcome:outcomes.includes(r?.outcome)?r.outcome:"Not checked",observedSeconds:num(r?.observedSeconds),har:r?.har?{counts:counts(r.har.counts),timings:timing(r.har.timings)}:null}))};
+  metrics={comparable:bool(o.comparison?.confirmedComparable),roles:o.roles.map((r,i)=>({slot:i+1,outcome:outcomes.includes(r?.outcome)?r.outcome:"Not checked",observedSeconds:num(r?.observedSeconds),har:r?.har?{counts:counts(r.har.counts),timings:timing(r.har.timings)}:null,windows:r?.windows?{remotePort:num(r.windows.remotePort),tcpTestSucceeded:bool(r.windows.tcpTestSucceeded),pingSucceeded:bool(r.windows.pingSucceeded),pingReplyRttMs:num(r.windows.pingReplyRttMs)}:null}))};
  }else if(o.source==="Local HAR capture comparison"&&Array.isArray(o.captures)&&o.captures.length===3){
   source=sources[1];topic="HAR";metrics={comparable:bool(o.confirmedComparable),captures:o.captures.map((r,i)=>r?{slot:i+1,...fields(r,["validRequests","httpErrorPercent","explicitConnectionTimeoutPercent","peakOverlappingRequests","observedRequestSpanMs"]),duration:dist(r.duration)}:null)};
  }else if(o.source==="Selected Wireshark/TShark packet export"&&o.counts&&typeof o.counts==="object"){
@@ -93,7 +93,7 @@ function handover(items,claims){
  const lines=["NETWORK INVESTIGATION — MINIMISED HANDOVER","Engineer-supplied evidence; not authenticated or a verified diagnosis.","Evidence entries: "+report.evidence.length+"; hypotheses: "+report.hypotheses.length,"Full reviewed snapshot contains more detailed metrics. Private notes and identifiers excluded."];
  const brief=e=>{
   const m=e.metrics;
-  if(e.source===sources[0])return m.roles.map(r=>"slot "+r.slot+": "+r.outcome+", observed seconds "+fmt(r.observedSeconds)+", HAR requests "+fmt(r.har?.counts.total)+", timeouts "+fmt(r.har?.counts.timeouts)).join("; ")+"; comparable "+fmt(m.comparable);
+  if(e.source===sources[0])return m.roles.map(r=>"slot "+r.slot+": "+r.outcome+", observed seconds "+fmt(r.observedSeconds)+", HAR requests "+fmt(r.har?.counts.total)+", timeouts "+fmt(r.har?.counts.timeouts)+(r.windows?", TCP "+fmt(r.windows.tcpTestSucceeded)+", ping "+fmt(r.windows.pingSucceeded)+", port "+fmt(r.windows.remotePort):"")).join("; ")+"; comparable "+fmt(m.comparable);
   if(e.source===sources[1])return m.captures.map((r,i)=>r?"slot "+(i+1)+": requests "+fmt(r.validRequests)+", median ms "+fmt(r.duration.median)+", timeout % "+fmt(r.explicitConnectionTimeoutPercent):"slot "+(i+1)+": not supplied").join("; ")+"; comparable "+fmt(m.comparable);
   if(e.source===sources[2])return "TCP rows "+fmt(m.counts.tcpRows)+", retransmission-marked rows "+fmt(m.counts.suspectedRetransmissionRows)+", unknown markers "+fmt(m.counts.unknownMarkerRows)+", ACK RTT median ms "+fmt(m.reportedAckRttMs.median);
   if(e.source===sources[3])return ["affected","comparison"].map(k=>k+": median ms "+fmt(m[k].medianExactMs)+", reported loss % "+fmt(m[k].reportedPacketLossPercent)+", explicit timeout % "+fmt(m[k].timeoutPercent)).join("; ");

@@ -30,7 +30,7 @@ const records=[
     "requirements": "Approved Wireshark/TShark installation. Reading an existing authorised capture is preferred; live capture needs configured privileges.",
     "purpose": "Extract selected packet fields from saved evidence.",
     "risks": "Raw capture parsing has security and confidentiality risks. Use updated approved software, restricted local files and no capture or name-resolution activity for this example.",
-    "guidance": "Use the reviewed read-only saved-file export example below; check output format and marker encodings before importing. Version compatibility is not independently established.",
+    "guidance": "Use the reviewed read-only saved-file export example below; check output format and marker encodings before importing. CI compatibility passed for actual CSV and JSON exports from TShark 4.2.2 using a fabricated saved capture. Other versions/configurations remain unverified.",
     "utilities": [
       "packet-export-evidence-inspector"
     ],
@@ -179,7 +179,7 @@ const records=[
     "requirements": "Use existing approved PowerShell environment; no elevation requested or policy bypass.",
     "purpose": "Single target TCP port or ICMP connectivity evidence.",
     "risks": "Sends network traffic; can disclose destination and produce service logs. No port range scanning.",
-    "guidance": "Test one explicitly authorised host and expected port. Record selected results as observations; structured import not implemented.",
+    "guidance": "Test one explicitly authorised host and expected port. Paste one English result into the matching connectivity role; selected success flags, port and ping RTT only.",
     "utilities": [
       "website-connectivity-workbench"
     ],
@@ -197,7 +197,7 @@ const records=[
     "requirements": "Existing approved PowerShell environment; no elevation or policy bypass.",
     "purpose": "Query selected DNS records.",
     "risks": "Resolver receives queried names; fallback behaviour and resolver choice matter. Never send internal names to an unauthorised resolver.",
-    "guidance": "Use approved DNS settings and a specific record type. Record returned evidence manually; native structured output import is pending.",
+    "guidance": "Use approved DNS settings and a specific record type. DNS Resolver Comparison accepts a selected English IPAddress or NameHost table with an engineer-supplied Question line. Other output formats require manual review.",
     "utilities": [
       "dns-record-inspector"
     ],

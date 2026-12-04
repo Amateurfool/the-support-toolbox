@@ -22,8 +22,8 @@ Reference material for interpreting results: IANA service name and port number r
 ## v1.2 extensions
 | Utility | Input and limitations |
 |---|---|
-| Website Connectivity Workbench | Three local comparison roles, observations and HAR aggregates. 5 MiB/10,000 entries per capture; no live connectivity tests. |
-| DNS Resolver Comparison | Two dig-style replies with matching question and status evidence; no DNSSEC validation. |
+| Website Connectivity Workbench | Three local comparison roles, observations, selected English Test-NetConnection flags/port/RTT and HAR aggregates. 5 MiB/10,000 entries per capture; no live connectivity tests. |
+| DNS Resolver Comparison | Two dig-style replies or selected English Windows address/name tables with engineer-supplied Question line. Native response status/AD unknown; ambiguous native inputs withhold comparison. No DNSSEC validation. |
 | Email DNS Inspector | Selected MX/SPF/DKIM/DMARC evidence; no recursion or authentication. |
 | DNS Delegation Inspector | Pasted parent and child NS/DS/DNSKEY evidence; no reachability tests. |
 | Domain Registration Evidence Inspector | RDAP domain JSON, selected fields only; no live ownership/expiry verification. |

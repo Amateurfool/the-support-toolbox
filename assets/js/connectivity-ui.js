@@ -28,7 +28,9 @@ const fields=roles.map((role,i)=>{
  const tl=make("label","Observed load time in seconds (optional)",section),time=make("input",undefined,tl);time.type="number";time.min="0";time.max="3600";time.step="0.1";
  const fl=make("label","Import local HAR (maximum 5 MiB)",section),file=make("input",undefined,fl);file.type="file";file.accept=".har,.json,application/json";
  const status=make("p","No capture imported.",section);status.setAttribute("role","status");
- const field={role,outcome,time,file,status,aggregate:null,token:0};
+ const native=privateInput("Optional pasted Test-NetConnection result (local only)","connectivity-windows-"+i,section,20000,true);
+ const nativeStatus=make("p","No Windows result supplied.",section);nativeStatus.setAttribute("role","status");
+ const field={role,outcome,time,file,status,native,nativeStatus,aggregate:null,token:0};
  file.addEventListener("change",async()=>{
   const token=++field.token,f=file.files?.[0];file.value="";
   if(!f)return;
@@ -62,8 +64,11 @@ const controls=make("div");controls.className="actions";
 const message=make("p","");message.setAttribute("role","status");
 const seconds=field=>{const raw=field.time.value;if(raw==="")return null;const n=Number(raw);return Number.isFinite(n)&&n>=0&&n<=3600?n:null};
 function report(){
- const list=fields.map(f=>({role:f.role,outcome:outcomes.includes(f.outcome.value)?f.outcome.value:outcomes[0],observedSeconds:seconds(f),har:f.aggregate}));
- return {schema:"toolbox-connectivity-comparison-v2",source:"Observed and imported evidence; not a live test",containsSyntheticExample:synthetic,roles:list,comparison:engine.comparison(list,confirmed.checked),limitations:["Local target, provider and notes are excluded.","Observed times are manually entered; HAR timing is reported by the capture.","Status and timing differences do not identify the cause. Missing markers are not proof of a direct connection.","Review aggregate values for confidentiality before sharing."]};
+ const list=fields.map(f=>{
+ let windows=null;try{windows=engine.windowsConnection(f.native.value);f.nativeStatus.textContent=windows?"Selected Windows indicators recognised. Not an application or TLS test.":"No Windows result supplied."}catch{f.nativeStatus.textContent="Windows evidence not recognised or ambiguous; omitted."}
+ return {role:f.role,outcome:outcomes.includes(f.outcome.value)?f.outcome.value:outcomes[0],observedSeconds:seconds(f),har:f.aggregate,windows};
+ });
+ return {schema:"toolbox-connectivity-comparison-v2",source:"Observed and imported evidence; not a live test",containsSyntheticExample:synthetic,roles:list,comparison:engine.comparison(list,confirmed.checked),limitations:["Local target, provider, notes and raw Windows evidence are excluded. Selected Test-NetConnection indicators are imported observations only; no target, TCP application or TLS validation.","Observed times are manually entered; HAR timing is reported by the capture.","Status and timing differences do not identify the cause. Missing markers are not proof of a direct connection.","Review aggregate values for confidentiality before sharing."]};
 }
 function render(){
  if(!alive)return;

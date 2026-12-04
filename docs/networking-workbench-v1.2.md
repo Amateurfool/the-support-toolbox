@@ -45,3 +45,6 @@ Correct original Linux ping classification; reject malformed HAR response arrays
 
 ## Consolidation continuation
 Stage 8 corrected baseline 312/312 automated and 125/125 Chrome. Six additional investigation adapters and connected routes: DNS resolver, email DNS, delegation, RDAP, TLS, HTTP cache. 26 routes; 77 tools, 140 help entries, 96 commands, 47 assets unchanged. Full minimised snapshot and bounded compact handover reviewed separately in one confirmation, no new storage or egress. Boundary and compatibility verification pending.
+
+## Final Stage 8 increment
+Verified dev.9: 316/316 automated, 125/125 Chrome, TShark 4.2.2 actual CSV and JSON fixture compatibility. Extend DNS resolver comparison to selected English Windows formats with explicit engineer-supplied question, unknown RCODE/AD, strict direct answer eligibility; selected Test-NetConnection evidence per connectivity role, minimised transfer and handover. Preserve all existing scope and governance, propose explicit deferral of certificate-file parsing, detailed HAR resource matching and broader native formats. Final exact-commit testing and owner scope review outstanding.
