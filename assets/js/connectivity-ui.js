@@ -43,6 +43,7 @@ const seconds=field=>{const raw=field.time.value;if(raw==="")return null;const n
 function report(){return {schema:"toolbox-connectivity-comparison-v1",source:"Observed and imported evidence; not a live test",roles:fields.map(f=>({role:f.role,outcome:outcomes.includes(f.outcome.value)?f.outcome.value:outcomes[0],observedSeconds:seconds(f),har:f.aggregate})),limitations:["Same target and capture conditions must be confirmed by the engineer.","Observed times are manually entered; HAR timing is reported by the capture.","Status and timing differences do not identify the cause. Missing markers are not proof of a direct connection."]}}
 function render(){
  if(!alive)return;
+ revision++;
  const data=report();summary.replaceChildren();
  for(const f of data.roles){const p=make("p",undefined,summary);const strong=make("strong",f.role+": ",p);make("span",f.outcome+"; "+(f.observedSeconds===null?"time not recorded":f.observedSeconds+" s")+"; "+(f.har?f.har.counts.total+" HAR entries, "+f.har.counts.timeouts+" explicit connection timeouts":"no HAR capture"),p)}
  output.value=JSON.stringify(data,null,2);message.textContent="";

@@ -89,6 +89,25 @@ async function main(){
     }
     await page.locator('#categories button[data-category="Home"]').click();
    }
+   await check(label+" offline connectivity evidence import, aggregate privacy and reset",async()=>{
+    const count=external.length;
+    await context.setOffline(true);
+    try{
+     await page.locator("#search").fill("website connectivity workbench");
+     await page.locator("#open-website-connectivity-workbench").click();
+     const panel=page.locator("#sql-root"),select=panel.locator("select"),files=panel.locator('input[type="file"]'),time=panel.locator('input[type="number"]'),output=panel.locator("textarea");
+     await select.nth(0).selectOption("Loads slowly");await select.nth(1).selectOption("Loads normally");await time.nth(0).fill("12.5");
+     const har=JSON.stringify({log:{entries:[{request:{url:"https://secret.example/private?token=abc",headers:[{name:"Authorization",value:"SECRET"}]},response:{status:0},time:120,_error:"net::ERR_CONNECTION_TIMED_OUT"}]}});
+     await files.nth(0).setInputFiles({name:"synthetic.har",mimeType:"application/json",buffer:Buffer.from(har)});
+     await panel.getByText("Capture imported: 1 entries.",{exact:false}).waitFor();
+     const raw=await output.inputValue(),result=JSON.parse(raw);
+     assert.equal(result.roles[0].observedSeconds,12.5);assert.equal(result.roles[0].har.counts.timeouts,1);assert.equal(result.roles[1].outcome,"Loads normally");
+     assert.ok(!raw.includes("secret.example")&&!raw.includes("SECRET")&&!raw.includes("token=abc"));
+     await panel.getByRole("button",{name:"Reset",exact:true}).click();
+     assert.ok(JSON.parse(await output.inputValue()).roles.every(r=>r.har===null&&r.outcome==="Not checked"&&r.observedSeconds===null));
+     await page.locator("#back").click();await page.locator("#clear").click();assert.equal(external.length,count);
+    }finally{await context.setOffline(false)}
+   });
    await check(label+" favourites, history, theme and offline reload",async()=>{
     await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();
     await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();
@@ -198,4 +217,4 @@ async function main(){
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===100?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===102?0:1});
