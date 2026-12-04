@@ -21,16 +21,16 @@ if(!mapped.length||mapped.some(k=>!keys.includes(k)||typeof mapping[k]!=="string
 if(new Set(mapped.map(k=>mapping[k])).size!==mapped.length)fail("AMBIGUOUS_MAPPING");
 return parsed.rows.map((r,i)=>{const fields=Object.create(null);
 for(const k of keys){const v=own(mapping,k)&&own(r.values,mapping[k])?r.values[mapping[k]]:undefined;
-if(["pid","workingSetBytes","capacityBytes","freeBytes","sizeBytes"].includes(k))fields[k]=unsigned(v);
+if(k==="pid")fields[k]=unsigned(v);else if(["workingSetBytes","capacityBytes","freeBytes","sizeBytes"].includes(k))fields[k]=M.byteMeasure(v,units[k]);
 else if(k==="cpuSeconds")fields[k]=measure(v,units[k],["s"]);
-else if(k==="installed"||k==="modified")fields[k]=instant(v);
+else if(k==="installed"||k==="modified")fields[k]=instant(v,units);
 else fields[k]=field(v);}
 return {ordinal:i+1,locator:r.locator,kind,status:r.status,fields};});
 }
 const val=(r,k)=>r.fields[k]?.status==="known"?r.fields[k].value:null;
 const valid=r=>r.status!=="malformed";
 function analyse(records,kind){if(!own(definitions,kind))fail("UNSUPPORTED_PROFILE");const a=records.filter(r=>r.kind===kind&&valid(r));const out={kind,count:a.length,malformed:records.filter(r=>r.kind===kind&&!valid(r)).length,coverage:Object.fromEntries(definitions[kind].map(k=>[k,a.filter(r=>val(r,k)!==null).length]))};
-if(kind==="process")out.cpu=M.stats(a.map(r=>r.fields.cpuSeconds));
+if(kind==="process")out.cpu=M.stats(a.map(r=>r.fields.cpuSeconds));const groupKey={service:"status",startup:"status",update:"result",policy:"scope",volume:"health",acl:"type"}[kind];if(groupKey){const counts=new Map();let omitted=0;for(const r of a){const x=val(r,groupKey);if(x===null)continue;if(x.length>256||!counts.has(x)&&counts.size>=100){omitted++;continue;}counts.set(x,(counts.get(x)||0)+1);}out.grouping={field:groupKey,counts:[...counts].map(([value,count])=>({value,count})),omitted,warning:"Exact supplied labels only; not interpreted as effective state."};}
 if(kind==="volume"){let capacity=0n,free=0n,comparable=0,invalid=0;for(const r of a){const c=val(r,"capacityBytes"),f=val(r,"freeBytes");if(c===null||f===null)continue;if(BigInt(f)>BigInt(c)){invalid++;continue;}capacity+=BigInt(c);free+=BigInt(f);comparable++;}out.totals={capacityBytes:capacity.toString(),freeBytes:free.toString(),usedBytes:(capacity-free).toString(),comparable,invalid,warning:"Sum of supplied rows, not deduplicated physical storage."};}
 return out;
 }
