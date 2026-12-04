@@ -314,15 +314,17 @@ async function main(){
     assert.match(await page.locator("#offline-status").textContent(),/38\/38/);
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
     const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.1.1-rc.2",newCache=prefix+"1.2.0-rc.1";
-    const other=await context.newPage();await other.goto(origin+scope,{waitUntil:"load"});
-    // Simulate one candidate script failing while the accepted snapshot remains active.
+    // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
     servingRoot=root;missingAsset="/assets/js/network-investigation.js";
     await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
-    await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&document.querySelector("#offline-indicator").textContent==="Offline update failed"},{},{timeout:20000});
+    await page.waitForFunction(async({newCache})=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&!(await caches.keys()).includes(newCache)&&document.querySelector("#offline-indicator").textContent==="Offline update failed"},{newCache},{timeout:20000});
     assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(oldCache)).keys()).length}),{oldCache,newCache}),{old:true,next:false,size:38});
-    assert.match(await other.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
-    await context.setOffline(true);await other.reload({waitUntil:"load"});assert.match(await other.locator("footer").textContent(),/v1\.1\.1-rc\.2/);await context.setOffline(false);
-    missingAsset=null;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
+    assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
+    // Reopen offline using the accepted snapshot; serve the accepted version while establishing the second controlled client to avoid an automatic competing candidate install.
+    await context.setOffline(true);const other=await context.newPage();await other.goto(origin+scope,{waitUntil:"load"});assert.match(await other.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
+    servingRoot=baseline;missingAsset=null;await context.setOffline(false);
+    await other.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,{},{timeout:20000});
     assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.2/);assert.match(await other.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
     assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:47});
