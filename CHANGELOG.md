@@ -160,10 +160,10 @@ Final acceptance: OT06 7/7, OT07 8/8, OT08 publication, OT09 owner browser revie
 
 - Final release closure: 1,048/1,048 combined candidate, live automated and owner checks; see [closure](docs/release-closure-v1.3.0-rc.1.md). No stable promotion.
 
-## v1.4.0-rc.1 — Log Analysis Workbench (unpublished candidate)
+## v1.4.0-rc.1 — Log Analysis Workbench (published prerelease)
 
 - Add 19 shared-session Diagnostics modes for parsing, filtering, error and pattern analysis, timing, correlation, specialist profiles, evidence, redaction and synthetic data.
 - Initial limits: 5 MiB per source, 15 MiB combined, five sources, 30,000 events. Extended targets remain unverified. Bounded custom regex uses an isolated disposable worker.
 - Add four explicitly reviewed text routes; retain 36 earlier routes, two structured SQL transfers, all 101 prior utilities and existing safety warnings.
 - Candidate inventory: 120 utilities, 183 help entries, 139 commands, 69 cached assets, 48 advisories. Local processing and no new runtime dependencies. No automatic collection, diagnosis, native binaries, durable evidence store or forensic claims.
-- Development and candidate verification recorded separately; final governance/owner review and explicit publication approval required.
+- Final governance and owner candidate review accepted; OT06 publication complete. Both actual hosts passed 241/241 live checks. Owner production verification and closure pending.

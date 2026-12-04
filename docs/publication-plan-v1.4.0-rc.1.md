@@ -30,3 +30,22 @@ Accepted production main closure 49992a08bff7d3325792d7e417ca355dc5c44971; immut
 OT06 — Approve and publish Log Analysis Workbench v1.4.0-rc.1, including the GitHub prerelease, subject to successful final pre-publication checks. Perform full post-deployment verification on GitHub Pages and Cloudflare Pages. Preserve all existing functionality, privacy safeguards, maintenance fixes, approved governance arrangements, SQL simulator warnings, log analysis limitations and documented independent assessment limitations.
 
 Until this or equivalent explicit instruction is received, no merge, tag, release, production deployment or actual candidate live verification is permitted.
+
+
+## OT06 publication and live verification — 4 December 2026
+
+Explicit OT06 received. Pre-publication checks: exact preparation commit dd7d3398c057cdd616edb9a05418cdf9573482a2, all five repeat workflows successful, frozen application/test source unchanged from b636c198090b405cd558ceed17358dab6e26f271. Read-only [preflight](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47438643718) verified 60/60 prior baseline files per host and GitHub Pages main/root configuration. Existing Cloudflare hosting arrangement retained, actual account dashboard not independently checked. Google official indexed certification still reports active UK Extension with next certification due 13 September 2027, corroborated by published Google transfer framework notice; direct registry retrieval remains a JavaScript-required shell. Cloudflare published DPA remains reviewed evidence for previously accepted limited fallback where applicable; no direct current registry or account-level confirmation and no blanket adequacy claimed. No new data flows or expenditure. Retain prior provider evidence and independent assessment limitations.
+
+[PR #25](https://github.com/Amateurfool/the-support-toolbox/pull/25) merged as `433c5ddb24c88d0329695b4215bc8811b6797866` with tree 4ee9ccae75eacb8fdf5d555a8ee2b63330d1763a, exactly the approved preparation tree. [Post-merge regression](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47438810742) and [GitHub Pages deployment](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47438808689) succeeded. [GitHub prerelease](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.4.0-rc.1) published 22:32:14 GMT, tag resolves to immutable merge above; not stable promotion. [Live verification workflow](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47439003713) succeeded on both actual hosts.
+
+| Live check suite | GitHub Pages | Cloudflare Pages |
+|---|---:|---:|
+| Exact bytes, HTTP/content types, canonical paths: 69 fixed assets plus service worker | 70/70 | 70/70 |
+| Legacy/application browser (101 retained tools mounted/reset/back; selected functional, preference, offline and SQL checks; new offline log session) | 143/143 | 143/143 |
+| Integrated log UI browser (all 19 mode views, desktop/narrow, representative import, shared session, review, transfer, redaction) | 12/12 | 12/12 |
+| Actual hosted worker (including nested regex timeout, capacity, analysis, specialist, evidence, cancellation, no observed payload egress/storage) | 16/16 | 16/16 |
+| Total | 241/241 | 241/241 |
+
+482/482 live checks, zero failed. Both hosts exercised 15,728,640 bytes, five sources, 30,000 synthetic events; observed import/search elapsed 1,043 ms GitHub and 1,200 ms Cloudflare, single CI observations, not benchmarks or memory/latency guarantees. The 711/711 candidate checks and 482/482 live checks total 1193 combined checks excluding repeat/preflight runs (not unique cases or independent certification). Test-only harnesses live on ops branches; application unchanged. No claim every legacy operation was individually exercised on each live host, or that installed-PWA/real-device upgrade was tested: historical and accepted baseline upgrade/failure/retry checks were isolated before publication; actual hosts tested fresh cache, offline operation, removal/re-enable and reload. Independent legal, security, formal accessibility, provenance, actual vendor/DB compatibility, wider-browser, installed PWA and real-device performance assessments remain outstanding. Extended capacity conditional/unverified.
+
+Current deployed version v1.4.0-rc.1; final formally accepted baseline and rollback remains v1.3.0-rc.1 until owner production browser verification and explicit closure. No closure or subsequent scope approval implied.

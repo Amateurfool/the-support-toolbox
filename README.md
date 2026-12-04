@@ -4,16 +4,16 @@
 
 **Technical tools. One workspace.**
 
-A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 120 utilities in this unpublished candidate across eight categories without a backend or third-party runtime libraries.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 120 utilities across eight categories without a backend or third-party runtime libraries.
 
 ## Release status
 
-**v1.3.0-rc.1 — Advanced SQL Workbench** is the accepted production application baseline, published, verified and accepted on 4 December 2026. Both hosts verified. Remains a prerelease; separate stable v1.0.0 decision and independent assessment limitations remain outstanding. See [release closure](docs/release-closure-v1.3.0-rc.1.md), [development roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [SQL safety standard](docs/sql-safe-operation-standard.md). Accepted rollback baseline: [v1.2.0-rc.1](docs/release-closure-v1.2.0-rc.1.md).
+**v1.4.0-rc.1 — Log Analysis Workbench** is published as a prerelease and verified on both hosts on 4 December 2026. Final owner production acceptance remains pending. The accepted rollback baseline remains [v1.3.0-rc.1](docs/release-closure-v1.3.0-rc.1.md). See [publication verification](docs/release-readiness-v1.4.0-rc.1.md), [development roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [SQL safety standard](docs/sql-safe-operation-standard.md). Separate stable release decision and independent assessment limitations remain outstanding.
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Development candidate:** v1.4.0-rc.1 — Log Analysis Workbench, on the isolated development branch; not published or owner accepted. The hosted sites remain v1.3.0-rc.1. See [candidate readiness](docs/release-readiness-v1.4.0-rc.1.md). Rollback target for any eventual authorised v1.4 publication is the accepted v1.3.0-rc.1 application.
+**Release:** [v1.4.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.4.0-rc.1). Both hosts verified; owner production browser checks and closure remain pending.
 
 ## What is included
 
