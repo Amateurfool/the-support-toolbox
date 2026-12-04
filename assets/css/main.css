@@ -66,3 +66,5 @@ html[data-workbench-layout=wide] [data-layout-eligible=false] .workbench-panels{
 
 /* Log Analysis Workbench: session-local controls and bounded table viewport. */
 .log-workbench{min-width:0}.log-workbench fieldset{min-width:0;margin:.6rem 0}.log-workbench label[hidden]{display:none!important}.log-workbench .log-mode-nav select{max-width:100%}.log-workbench .log-sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:.5rem}.log-workbench .log-table-scroll{max-width:100%;overflow:auto}.log-workbench table{border-collapse:collapse;width:100%}.log-workbench th,.log-workbench td{padding:.45rem;border:1px solid var(--control-border);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;min-width:80px;max-width:420px}.log-workbench textarea{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+
+.log-chart>div{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.log-chart meter{width:min(100%,16rem)}
