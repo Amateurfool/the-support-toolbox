@@ -102,6 +102,14 @@ async function main(){
   assert.equal(JSON.parse(await output()).counts.changed,1);assert.ok(await page.getByRole("heading",{name:"Changed",exact:true}).isVisible());assert.equal(await page.locator("#fixture img").count(),0);await click("Reset");assert.equal(await output(),"");assert.equal(await page.getByRole("heading",{name:"Changed",exact:true}).count(),0);
   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  });
+ await check("seeded data interface and parameterised export",async()=>{
+  await mode("test-data");await f("Row count").fill("3");await click("Process");const a=await output();assert.equal(JSON.parse(a).length,3);await click("Process");assert.equal(await output(),a);await f("Export format").selectOption("sql");await click("Process");assert.match(await output(),/INSERT INTO \[test_data\]/);assert.equal(JSON.parse(await f("Parameter definitions (bind separately)").inputValue())[0].bindings.length,6);
+ });
+ await check("scratchpad tabs, local import and no persistence",async()=>{
+  await mode("scratchpad");await f("Scratchpad SQL").fill("SELECT 1");await f("Scratchpad notes").fill("synthetic");await click("Add tab");await f("Scratchpad SQL").fill("SELECT 2");await click("Query");assert.equal(await f("Scratchpad SQL").inputValue(),"SELECT 1");assert.equal(await f("Scratchpad notes").inputValue(),"synthetic");
+  page.once("dialog",d=>d.accept());await f("Import workspace").setInputFiles({name:"workspace.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({version:1,tabs:[{title:"Imported",dialect:"postgres",sql:"SELECT 3",notes:"test"}],activeIndex:0}))});
+  await page.waitForFunction(()=>document.querySelector('#fixture [role="status"]').textContent==="Workspace imported locally.");assert.equal(await f("Scratchpad SQL").inputValue(),"SELECT 3");await mode("format");await mode("scratchpad");assert.equal(await f("Scratchpad SQL").inputValue(),"");assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ });
  for(const width of [1440,390,320]){
   await page.setViewportSize({width,height:900});await mode("query");await click("Add join");await page.getByRole("button",{name:"Add condition",exact:true}).first().click();
   for(const theme of ["dark","light"]){

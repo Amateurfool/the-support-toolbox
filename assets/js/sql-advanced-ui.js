@@ -3,7 +3,7 @@
  const modes=Object.freeze({
   "query":"Advanced Query Builder","join":"JOIN Builder","where":"WHERE Builder","date":"Date Expression Builder",
   "format":"Advanced SQL Formatter","explain":"Query Explainer","safety":"Advanced Safety Checker","compare":"SQL Comparison","preview":"Modification Preview",
-  "insert":"SQL INSERT Generator","update":"SQL UPDATE Generator","in-list":"Parameterised IN List Generator","table":"Table Definition Builder","index":"Index Script Builder","procedure":"Stored Procedure Builder","transaction":"Transaction Builder","types":"SQL Data Type Reference","reference":"SQL Quick Reference and Snippets","convert":"SQL Dialect Converter","plan":"SQL Server Execution Plan Viewer","schema":"SQL Schema Comparison"
+  "insert":"SQL INSERT Generator","update":"SQL UPDATE Generator","in-list":"Parameterised IN List Generator","table":"Table Definition Builder","index":"Index Script Builder","procedure":"Stored Procedure Builder","transaction":"Transaction Builder","types":"SQL Data Type Reference","reference":"SQL Quick Reference and Snippets","convert":"SQL Dialect Converter","plan":"SQL Server Execution Plan Viewer","schema":"SQL Schema Comparison","test-data":"SQL Test Data Generator","scratchpad":"SQL Scratchpad"
  });
  const dialects=[["sqlserver","SQL Server / T-SQL"],["mysql","MySQL"],["postgres","PostgreSQL"],["sqlite","SQLite"]];
  const builderModes=new Set(["query","join","where","date"]);
@@ -12,7 +12,8 @@
  const operators=["=","<>","<",">","<=",">=","LIKE","NOT LIKE","IN","NOT IN","BETWEEN","NOT BETWEEN","IS NULL","IS NOT NULL"];
  function mount(host,mode,options={}){
   if(!Object.hasOwn(modes,mode))throw Error("Unknown SQL workbench mode");
-  const B=root.toolboxSQLBuilder,R=root.toolboxSQLReview,S=root.toolboxSQLScripts,F=root.toolboxSQLReference,E=root.toolboxSQLEvidence;
+  const B=root.toolboxSQLBuilder,R=root.toolboxSQLReview,S=root.toolboxSQLScripts,F=root.toolboxSQLReference,E=root.toolboxSQLEvidence,W=root.toolboxSQLWorkspace;
+  if(mode==="scratchpad")return root.toolboxSQLScratchpadUI.mount(host);
   host.replaceChildren();let alive=true,revision=0,outputText="",parameterText="";
   const make=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
   const field=(parent,label,kind="input",choices=[],value="")=>{
@@ -124,7 +125,25 @@
    for(const row of rows.slice(0,200)){const line=make(body,"tr");for(const value of row){const td=make(line,"td",value===null||value===undefined?"Not reported":String(value));td.style.overflowWrap="anywhere";td.style.verticalAlign="top"}}
    if(rows.length>200)make(reportPanel,"p","First 200 entries displayed here; review the bounded report for remaining details.");
   }
-  if(mode==="plan"||mode==="schema"){
+  if(mode==="test-data"){
+   inputPanel.hidden=true;
+   const g=group(form,"Synthetic dataset"),count=field(g,"Row count","input",[],"10"),seed=field(g,"Seed","input",[],"42"),format=field(g,"Export format","select",["json","csv","tsv","sql"]),table=field(g,"SQL target table","input",[],"test_data");
+   const box=make(form,"fieldset");make(box,"legend","Synthetic columns");const list=make(box,"div"),rows=[];
+   function add(name="",kind="sequence"){
+    if(rows.length>=20){status.textContent="Column limit reached.";return}
+    const line=make(list,"fieldset");make(line,"legend","Column");const g=make(line,"div");g.className="sql-controls";
+    const row={line,name:field(g,"Column name","input",[],name),kind:field(g,"Generator type","select",W.kinds,kind),min:field(g,"Minimum or sequence start","input",[],"1"),max:field(g,"Maximum","input",[],"100"),nullPercent:field(g,"NULL percent","input",[],"0")};
+    rows.push(row);button(line,"Remove column",()=>{rows.splice(rows.indexOf(row),1);line.remove();invalidate();addButton.focus()});invalidate();
+   }
+   const addButton=button(box,"Add column",()=>add());
+   const defaults=()=>{rows.splice(0).forEach(x=>x.line.remove());add("id","sequence");add("status","status")};defaults();
+   make(form,"p","Deterministic synthetic fixtures. SQL output uses separate statement bindings; GUID-shaped values are not cryptographically random.");
+   read=()=>{
+    const data=W.generate({count:integer(count.value,"Rows",1,1000),seed:integer(seed.value,"Seed",0,4294967295),columns:rows.map(x=>({name:x.name.value.trim(),kind:x.kind.value, nullPercent:integer(x.nullPercent.value,"NULL percent",0,100),...(x.kind.value==="sequence"?{start:integer(x.min.value,"Start",0,1000000000)}:["integer","decimal"].includes(x.kind.value)?{min:integer(x.min.value,"Minimum",-1000000,1000000),max:integer(x.max.value,"Maximum",-1000000,1000000)}:{})}))});
+    const out=W.exportData(data,format.value,dialect.value,table.value.trim());
+    return {sql:out.text,parameters:out.parameters,notice:out.notice};
+   };restore=()=>{count.value="10";seed.value="42";table.value="test_data";defaults()};
+  }else if(mode==="plan"||mode==="schema"){
    dialect.value="sqlserver";dialect.closest("label").hidden=true;
    if(mode==="plan"){
     raw=field(inputPanel,"Showplan XML","textarea");raw.maxLength=E.MAX_XML;
