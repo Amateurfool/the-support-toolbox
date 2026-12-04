@@ -30,9 +30,29 @@ test("limits input, token count and nesting",()=>{
  assert.throws(()=>tokenize("(".repeat(MAX_DEPTH+1)),/nesting limit/);
  assert.throws(()=>tokenize("/*".repeat(MAX_DEPTH+1)),/nesting limit/);
 });
-test("secondary dialects fail explicitly until supported",()=>{
- for(const d of ["mysql","postgres","sqlite"])assert.throws(()=>tokenize("SELECT 1",d),/Dialect/);
-});
+test("unsupported dialects fail explicitly",()=>assert.throws(()=>tokenize("SELECT 1","oracle"),/dialect/));
 test("unknown syntax is preserved, not certified",()=>{
  assert.equal(significant("SELECT \`x\`").filter(x=>x.type==="unknown").length,2);
+});
+
+test("MySQL quoting, hash comments and executable directives",()=>{
+ const t=tokenize("SELECT \x60a\x60, 'x''y' # DROP\n/*! DELETE FROM t */","mysql");
+ assert.equal(t.find(x=>x.type==="identifier").text,"\x60a\x60");
+ assert.equal(t.find(x=>x.type==="directive").text,"/*! DELETE FROM t */");
+ assert.equal(tokenize("SELECT 1--2","mysql").filter(x=>x.type==="comment").length,0);
+ assert.throws(()=>tokenize("SELECT 'a\\b'","mysql"),/Ambiguous/);
+});
+test("PostgreSQL dollar quotes, explicit escapes, parameters and nesting",()=>{
+ const s="SELECT $tag$DELETE; ( $tag$, E'a\\'b', $1 /* a /* b */ c */";
+ const t=tokenize(s,"postgres");
+ assert.equal(t.map(x=>x.text).join(""),s);
+ assert.equal(t.filter(x=>x.type==="string").length,2);
+ assert.equal(t.find(x=>x.type==="variable").text,"$1");
+ assert.throws(()=>tokenize("SELECT $$abc","postgres"),/Unclosed/);
+ assert.throws(()=>tokenize("SELECT 'a\\b'","postgres"),/Ambiguous/);
+});
+test("SQLite identifiers and parameter forms",()=>{
+ const t=tokenize("SELECT [a], \x60b\x60, ?1, :name, @value, $x","sqlite");
+ assert.deepEqual(t.filter(x=>x.type==="variable").map(x=>x.text),["?1",":name","@value","$x"]);
+ assert.equal(t.filter(x=>x.type==="identifier").length,2);
 });
