@@ -10,3 +10,6 @@ First additive T-SQL lexer is a development-only module, not wired into existing
 
 ## OT01 approved amendment (4 December 2026)
 The only permitted execution exception is an isolated, permanently read-only synthetic SQLite prototype under the recorded technical gates. Prior preliminary status is superseded: the official 3.54.1 archive is a conditional pinned candidate, not a verified runtime dependency. No user writes, DDL, configuration, transaction control, live data or live database connections. No runtime integration without separate owner acceptance. All other safeguards and independent assessment limitations retained.
+
+## OT03 superseding scope decision (4 December 2026)
+The prior sandbox execution exception is withdrawn. SQL Query Simulator is structured, bounded JavaScript evaluation on synthetic data, not a database engine or SQL execution. No dependency acquisition/build or execution authorised. Persistent caveats on screen and in simulator reports; no database validity, equivalence, performance or safety claims. See sql-query-simulator-v1.3.md. All other safeguards retained.
