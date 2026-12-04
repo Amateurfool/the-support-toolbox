@@ -111,6 +111,7 @@
         const x=t[i++];
         if(!x||!((x.type==="word"&&/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(x.text))||(x.type==="identifier"&&/^\[[A-Za-z_][A-Za-z0-9_]{0,62}\]$/.test(x.text))))fail();
         const bare=x.text.replace(/^\[|\]$/g,"");
+        if(x.type==="word"&&new Set(["SELECT","FROM","WHERE","AND","OR","NOT","SET","UPDATE","DELETE","INSERT","INTO","JOIN","ON","AS","BY","GROUP","ORDER","HAVING","UNION","ALL","DISTINCT","TOP","WITH","VALUES","TABLE","CREATE","ALTER","DROP","TRUNCATE","MERGE","EXEC","EXECUTE","BEGIN","COMMIT","ROLLBACK","NULL","DEFAULT","CASE","WHEN","THEN","ELSE","END","IN","BETWEEN","LIKE","IS","EXISTS","OUTPUT","GO","USE"]).has(bare.toUpperCase()))fail();
         parts.push("["+bare+"]");
         if(t[i]?.text!==".")break;
         i++;if(parts.length>=3)fail();
@@ -140,7 +141,7 @@
     do{
       if(conditions.length>=20)fail();
       const col=id();
-      if(t[i]?.text!=="=")fail();i++;
+      if(col.includes(".")||t[i]?.text!=="=")fail();i++;
       conditions.push(col+" = "+value());
       if(i===t.length)break;
       need("AND");if(i===t.length)fail();

@@ -63,3 +63,5 @@ test("independent preview numbering for all parameter styles",()=>{
   assert.ok(r.preview.includes(first));
  }
 });
+
+test("SQLite index template refuses qualified table target instead of emitting invalid syntax",()=>{const s=require("../assets/js/sql-scripts.js");assert.throws(()=>s.indexScript({name:"ix",table:"main.t",keys:[{column:"id",direction:"ASC"}]},"sqlite"),/qualified index/)});

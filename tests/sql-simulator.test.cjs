@@ -49,3 +49,5 @@ test("generated synthetic fixtures support all-null typed columns and repeatable
  assert.throws(()=>S.dataset("generated",{count:3,columns:[{name:"id",kind:"null"}]}));
  assert.throws(()=>S.dataset("generated",{...g,rows:[[1]]}));
 });
+
+test("generator schema rejects irrelevant fields and hidden nonnumeric values",()=>{const s=require("../assets/js/sql-simulator.js");for(const column of [{name:"id",kind:"status",min:{rows:[1]}},{name:"id",kind:"sequence",start:null},{name:"id",kind:"decimal",min:"1"}])assert.throws(()=>s.dataset("generated",{count:2,columns:[column]}));});

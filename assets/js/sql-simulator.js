@@ -33,7 +33,8 @@
  function dataset(name,generated){
   if(name==="generated"){
    keys(generated,["count","seed","columns"]);
-   for(const c of arr(generated.columns,20,true)){keys(c,["name","kind","nullPercent","min","max","start"]);if(c.kind==="null")fail("Choose a typed generator with 100% NULL instead");}
+   if(!Number.isSafeInteger(generated.count)||generated.seed!==undefined&&!Number.isSafeInteger(generated.seed))fail("Invalid generator count or seed");
+   for(const c of arr(generated.columns,20,true)){if(!plain(c)||!["sequence","integer","decimal","boolean","date","guid","name","status"].includes(c.kind))fail("Choose a supported typed generator (100% NULL is optional)");const extra=c.kind==="sequence"?["start"]:["integer","decimal"].includes(c.kind)?["min","max"]:[];keys(c,["name","kind","nullPercent",...extra]);for(const k of ["nullPercent",...extra])if(own(c,k)&&!Number.isSafeInteger(c[k]))fail("Invalid generator numeric field");}
    const data=W.generate(generated),types={sequence:"number",integer:"number",decimal:"number",boolean:"boolean",date:"string",guid:"string",name:"string",status:"string"};
    return {test_data:{columns:data.columns.map(c=>c.name),rows:data.rows,types:data.columns.map(c=>types[c.kind])}};
   }

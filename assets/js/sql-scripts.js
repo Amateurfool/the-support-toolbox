@@ -83,6 +83,7 @@
  }
  function indexScript(config,d="sqlserver"){
   const c=object(config),p=profile(d),table=ident(c.table,p),name=ident(c.name,p,1),keys=list(c.keys,16,"index keys");
+  if(d==="sqlite"&&c.table.includes("."))throw Error("SQLite qualified index targets not supported by this template");
   unique(keys.map(x=>{object(x);return x.column}),"index key");
   const cols=keys.map(x=>{if(!["ASC","DESC"].includes(x.direction))throw Error("Invalid sort direction");return ident(x.column,p,1)+" "+x.direction});
   const includes=list(c.include??[],32,"included columns",0);

@@ -74,3 +74,5 @@ test("executable directives and complex segments remain unknown",()=>{
  assert.ok(r.safety("/*! DELETE FROM t */","mysql").findings.some(x=>x.severity==="unknown"));
  assert.ok(r.safety("WITH c AS (SELECT 1) SELECT * FROM c").findings.some(x=>x.severity==="unknown"));
 });
+
+test("restricted modification preview refuses reserved bare identifiers and qualified conditions",()=>{const r=require("../assets/js/sql-review.js");assert.throws(()=>r.preview("DELETE FROM SELECT WHERE id=1"),/Unsupported modification/);assert.throws(()=>r.preview("DELETE FROM t WHERE t.id=1"),/Unsupported modification/);assert.match(r.preview("DELETE FROM [SELECT] WHERE [id]=1").sql,/FROM \[SELECT\]/)});
