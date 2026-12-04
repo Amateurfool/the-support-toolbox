@@ -1,0 +1,58 @@
+name: Publish and verify Networking Workbench prerelease
+on:
+  push:
+    branches: ['ops/publish-networking-v1.2.0-rc.1']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: be29c4f5a3724f0f3376aae9da255bddf2248d2a
+      - name: Publish exact owner-approved merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(git rev-parse HEAD)" = "be29c4f5a3724f0f3376aae9da255bddf2248d2a"
+          test "$(git rev-parse HEAD^{tree})" = "95798ff7f20566db5d971e4b1650d8cf9185399e"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "be29c4f5a3724f0f3376aae9da255bddf2248d2a"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/actions/runs/47376068529 --jq .conclusion)" = "success"
+          if ! gh release view v1.2.0-rc.1 >/dev/null 2>&1; then
+            gh release create v1.2.0-rc.1 --target be29c4f5a3724f0f3376aae9da255bddf2248d2a --prerelease --title "Networking, DNS & Domain Workbench v1.2.0-rc.1" --notes "Owner-approved OT01 9/9 and OT02; PR #23. 14 additional local evidence, networking and reference utilities: 77 utilities, eight categories, 140 help entries, 96 quick commands, 26 connected routes, 47 cached assets. Connectivity/HAR, DNS and domain, IPv6/MTU/MSS, HTTP cache/TLS/latency, selected Wireshark exports, 13 reviewed external references and ten report formats with minimised investigation and compact handover. Selected English Windows evidence; original ping/DNS fixes. 325/325 automated, 127/127 isolated Chrome, actual TShark 4.2.2 saved-fixture CSV/JSON compatibility. Previous production 39/39 assets verified on both hosts. Offline failed-upgrade/retry and consent preservation tested. No native execution, live capture, raw PCAP or active browser diagnostics; direct certificate files, resource matching and broader formats deferred. Local processing is not full redaction, secure erasure, encryption or authenticity. External tools require approval. Prior privacy/governance/provider limitations, independent legal/security/accessibility/asset-provenance, wider browsers, installed PWA, Windows runtime and real-device performance assessment limitations retained. GPL v3. Prerelease, not stable v1.0.0; live verification and formal owner acceptance separate."
+          fi
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.2.0-rc.1 --jq .sha)" = "be29c4f5a3724f0f3376aae9da255bddf2248d2a"
+          test "$(gh release view v1.2.0-rc.1 --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          gh release view v1.2.0-rc.1 --json tagName,isPrerelease,isDraft,url
+  verify:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: github-pages
+            url: https://amateurfool.github.io/the-support-toolbox/
+          - host: cloudflare-pages
+            url: https://the-support-toolbox.pages.dev/
+    env:
+      TOOLBOX_URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/live-networking-assets.cjs
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/live-networking-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-networking-${{ matrix.host }}
+          path: browser-evidence/
+          if-no-files-found: warn
