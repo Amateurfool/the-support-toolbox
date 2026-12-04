@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-function load(){const c=vm.createContext({TextDecoder,TextEncoder,Uint8Array,Blob,Date});for(const f of ["windows-model","windows-parser","windows-system","windows-admin","windows-registry"])vm.runInContext(fs.readFileSync("assets/js/"+f+".js","utf8"),c);return c;}
+function load(){const c=vm.createContext({TextDecoder,TextEncoder,Uint8Array,Blob,Date});for(const f of ["windows-model","windows-parser","windows-system","windows-admin","windows-registry","windows-commands","windows-workflows","windows-evidence"])vm.runInContext(fs.readFileSync("assets/js/"+f+".js","utf8"),c);return c;}
 const {WindowsModel:M,WindowsParser:P,WindowsSystem:S}=load();
 test("strict encoding and BOM conflict",()=>{assert.equal(P.decode(Uint8Array.from([255,254,65,0])).text,"A");assert.throws(()=>P.decode(Uint8Array.from([255,254,65,0]),"utf-8"),/ENCODING/);assert.throws(()=>P.decode(Uint8Array.from([0xc3,0x28])),/ENCODING/);});
 test("csv quoted rows, line reference and mismatch",()=>{const p=P.csv('Name,Version\r\n"Driver, A","one\r\ntwo"\r\nX');assert.equal(p.rows[0].values.Name,"Driver, A");assert.equal(p.rows[0].locator.endLine,3);assert.equal(p.rows[1].status,"malformed");assert.throws(()=>P.csv("A,A\nx,y"),/DUPLICATE/);assert.throws(()=>P.csv('A\n"unclosed'),/CSV_SYNTAX/);});

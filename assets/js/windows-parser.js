@@ -9,7 +9,7 @@ else if(input[0]===0xff&&input[1]===0xfe){bom="utf-16le";start=2;}
 else if(input[0]===0xfe&&input[1]===0xff){bom="utf-16be";start=2;}
 const enc=encoding==="auto"?(bom||"utf-8"):encoding;
 if(!["utf-8","utf-16le","utf-16be"].includes(enc)||bom&&bom!==enc)fail("ENCODING");
-try{const d=new TextDecoder(enc,{fatal:true,ignoreBOM:true});let chunks=[];for(let i=start;i<input.length;i+=65536)chunks.push(d.decode(input.subarray(i,i+65536),{stream:true}));chunks.push(d.decode());const text=chunks.join("");if(text.includes("\0"))fail("BINARY_INPUT");return {text,encoding:enc};}catch(e){if(e.code)throw e;fail("ENCODING");}
+let text;try{const d=new TextDecoder(enc,{fatal:true,ignoreBOM:true});let chunks=[];for(let i=start;i<input.length;i+=65536)chunks.push(d.decode(input.subarray(i,i+65536),{stream:true}));chunks.push(d.decode());text=chunks.join("");}catch{fail("ENCODING");}if(text.includes("\0"))fail("BINARY_INPUT");return {text,encoding:enc};
 }
 function checkText(s){M.text(s,L.source);if(s.includes("\0"))fail("BINARY_INPUT");if(M.bytes(s)>L.source)fail("SOURCE_LIMIT");let n=0;for(const c of s){if(c==="\n"||c==="\r")n=0;else if((n+=c.length)>L.field)fail("LINE_LIMIT");}return s;}
 function csv(s,delimiter=","){
