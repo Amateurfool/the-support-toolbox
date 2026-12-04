@@ -1,4 +1,4 @@
-# Networking & Diagnostics v0.5.0
+# Networking & Diagnostics — v1.2 development preview
 
 All tools process input locally and never perform DNS requests, ping, traceroute, port scans, HTTP requests or ownership lookups. Use authorised data and targets. Example commands are informational; run them separately on an authorised system and paste relevant results. example.test is a placeholder, not a live diagnostic endpoint. Remove credentials, tokens, hostnames or identifiers as appropriate. Input and output are cleared on reset or leaving the tool; clipboard and downloaded files remain under user control.
 
@@ -18,3 +18,23 @@ All tools process input locally and never perform DNS requests, ping, traceroute
 Text limit: 500,000 UTF-16 code units per processor. Shared text import allows up to 5 MiB, so some imported files exceed the processor limit. Large input may take time on the browser main thread. No network data is transmitted by these processing functions. No additional dependencies.
 
 Reference material for interpreting results: IANA service name and port number registry; IANA IPv4/IPv6 special-purpose address registries; RFC 1918 and RFC 3021; relevant operating system and database vendor documentation. The built-in references are deliberately non-exhaustive.
+
+## v1.2 extensions
+| Utility | Input and limitations |
+|---|---|
+| Website Connectivity Workbench | Three local comparison roles, observations and HAR aggregates. 5 MiB/10,000 entries per capture; no live connectivity tests. |
+| DNS Resolver Comparison | Two dig-style replies with matching question and status evidence; no DNSSEC validation. |
+| Email DNS Inspector | Selected MX/SPF/DKIM/DMARC evidence; no recursion or authentication. |
+| DNS Delegation Inspector | Pasted parent and child NS/DS/DNSKEY evidence; no reachability tests. |
+| Domain Registration Evidence Inspector | RDAP domain JSON, selected fields only; no live ownership/expiry verification. |
+| IPv6 Subnet Calculator | Exact decimal counts and boundaries; not assignability advice. |
+| MTU and MSS Calculator | Supplied IP-layer size and header overhead; not a path MTU test. |
+| HTTP Cache Evidence Inspector | Selected response directives and presence flags; no complete freshness calculation. |
+| TLS Certificate Evidence Inspector | Manually supplied DNS SANs and UTC timestamps; no trust or certificate-file validation. |
+| Network Latency Comparison | Two ping summaries or explicit sample sets, censored values separate. |
+| HAR Timeline Workbench | Three local captures; first 200 timed rows per capture, aggregate overlap across supported intervals; request overlap is not TCP concurrency. |
+| Packet Export Evidence Inspector | Selected-field CSV/JSON, 1 million text characters and 10,000 rows; no pcap or live capture. Retransmission markers are not a packet-loss measurement. |
+| External Diagnostic Tools Directory | 13 reviewed publisher references; external actions subject to authorisation, never executed by Toolbox. |
+| Network Investigation Manager | Four structured report shapes and manual classifications; 30 items; 200,000 text characters, reviewed local snapshot/export, no private context recovery. |
+
+Limits differ by utility; consult contextual instructions. All diagnostic processing is Class A; directory guidance Class C. Class B is disabled; Class D excluded. See [Safe Diagnostic Operation Standard](safe-diagnostic-operation-standard.md) and [external tool review](external-diagnostic-tools-review.md).

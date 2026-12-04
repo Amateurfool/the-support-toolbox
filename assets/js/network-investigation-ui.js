@@ -5,12 +5,12 @@ window.toolboxNetworkInvestigationUI={mount(root){
  const button=(label,parent,fn)=>{const b=make("button",label,parent);b.type="button";b.addEventListener("click",fn);return b};
  function field(label,id,parent,multi=false){const l=make("label",label,parent),n=make(multi?"textarea":"input",undefined,l);n.id=id;n.setAttribute("autocomplete","off");n.setAttribute("spellcheck","false");return n}
  function choose(label,id,options,parent){const l=make("label",label,parent),s=make("select",undefined,l);s.id=id;for(const v of options){const o=make("option",v,s);o.value=v}s.value=options[0];return s}
- make("p","Class A — local investigation session. No automatic tests or conclusions. Leaving clears the session. Export a reviewed minimised snapshot before navigating and restore manually if needed.");
+ make("p","Class A — local investigation session. No automatic tests or conclusions. Source and synthetic markers are supplied claims, not authenticated provenance. Leaving clears the session. Export a reviewed minimised snapshot before navigating and restore manually if needed.");
  const context=make("fieldset");context.className="connectivity-context";make("legend","Private context — never in reports",context);
  const target=field("Target / case reference","investigation-target",context);target.maxLength=500;
  const notes=field("Private observations and working notes","investigation-notes",context,true);notes.maxLength=5000;
  const entry=make("fieldset");entry.className="connectivity-context";make("legend","Add reviewed evidence",entry);
- const input=field("Paste supported report JSON or snapshot","investigation-input",entry,true);input.maxLength=e.MAX;
+ const input=field("Paste supported report JSON or snapshot","investigation-input",entry,true);input.maxLength=e.MAX;input.setAttribute("autocapitalize","off");
  const fl=make("label","Load local JSON (maximum 200 KiB)",entry),file=make("input",undefined,fl);file.type="file";file.accept=".json,.txt,application/json,text/plain";
  const status=make("p","");status.setAttribute("role","status");const actions=make("div",undefined,entry);actions.className="actions";
  const topic=choose("Manual evidence topic","investigation-topic",e.topics,entry),classification=choose("Evidence classification (engineer assigned)","investigation-classification",e.classifications,entry);classification.value="Observed";
@@ -26,7 +26,7 @@ window.toolboxNetworkInvestigationUI={mount(root){
  const output=field("Minimised escalation report / restorable snapshot","investigation-output",root,true);output.readOnly=true;output.rows=16;
  const controls=make("div");controls.className="actions";
  function invalidate(){reviewed.checked=false;rev++;render()}
- function render(){if(!alive)return;timeline.replaceChildren();tracker.replaceChildren();make("h3","Evidence collection timeline ("+items.length+"/"+e.MAX_ITEMS+")",timeline);items.forEach((r,i)=>make("p","#"+(i+1)+" · "+r.topic+" · "+r.classification+" · "+r.source+(r.synthetic===true?" · SYNTHETIC":"")+(r.metrics.elapsedSeconds!==undefined&&r.metrics.elapsedSeconds!==null?" · +"+r.metrics.elapsedSeconds+" s":""),timeline));for(const c of claims)make("p",c.topic+" — "+c.state+"; evidence "+(c.evidenceNumbers.join(", ")||"not linked"),tracker);output.value=items.length||claims.length?JSON.stringify(e.snapshot(items,claims),null,2):"";status.textContent=""}
+ function render(){if(!alive)return;timeline.replaceChildren();tracker.replaceChildren();make("h3","Evidence collection timeline ("+items.length+"/"+e.MAX_ITEMS+")",timeline);items.forEach((r,i)=>make("p","#"+(i+1)+" · "+r.topic+" · "+r.classification+" · "+r.source+(r.synthetic===true?" · SYNTHETIC":r.synthetic===null?" · synthetic origin unknown":" · not marked synthetic; unverified")+(r.metrics.elapsedSeconds!==undefined&&r.metrics.elapsedSeconds!==null?" · +"+r.metrics.elapsedSeconds+" s":""),timeline));for(const c of claims)make("p",c.topic+" — "+c.state+"; evidence "+(c.evidenceNumbers.join(", ")||"not linked"),tracker);output.value=items.length||claims.length?JSON.stringify(e.snapshot(items,claims),null,2):"";status.textContent=""}
  function run(fn){try{fn();invalidate();status.textContent="Investigation updated. Review before sharing."}catch(err){status.textContent=err.message}}
  function add(item){if(items.length>=e.MAX_ITEMS)throw Error("Investigation contains 30 evidence items.");items.push(item)}
  input.addEventListener("input",()=>{rev++;reviewed.checked=false;status.textContent=""});

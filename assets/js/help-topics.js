@@ -21,7 +21,7 @@ window.toolboxHelpTopics=Object.freeze([
   {
     "title": "Networking",
     "section": "Category guides",
-    "body": "Five tools analyse supplied addresses, URLs, port references and pasted DNS records. No network probes, live DNS or ownership lookups. Input limit 500,000 UTF-16 code units. Run example commands separately only on authorised systems."
+    "body": "Local addressing, DNS/domain, HTTP/TLS, latency, HAR and selected packet evidence tools; integrated investigation and external reference directory. No live probes, DNS requests or ownership lookups. Limits vary by utility. Use authorised minimised evidence, review snapshots and run external examples separately only when approved."
   },
   {
     "title": "Diagnostics",

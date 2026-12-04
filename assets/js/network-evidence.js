@@ -16,13 +16,13 @@ function analyseHar(text){
  const counts={total:entries.length,invalid:0,success:0,httpError:0,noStatus:0,otherStatus:0,timeouts:0,cacheMarked:0,serviceWorkerMarked:0};
  const values=Object.fromEntries(phases.map(k=>[k,[]]));
  for(const e of entries){
-  if(!e||typeof e!=="object"||Array.isArray(e)||typeof e.request?.url!=="string"||!e.response||typeof e.response!=="object"){counts.invalid++;continue;}
+  if(!e||typeof e!=="object"||Array.isArray(e)||typeof e.request?.url!=="string"||!e.response||typeof e.response!=="object"||Array.isArray(e.response)){counts.invalid++;continue;}
   let url;try{url=new URL(e.request.url)}catch{counts.invalid++;continue;}
   if(!["http:","https:"].includes(url.protocol)){counts.invalid++;continue;}
   const r=e.response,s=r.status;
   if(Number.isInteger(s)&&s>=200&&s<300)counts.success++;
   else if(Number.isInteger(s)&&s>=400&&s<=599)counts.httpError++;
-  else if(!Number.isInteger(s)||s<=0||s>599)counts.noStatus++;
+  else if(!Number.isInteger(s)||s<100||s>599)counts.noStatus++;
   else counts.otherStatus++;
   if(e._error==="net::ERR_CONNECTION_TIMED_OUT"||e._error==="ERR_CONNECTION_TIMED_OUT"||r._error==="net::ERR_CONNECTION_TIMED_OUT"||r._error==="ERR_CONNECTION_TIMED_OUT")counts.timeouts++;
   if([e._fromCache,e._fromDiskCache,e._fromMemoryCache,r._fromCache,r._fromDiskCache,r._fromMemoryCache].some(flag))counts.cacheMarked++;
