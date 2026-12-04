@@ -14,7 +14,7 @@ function redact(input,o={}){
  if(enabled.includes("secret"))apply("secret",/\b(password|passwd|pwd|api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|authorization)(["']?\s*[:=]\s*)(?:"[^"\r\n]*"|'[^'\r\n]*'|(?:Bearer\s+)?[^\s,;&}\]]+)/gi,(_m,k,sep)=>k+sep+"[REDACTED]");
  if(enabled.includes("bearer"))apply("bearer",/\bBearer[ \t]+[A-Za-z0-9._~+\/=-]+/gi,"Bearer [REDACTED]");
  if(enabled.includes("jwt"))apply("jwt",/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,"[JWT]");
- if(enabled.includes("email"))apply("email",/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,"[EMAIL]");
+ if(enabled.includes("email"))apply("email",/\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,63}\b/g,"[EMAIL]");
  if(enabled.includes("uk-phone"))apply("uk-phone",/(?<![\w\d])(?:\+44\s?\(?(?:0\)?\s?)?|0)[127](?:[\s()-]*\d){8,10}(?!\d)/g,"[PHONE]");
  if(enabled.includes("ipv4"))apply("ipv4",/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,m=>m.split(".").every(x=>+x<=255)?"[IPV4]":m);
  if(enabled.includes("guid"))apply("guid",/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,"[GUID]");
@@ -54,7 +54,7 @@ function create(){
  function restore(text){bounded(text,MAX_EXPORT);let o;try{o=JSON.parse(text)}catch{M.fail("INVALID_SNAPSHOT")}
   if(!o||o.schema!=="toolbox-log-evidence-v1"||!Array.isArray(o.items)||o.items.length>100||!Array.isArray(o.hypotheses)||o.hypotheses.length>50||!Array.isArray(o.bookmarks)||o.bookmarks.length>500)M.fail("INVALID_SNAPSHOT");
   // Imported references intentionally unresolved, never matched against a new session.
-  const eventId=v=>{if(v===null||v===undefined)return null;if(typeof v!=="string"||!/^S\d{1,10}:\d{1,10}:\d{1,10}$/.test(v))M.fail("INVALID_SNAPSHOT");return "restored:"+v};
+  const eventId=v=>{if(v===null||v===undefined)return null;if(typeof v!=="string"||!/^(?:restored:)?S\d{1,10}:\d{1,10}:\d{1,10}$/.test(v))M.fail("INVALID_SNAPSHOT");return v.startsWith("restored:")?v:"restored:"+v};
   let counter=1;const bi=o.bookmarks.map(x=>eventId(x.eventId));if(bi.some(x=>x===null))M.fail("INVALID_SNAPSHOT");
   const it=o.items.map(x=>({id:counter++,topic:enumValue(x.topic,topics),classification:enumValue(x.classification,classes),eventId:eventId(x.eventId),note:""}));
   const hy=o.hypotheses.map(x=>({id:counter++,topic:enumValue(x.topic,topics),status:enumValue(x.status,states),note:""}));
