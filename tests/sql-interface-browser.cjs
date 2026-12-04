@@ -1,0 +1,72 @@
+"use strict";
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const root=path.resolve(__dirname,".."),originPath="/tests/fixtures/sql-preview.html";
+const mime={".html":"text/html",".js":"text/javascript",".css":"text/css"};
+const server=http.createServer((req,res)=>{
+ const file=path.resolve(root,"."+new URL(req.url,"http://localhost").pathname);
+ if(!file.startsWith(root+path.sep)||!mime[path.extname(file)]||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return}
+ res.writeHead(200,{"Content-Type":mime[path.extname(file)],"Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
+});
+let passed=0,failed=0;
+async function check(name,fn){try{await fn();passed++;console.log("PASS "+name)}catch(e){failed++;console.error("FAIL "+name+": "+e.stack)}}
+async function main(){
+ await new Promise(r=>server.listen(0,"127.0.0.1",r));const origin="http://127.0.0.1:"+server.address().port;
+ const browser=await chromium.launch({channel:"chrome",headless:true});
+ try{
+ const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:"block"}),page=await context.newPage(),errors=[],external=[];
+ page.on("pageerror",e=>errors.push(e.message));page.on("request",r=>{if(!r.url().startsWith(origin+"/"))external.push(r.url())});
+ await page.goto(origin+originPath);const mode=id=>page.locator("#mode").selectOption(id),f=(label)=>page.getByLabel(label,{exact:true}),click=name=>page.getByRole("button",{name,exact:true}).click(),output=()=>f("Output").inputValue();
+ await check("visual SELECT fields, parameter separation and stale output invalidation",async()=>{
+  await f("Table or schema.table").fill("dbo.Bookings");await f("Alias (optional)").fill("b");await f("Columns (comma separated)").fill("b.ID,b.Status");
+  await page.getByRole("button",{name:"Add condition",exact:true}).first().click();await f("Column").fill("b.ID");await f("Parameter type").selectOption("integer");
+  await f("Row limit (optional)").fill("10");await click("Process");
+  assert.equal(await output(),"SELECT TOP (10) [b].[ID], [b].[Status]\nFROM [dbo].[Bookings] AS [b]\nWHERE [b].[ID] = @p1;");
+  assert.match(await f("Parameter definitions (bind separately)").inputValue(),/@p1/);
+  await f("Row limit (optional)").fill("20");assert.equal(await output(),"");assert.equal(await f("Parameter definitions (bind separately)").isVisible(),false);
+  await click("Reset");assert.equal(await f("Columns (comma separated)").inputValue(),"*");assert.equal(await f("Column").count(),0);
+ });
+ await check("structured CTE query mode",async()=>{
+  await f("Construction mode").selectOption("structured");
+  await f("Structured query JSON").fill(JSON.stringify({from:{name:"recent"},columns:["id"],ctes:[{name:"recent",query:{from:{name:"t"},columns:["id"]}}]}));await click("Process");
+  assert.match(await output(),/^WITH \[recent\] AS/);
+ });
+ await check("JOIN visual controls",async()=>{
+  await mode("join");await f("Table or schema.table").fill("dbo.t");await f("Alias (optional)").fill("a");
+  await click("Add join");await f("Join type").selectOption("LEFT");await f("Joined table").fill("dbo.u");await f("Joined alias (optional)").fill("b");await f("Left column").fill("a.id");await f("Right column").fill("b.id");await click("Process");
+  assert.match(await output(),/LEFT JOIN \[dbo\]\.\[u\] AS \[b\] ON \[a\]\.\[id\] = \[b\]\.\[id\]/);
+  await click("Remove join");assert.equal(await output(),"");
+ });
+ await check("WHERE visual rows and PostgreSQL placeholders",async()=>{
+  await mode("where");await f("Database dialect").selectOption("postgres");await click("Add condition");await f("Column").fill("id");await f("Operator").selectOption("IN");await f("IN parameter count (if applicable)").fill("2");await click("Process");assert.equal(await output(),'WHERE "id" IN ($1, $2)');
+ });
+ await check("date mode, reset and invalid input",async()=>{
+  await mode("date");await f("Database dialect").selectOption("sqlite");await click("Process");assert.equal(await output(),"datetime(CURRENT_TIMESTAMP, '-7 day')");
+  await f("Signed amount").fill("1.2");await click("Process");assert.equal(await output(),"");await click("Reset");assert.equal(await f("Signed amount").inputValue(),"-7");
+ });
+ await check("formatter, explain and safety modes",async()=>{
+  await mode("format");await f("SQL input").fill("select id from t where id=1");await click("Process");assert.equal(await output(),"select id\nfrom t\nwhere id=1");
+  await mode("explain");assert.equal(await f("SQL input").inputValue(),"");await f("SQL input").fill("SELECT id FROM t");await click("Process");assert.match(await output(),/retrieval/);
+  await mode("safety");await f("SQL input").fill("DELETE FROM t");await click("Process");assert.match(await output(),/unrestricted/);
+ });
+ await check("comparison and restricted preview",async()=>{
+  await mode("compare");await f("SQL input").fill("SELECT  1");await f("Second SQL input").fill("SELECT 1");await f("Comparison mode").selectOption("horizontal-space");await click("Process");assert.equal(JSON.parse(await output()).identical,true);
+  await mode("preview");assert.equal(await f("Database dialect").isDisabled(),true);await f("SQL input").fill("UPDATE t SET status=@s WHERE id=@id");await click("Process");assert.equal(await output(),"SELECT *\nFROM [t]\nWHERE [id] = @id;");
+ });
+ await check("hostile configuration not executed, malformed input clears output",async()=>{
+  await mode("query");await f("Construction mode").selectOption("structured");await f("Structured query JSON").fill('{"from":{"name":"<img src=x onerror=alert(1)>"},"columns":["id"]}');await click("Process");assert.equal(await output(),"");assert.equal(await page.locator("#fixture img").count(),0);
+ });
+ await check("session-only controller lifecycle and local processing",async()=>{
+  await mode("safety");await f("SQL input").fill("SELECT 'private-test-marker'");await click("Process");await mode("format");assert.equal(await f("SQL input").inputValue(),"");assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ });
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});await mode("query");await click("Add join");await page.getByRole("button",{name:"Add condition",exact:true}).first().click();
+  for(const theme of ["dark","light"]){
+   await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+   await check(width+" "+theme+" layout containment",async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)));
+  }
+ }
+ await context.close();
+ }finally{await browser.close();server.close()}
+ console.log("SQL interface checks: "+passed+" passed, "+failed+" failed");if(failed)process.exitCode=1;
+}
+main().catch(e=>{console.error(e);server.close();process.exitCode=1});
