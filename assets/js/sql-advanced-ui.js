@@ -3,7 +3,7 @@
  const modes=Object.freeze({
   "query":"Advanced Query Builder","join":"JOIN Builder","where":"WHERE Builder","date":"Date Expression Builder",
   "format":"Advanced SQL Formatter","explain":"Query Explainer","safety":"Advanced Safety Checker","compare":"SQL Comparison","preview":"Modification Preview",
-  "insert":"SQL INSERT Generator","update":"SQL UPDATE Generator","in-list":"Parameterised IN List Generator","table":"Table Definition Builder","index":"Index Script Builder","procedure":"Stored Procedure Builder","transaction":"Transaction Builder","types":"SQL Data Type Reference","reference":"SQL Quick Reference and Snippets","convert":"SQL Dialect Converter","plan":"SQL Server Execution Plan Viewer","schema":"SQL Schema Comparison","test-data":"SQL Test Data Generator","scratchpad":"SQL Scratchpad"
+  "insert":"SQL INSERT Generator","update":"SQL UPDATE Generator","in-list":"Parameterised IN List Generator","table":"Table Definition Builder","index":"Index Script Builder","procedure":"Stored Procedure Builder","transaction":"Transaction Builder","types":"SQL Data Type Reference","reference":"SQL Quick Reference and Snippets","convert":"SQL Dialect Converter","plan":"SQL Server Execution Plan Viewer","schema":"SQL Schema Comparison","test-data":"SQL Test Data Generator","scratchpad":"SQL Scratchpad","simulate":"SQL Query Simulator"
  });
  const dialects=[["sqlserver","SQL Server / T-SQL"],["mysql","MySQL"],["postgres","PostgreSQL"],["sqlite","SQLite"]];
  const builderModes=new Set(["query","join","where","date"]);
@@ -14,6 +14,7 @@
   if(!Object.hasOwn(modes,mode))throw Error("Unknown SQL workbench mode");
   const B=root.toolboxSQLBuilder,R=root.toolboxSQLReview,S=root.toolboxSQLScripts,F=root.toolboxSQLReference,E=root.toolboxSQLEvidence,W=root.toolboxSQLWorkspace;
   if(mode==="scratchpad")return root.toolboxSQLScratchpadUI.mount(host);
+  if(mode==="simulate")return root.toolboxSQLSimulatorUI.mount(host);
   host.replaceChildren();let alive=true,revision=0,outputText="",parameterText="";
   const make=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
   const field=(parent,label,kind="input",choices=[],value="")=>{

@@ -110,6 +110,16 @@ async function main(){
   page.once("dialog",d=>d.accept());await f("Import workspace").setInputFiles({name:"workspace.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({version:1,tabs:[{title:"Imported",dialect:"postgres",sql:"SELECT 3",notes:"test"}],activeIndex:0}))});
   await page.waitForFunction(()=>document.querySelector('#fixture [role="status"]').textContent==="Workspace imported locally.");assert.equal(await f("Scratchpad SQL").inputValue(),"SELECT 3");await mode("format");await mode("scratchpad");assert.equal(await f("Scratchpad SQL").inputValue(),"");assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  });
+ await check("simulator sample and persistent warning on report and results",async()=>{
+  await mode("simulate");assert.ok(await page.getByRole("region",{name:"Simulation limitations"}).first().isVisible());await click("Simulate query");
+  const report=JSON.parse(await f("Simulation report (includes warnings)").inputValue());assert.equal(report.synthetic,true);assert.match(report.warning,/No SQL is executed/);assert.deepEqual(report.rows,[[4,"Synthetic Delta",null]]);assert.ok(await page.getByRole("heading",{name:"Logical query walkthrough — not an execution plan"}).isVisible());assert.match(await page.locator('#fixture pre').innerText(),/SIMULATION ONLY/);
+  const download=page.waitForEvent("download");await click("Export simulation report");const file=await download;const exported=JSON.parse(fs.readFileSync(await file.path(),"utf8"));assert.equal(exported.warning,report.warning);assert.equal(exported.model,report.model);
+ });
+ await check("simulator refuses raw SQL and clears stale results",async()=>{
+  await f("Structured query JSON").fill("SELECT * FROM Customers");assert.equal(await f("Simulation report (includes warnings)").isVisible(),false);await click("Simulate query");assert.match(await page.locator('#fixture [role="status"]').innerText(),/refused/);assert.ok(await page.getByRole("region",{name:"Simulation limitations"}).first().isVisible());
+  await f("Synthetic dataset").selectOption("service");await click("Load dataset example");await click("Simulate query");const report=JSON.parse(await f("Simulation report (includes warnings)").inputValue());assert.equal(report.fixture,"service");assert.equal(report.rows.length,3);
+  await mode("format");await mode("simulate");assert.equal(await f("Simulation report (includes warnings)").isVisible(),false);assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ });
  for(const width of [1440,390,320]){
   await page.setViewportSize({width,height:900});await mode("query");await click("Add join");await page.getByRole("button",{name:"Add condition",exact:true}).first().click();
   for(const theme of ["dark","light"]){
