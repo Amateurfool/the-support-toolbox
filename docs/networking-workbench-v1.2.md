@@ -51,3 +51,6 @@ Verified dev.9: 316/316 automated, 125/125 Chrome, TShark 4.2.2 actual CSV and J
 
 ## Stage 9 — release candidate preparation
 Owner agreed release-scope deferrals and feature freeze after dev.10 324/324 automated, 125/125 Chrome, repeat actual TShark 4.2.2 CSV/JSON fixture verification. Candidate 1.2.0-rc.1 on development branch only. See [release readiness](release-readiness-v1.2.0-rc.1.md). Preserve existing application, maintenance, governance, provider limitations. No publication until explicit approval.
+
+## Stage 9 technical gate complete
+Exact candidate commit 0a93ee662d736a71d043d5b6a83fcc2b54907e9c: 325/325 automated and 127/127 isolated browser checks, actual TShark 4.2.2 CSV/JSON pass. Both accepted-baseline offline upgrade cases passed after harness correction; no application cache change. Owner review and explicit publication approval remain separate gates; see [release readiness](release-readiness-v1.2.0-rc.1.md).

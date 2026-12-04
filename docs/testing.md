@@ -155,3 +155,5 @@ Tested source commit: 5c71fd688c2bc3ada36050beb522b379e75f35ed. [Node and syntax
 
 ## v1.2.0-rc.1 release QA
 Accepted dev.10 baseline: 324/324 Node regression, 125/125 isolated Chrome, actual TShark 4.2.2 saved-fixture CSV/JSON compatibility. Candidate checks add failed and successful opted-in upgrades from accepted v1.1.1-rc.2 on root and repository subdirectory, multi-tab waiting, old-cache cleanup, history/favourites/theme and retained consent; historical migration remains. Verify exact candidate commit; no claim of live host or owner acceptance before publication. See [readiness](release-readiness-v1.2.0-rc.1.md).
+
+Candidate verification completed on `0a93ee662d736a71d043d5b6a83fcc2b54907e9c`: 325/325 automated, 127/127 isolated Chrome (including accepted production upgrade failure/retry on both paths), TShark actual CSV and JSON pass. See release-readiness record for exact run links and limitations. No live host verification claimed.

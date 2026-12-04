@@ -12,10 +12,10 @@ Accepted production v1.1.1-rc.2, application commit 1925723b6de5951a6d4359fbe2a7
 |---|---|
 | Feature freeze and scope | Accepted |
 | Development baseline tests | Passed |
-| Exact candidate Node and syntax checks | Pending |
-| Exact candidate isolated Chrome incl. historical and current accepted upgrade | Pending |
-| Exact candidate TShark compatibility | Pending |
-| Candidate security/privacy/accessibility and documentation reconciliation | Internal review in progress |
+| Exact candidate Node and syntax checks | Passed — 325/325 |
+| Exact candidate isolated Chrome incl. historical and current accepted upgrade | Passed — 127/127 |
+| Exact candidate TShark compatibility | Passed — CSV and JSON, TShark 4.2.2 saved fixture |
+| Candidate security/privacy/accessibility and documentation reconciliation | Internal scoped review completed; independent assessments outstanding |
 | Owner review revised About, Terms and Privacy Notice | Pending |
 | Owner acceptance residual risks/independent assessment limitations | Pending |
 | Explicit publication permission | Not given |
@@ -27,3 +27,9 @@ Local processing is not secure erasure, encryption of snapshots, authenticity or
 
 ## Publication preparation
 Upon explicit approval only, verify clean candidate diff and exact-commit green tests, main head unchanged, prepare release notes and rollback reference, merge approved changes and create GitHub prerelease, verify both live hosts and all 47 assets; repeat functional/offline/privacy/regression verification. Owner review and formal acceptance required before roadmap production baseline changes. No release, tag, PR merge or deployment by this document.
+
+## Verified candidate — 4 December 2026
+Application/test evidence commit `0a93ee662d736a71d043d5b6a83fcc2b54907e9c`. Node and JS syntax checks: 325/325, [run 47373664022](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47373664022). Isolated Chrome: 127/127, [run 47373664193](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47373664193). Actual TShark CSV/JSON: [run 47373663737](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47373663737). 452 combined automated/browser checks, not unique cases or certification; TShark additional. Failed-upgrade diagnostics verified exact `INVALID_RESPONSE` for intentionally unavailable `assets/js/theme.js` (HTTP 503) under both root/subdirectory paths. Accepted 38-asset cache complete, incomplete candidate cache absent, no installing/waiting worker. Retry installed full 47 assets; waited for both controlled clients to close; removed old cache on activation, retained offline consent, theme, favourites and history, and worked offline. Earlier failures were premature async test observations; explicit resolved-state polling and exact failure-message gating corrected the test, not application cache behavior. Historical upgrade coverage retained. No live host verification yet. Main remains `355426103bd35a2cce73ffb574353bb5627624b7`.
+
+## Owner acceptance before publication
+Review [About](../about/index.html), [Terms/privacy/legal](../legal/index.html), [repository privacy](../PRIVACY.md), [internal governance review](networking-governance-review-v1.2.md), [external tool review](external-diagnostic-tools-review.md), and the frozen scope/limitations above. Record explicit acceptance of revised public notices; retained governance and residual independent assessment limitations; technical candidate and preserved functionality/maintenance; and readiness for publication preparation. These confirmations do not constitute publication authorisation. Explicit publication approval is a separate gate; final live-host owner verification and production acceptance follow deployment. Documentation-only reconciliation after verified commit must retain identical application assets and test source, and receive successful final CI before publication.
