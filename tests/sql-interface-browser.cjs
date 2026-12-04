@@ -103,7 +103,7 @@ async function main(){
   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  });
  await check("typed schema example and catalog capture guidance",async()=>{
-  await mode("schema");await click("Load synthetic schema example");await click("Process");const report=JSON.parse(await output());assert.equal(report.format,"structured-metadata-v2");assert.equal(report.counts.changed,1);assert.deepEqual(report.changed[0].changedFields,["dataType"]);assert.ok(await page.getByRole("heading",{name:"Migration review — not migration SQL"}).isVisible());assert.match(await page.locator("#fixture pre").innerText(),/FOR JSON PATH, INCLUDE_NULL_VALUES/);
+  await mode("schema");await click("Load synthetic schema example");await click("Process");const report=JSON.parse(await output());assert.equal(report.format,"structured-metadata-v2");assert.equal(report.counts.changed,1);assert.deepEqual(report.changed[0].changedFields,["dataType"]);assert.ok(await page.getByRole("heading",{name:"Migration review — not migration SQL"}).isVisible());await page.locator("#fixture details summary").click();assert.ok(await page.locator("#fixture details pre").isVisible());assert.match(await page.locator("#fixture details pre").innerText(),/FOR JSON PATH, INCLUDE_NULL_VALUES/);
  });
  await check("parameterised review bundle preserves preview and binding metadata",async()=>{
   await mode("update");await f("Table or schema.table").fill("t");await click("Add assignment");await f("Assignment name").fill("status");await click("Add condition");await f("Condition name").fill("id");await click("Process");

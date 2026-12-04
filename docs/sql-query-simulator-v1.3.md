@@ -16,3 +16,6 @@ Static review refinement: fixture column type validation precedes evaluation (in
 Added explicit structured-definition transfer from visual/JSON builder and seeded generator to simulator in fixture. No raw SQL transfer or auto-simulation. Generated table test_data is constructed solely from validated generator configuration; typed NULL columns supported, untyped NULL generator refused, dates/GUIDs are text, binding values not independently verified as fictional. Transfer confirms replacement and clears source. Production routing still outstanding.
 
 Corrected object-return syntax in generator callback before verification; added explicit transfer cancellation/confirmation, seeded generated fixture, clipboard warning, rejected raw-row input and responsive warning checks. Reset discards custom generator configuration as well as query/report.
+
+### Candidate refinements
+The structured model supports case-sensitive LIKE / NOT LIKE with `%` and `_` only, limited to 128 UTF-16 code units per pattern and the shared work budget. Bracket syntax and backslash escapes are refused, and NULL remains unknown. This is not a database-specific collation or pattern engine. Incompatible synthetic generator definitions are refused before the source tool is cleared.

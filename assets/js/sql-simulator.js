@@ -3,7 +3,7 @@
  const B=typeof module!=="undefined"?require("./sql-builder.js"):root.toolboxSQLBuilder;
  const W=typeof module!=="undefined"?require("./sql-workspace.js"):root.toolboxSQLWorkspace;
  const WARNING="SIMULATION ONLY — No SQL is executed. Results use a limited structured-query model on synthetic data. They do not validate SQL syntax, database compatibility, query safety, permissions, performance, execution plans or actual production results. Database-specific NULL handling, collations, type conversions, precision, functions and ordering may differ. Unsupported operations are refused; verify queries in an authorised test database before relying on results.";
- const MODEL="Case-sensitive ordinal text; no implicit type conversion; SQL-style three-valued predicates; safe integers and bounded decimal number approximations only; NULL sorts first ascending and last descending; ties retain fixture order, which is not guaranteed in real databases. No LIKE, subqueries, CTEs, UNION, arbitrary SQL or expressions in this initial model. Generated dates and GUIDs are text, not database-specific types. User-entered binding values are not verified as synthetic.";
+ const MODEL="Case-sensitive ordinal text; no implicit type conversion; SQL-style three-valued predicates; safe integers and bounded decimal number approximations only; NULL sorts first ascending and last descending; ties retain fixture order, which is not guaranteed in real databases. LIKE and NOT LIKE use case-sensitive UTF-16 matching with % and _ only (no brackets or escapes). No subqueries, CTEs, UNION, arbitrary SQL or expressions in this model. Generated dates and GUIDs are text, not database-specific types. User-entered binding values are not verified as synthetic.";
  const limits=Object.freeze({tables:8,rowsPerTable:1000,columns:20,joins:3,intermediate:3000,work:150000,resultRows:1000,outputChars:256000});
  const fixtures={
   rental:{Customers:{columns:["ID","Name"],rows:[[1,"Synthetic Amber"],[2,"Synthetic Birch"],[3,"Synthetic Cedar"],[4,"Synthetic Delta"]]},Bookings:{columns:["ID","CustomerID","Status","Amount"],rows:[[101,1,"Open",125],[102,1,"Closed",80],[103,2,"Open",210],[104,3,"Closed",null]]},Vehicles:{columns:["ID","Category"],rows:[[1,"Compact"],[2,"Van"]]}},
@@ -92,6 +92,17 @@
    return a.reduce((x,y)=>compare(y,x,agg==="MIN"?"<":">")?y:x);
   }
   let conditionCount=0;
+  function like(value,pattern){
+   if(value===null||pattern===null)return null;
+   let prev=new Uint8Array(value.length+1);prev[0]=1;
+   for(let i=0;i<pattern.length;i++){
+    tick(value.length+1);const token=pattern[i],next=new Uint8Array(value.length+1);
+    next[0]=token==="%"?prev[0]:0;
+    for(let j=1;j<=value.length;j++)next[j]=token==="%"?(prev[j]||next[j-1]):prev[j-1]&&(token==="_"||token===value[j-1]);
+    prev=next;
+   }
+   return prev[value.length]===1;
+  }
   function compile(c,depth=0,having=false){
    if(++conditionCount>100||depth>8)fail("Condition complexity limit");
    if(c?.kind==="group"){
@@ -108,6 +119,11 @@
    if(c.count!==undefined&&!['IN','NOT IN'].includes(op))fail("Unexpected count field");
    if(!['IS NULL','IS NOT NULL'].includes(op)){const bt={integer:'number',decimal:'number',text:'string',boolean:'boolean'}[c.type];if(!bt)fail("Unsupported binding type");compatible(t,bt,op)}
    if(op==="IS NULL"||op==="IS NOT NULL")return (r,g)=>{tick();return (get(r,g)===null)===(op==="IS NULL")};
+   if(op==="LIKE"||op==="NOT LIKE"){
+    if(t!=="string"||c.type!=="text")fail("LIKE requires text");
+    const v=bind(c.type);if(v!==null&&(v.length>128||v.includes("[")||v.includes("]")||v.includes("\\")))fail("Unsupported LIKE pattern");
+    return (r,g)=>{tick();const m=like(get(r,g),v);return op==="NOT LIKE"?neg(m):m};
+   }
    if(op==="IN"||op==="NOT IN"){if(!Number.isInteger(c.count)||c.count<1||c.count>50)fail("Invalid IN count");const v=Array.from({length:c.count},()=>bind(c.type));return (r,g)=>{tick(v.length);const x=get(r,g),m=v.reduce((a,b)=>or(a,eq(x,b)),false);return op==="NOT IN"?neg(m):m}};
    if(op==="BETWEEN"||op==="NOT BETWEEN"){const a=bind(c.type),b=bind(c.type);return (r,g)=>{tick();const x=get(r,g),m=and(compare(x,a,">="),compare(x,b,"<="));return op==="NOT BETWEEN"?neg(m):m}};
    if(!["=","<>","<",">","<=",">="].includes(op))fail("Unsupported predicate operator");

@@ -51,3 +51,13 @@ test("generated synthetic fixtures support all-null typed columns and repeatable
 });
 
 test("generator schema rejects irrelevant fields and hidden nonnumeric values",()=>{const s=require("../assets/js/sql-simulator.js");for(const column of [{name:"id",kind:"status",min:{rows:[1]}},{name:"id",kind:"sequence",start:null},{name:"id",kind:"decimal",min:"1"}])assert.throws(()=>s.dataset("generated",{count:2,columns:[column]}));});
+
+test("bounded LIKE and NOT LIKE implement simple case-sensitive wildcards and reject unsupported patterns",()=>{
+ const c={from:{name:"Customers",alias:"c"},columns:["c.ID"],where:pred("c.Name","LIKE","text")};
+ assert.deepEqual(S.simulate(c,"rental",["Synthetic A%"]).rows,[[1]]);
+ assert.deepEqual(S.simulate(c,"rental",["Synthetic _elta"]).rows,[[4]]);
+ assert.deepEqual(S.simulate(c,"rental",["synthetic%"]).rows,[]);
+ assert.deepEqual(S.simulate(c,"rental",[null]).rows,[]);
+ assert.deepEqual(S.simulate({...c,where:pred("c.Name","NOT LIKE","text")},"rental",["Synthetic A%"]).rows,[[2],[3],[4]]);
+ for(const pattern of ["[A]%","a\\%","%".repeat(129)])assert.throws(()=>S.simulate(c,"rental",[pattern]));
+});

@@ -3,3 +3,6 @@ Initial candidate wiring only; not accepted or published. Preserve original 77 u
 Initial integration test run 47402966656: 418/420 passed; two stale expected inventory counts (evicted asset count 46 rather than 58, registry count 77 rather than 101) corrected. Added negative regression tests for SQLite qualified index targets, restricted modification preview identifiers and synthetic generator hidden/irrelevant configuration fields. No weakening of original test assertions.
 
 First integrated browser run 47402966768 passed all 101 mount/reset/back checks, then test harness aborted at simulator confirmation because existing page-level and new one-time dialog handlers both accepted the dialog. Removed redundant handler; user confirmation behaviour unchanged. Repeat full browser run required.
+
+### Final usability refinements
+The SQL category has a session-only group filter, including all legacy tools. Structured transfers retain explicit confirmation and warn about unsupported operations. The schema browser check now opens the deliberately collapsed metadata capture guidance before verifying its content; the preceding failure was an incorrect test visibility assumption.
