@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
-const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,L=M.LIMIT,R=typeof module!=="undefined"?require("./log-regex-runner.js"):root.toolboxLogRegexRunner;
+const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,L=M.LIMIT,R=typeof module!=="undefined"?require("./log-regex-runner.js"):root.toolboxLogRegexRunner,S=typeof module!=="undefined"?require("./log-specialist.js"):root.toolboxLogSpecialist;
 const yieldTask=()=>new Promise(r=>setTimeout(r,0));
 function cancelled(check){if(check?.())M.fail("CANCELLED")}
 async function decode(blob,encoding,check,progress){
@@ -43,11 +43,17 @@ function *csv(raw,delimiter){
 }
 async function parse(raw,source,opts,check,remaining=L.events){
  M.text(raw,L.file*2);const events=[],counts={recognised:0,partial:0,unparsed:0,malformed:0,metadataLines:0,physicalLines:0};
- let steps=0;function add(loc,rec){if(events.length>=remaining)M.fail("EVENT_LIMIT");if(loc.rawEnd-loc.rawStart>L.record)M.fail("RECORD_LIMIT");const e=M.makeEvent(source,events.length+1,loc,rec.fields,opts,rec.status,rec.issues);events.push(e);counts[e.parseStatus]++}
+ let steps=0;function add(loc,rec){if(events.length>=remaining)M.fail("EVENT_LIMIT");if(loc.rawEnd-loc.rawStart>L.record)M.fail("RECORD_LIMIT");const e=M.makeEvent(source,events.length+1,loc,rec.fields,opts,rec.status,rec.issues,rec.details);events.push(e);counts[e.parseStatus]++}
  async function tick(){if(++steps%256===0){await yieldTask();cancelled(check)}}
  // Physical line limits apply to every profile, including structured files.
  for(const l of lines(raw)){counts.physicalLines=l.line;if(l.line%256===0){await yieldTask();cancelled(check)}}
- if(opts.profile==="regex"){
+ if(opts.profile==="windows-xml"){
+ if(raw.length>L.document)M.fail("DOCUMENT_LIMIT");for(const x of S.xml(raw)){cancelled(check);add({startLine:null,endLine:null,rawStart:x.start,rawEnd:x.end},x.record);await tick()}
+ }else if(S.profiles.includes(opts.profile)){
+ const state={};for(const l of lines(raw)){cancelled(check);let r;
+ if(opts.profile==="journal-json"){try{r=S.journal(jsonReader(l.value))}catch(e){r={fields:{},status:"malformed",issues:[e.code||"MALFORMED_JSON"]}}}else r=S.line(opts.profile,l.value,opts,state);
+ if(r===null)counts.metadataLines++;else add(span(l,l),r);await tick()}
+ }else if(opts.profile==="regex"){
  const records=[];let units=0;for(const l of lines(raw)){if(records.length>=remaining||(units+=l.value.length+1)>1000000)M.fail("REGEX_TOTAL_LIMIT");records.push(l)}
  const matches=await R.matchLines(records.map(l=>l.value),opts.regex,check);
  for(let i=0;i<records.length;i++){const row=matches[i],fields=Object.create(null),issues=[];if(row===null){add(span(records[i],records[i]),{fields:{message:records[i].value},status:"unparsed",issues:["REGEX_NO_MATCH"]});continue}
@@ -71,7 +77,7 @@ async function parse(raw,source,opts,check,remaining=L.events){
  }
  cancelled(check);return {events,counts};
 }
-async function read(blob,source,opts,check,progress,remaining){if(opts.profile==="json-array"&&blob.size>L.document)M.fail("DOCUMENT_LIMIT");const raw=await decode(blob,opts.encoding,check,progress);const result=await parse(raw,source,opts,check,remaining);return {raw,...result}}
+async function read(blob,source,opts,check,progress,remaining){if(["json-array","windows-xml"].includes(opts.profile)&&blob.size>L.document)M.fail("DOCUMENT_LIMIT");const raw=await decode(blob,opts.encoding,check,progress);const result=await parse(raw,source,opts,check,remaining);return {raw,...result}}
 async function inspect(blob,encoding,check){
  if(!(blob instanceof Blob)||blob.size>L.file)M.fail("FILE_LIMIT");
  if(!["utf-8","utf-16le","utf-16be"].includes(encoding))M.fail("UNSUPPORTED_ENCODING");

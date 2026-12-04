@@ -1,5 +1,5 @@
 "use strict";
-if(typeof module==="undefined")importScripts("log-model.js","log-regex-runner.js","log-parser.js","log-analysis.js","log-correlation.js");
+if(typeof module==="undefined")importScripts("log-model.js","log-regex-runner.js","log-specialist.js","log-parser.js","log-analysis.js","log-correlation.js");
 (function(root){
 const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,P=typeof module!=="undefined"?require("./log-parser.js"):root.toolboxLogParser,L=M.LIMIT,A=typeof module!=="undefined"?require("./log-analysis.js"):root.toolboxLogAnalysis,C=typeof module!=="undefined"?require("./log-correlation.js"):root.toolboxLogCorrelation;
 function createSession(){
@@ -32,7 +32,7 @@ function createSession(){
     const s=sources.get(a.sourceId);if(!s)M.fail("UNKNOWN_SOURCE");
     if(a.confirmed!==true)M.fail("REPARSE_CONFIRMATION_REQUIRED");
     const opts=M.options(a.options);if(opts.encoding!==s.opts.encoding)M.fail("REIMPORT_FOR_ENCODING");
-    if(opts.profile==="json-array"&&s.bytes>L.document)M.fail("DOCUMENT_LIMIT");
+    if(["json-array","windows-xml"].includes(opts.profile)&&s.bytes>L.document)M.fail("DOCUMENT_LIMIT");
     const staged={id:s.id,kind:s.kind,parseRevision:s.parseRevision+1};
     busy={id:msg.requestId,cancel:false};let result;
     try{result=await P.parse(s.raw,staged,opts,()=>busy.cancel,L.events-summary().events+s.events.length);if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}

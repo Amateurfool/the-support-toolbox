@@ -2,7 +2,7 @@
 (function(root){
 const LIMIT=Object.freeze({file:5*1048576,total:15*1048576,sources:5,events:30000,chunk:65536,line:65536,record:262144,document:2*1048576,depth:50,fields:64,field:4096,id:256,page:200,reply:262144});
 const levels=Object.freeze(["FATAL","CRITICAL","ERROR","WARN","INFO","DEBUG","TRACE","UNKNOWN"]);
-const profiles=Object.freeze(["plain","application-text","jsonl","json-array","csv","tsv","delimited","regex"]);
+const profiles=Object.freeze(["plain","application-text","jsonl","json-array","csv","tsv","delimited","regex","apache-access","nginx-access","apache-error","nginx-error","iis-w3c","windows-xml","sql-error","syslog-5424","syslog-3164","journal-json","journal-text"]);
 const fail=code=>{const e=new Error(code);e.code=code;throw e};
 const own=(o,k)=>Object.hasOwn(o,k);
 function text(v,max){if(typeof v!=="string"||v.length>max||v.includes("\0")||/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(v))fail("INVALID_TEXT");return v}
@@ -46,7 +46,7 @@ function options(o={}){
  const delimiter=profile==="csv"?",":profile==="tsv"?"\t":o.delimiter;
  if(profile==="delimited"&&(!["|",";",",","\t"].includes(delimiter)))fail("INVALID_DELIMITER");
  if(o.multiline!==undefined&&!["none","indent"].includes(o.multiline))fail("INVALID_CONTINUATION");
- const durationUnit=o.durationUnit??null;if(durationUnit!==null&&!["ns","us","ms","s"].includes(durationUnit))fail("INVALID_DURATION_UNIT");
+ const durationUnit=profile==="iis-w3c"?"ms":o.durationUnit??null;if(durationUnit!==null&&!["ns","us","ms","s"].includes(durationUnit))fail("INVALID_DURATION_UNIT");
  let regex=null;
  if(profile==="regex"){
   const a=o.regex;if(!a||typeof a!=="object"||Array.isArray(a)||typeof a.pattern!=="string"||a.pattern.length<1||a.pattern.length>512||typeof (a.flags??"")!=="string"||!/^(?:i?u?|u?i?)$/.test(a.flags??""))fail("INVALID_REGEX_CONFIG");
@@ -54,17 +54,18 @@ function options(o={}){
   for(const k of Object.keys(a.captures)){if(!keys.includes(k)||!Number.isSafeInteger(a.captures[k])||a.captures[k]<1||a.captures[k]>32)fail("INVALID_REGEX_MAPPING");captures[k]=a.captures[k]}
   if(!Object.keys(captures).length)fail("INVALID_REGEX_MAPPING");regex={pattern:a.pattern,flags:a.flags??"",captures};
  }
- return {profile,encoding,time,mapping,delimiter,multiline:o.multiline||"none",durationUnit,regex};
+ const year=o.year??null;if(year!==null&&(!Number.isInteger(year)||year<1||year>9999))fail("INVALID_YEAR");if(profile==="journal-json")time.epoch="seconds";return {profile,encoding,time,mapping,delimiter,multiline:o.multiline||"none",durationUnit,regex,year};
 }
 function project(v,max,issues,code){if(v===null||v===undefined)return null;if(typeof v!=="string"||v.length>max){issues.push(code);return null}return v}
-function makeEvent(source,ordinal,span,fields,opts,status="recognised",issues=[]){
+function makeEvent(source,ordinal,span,fields,opts,status="recognised",issues=[],details={}){
  const t=timestamp(fields.timestamp,opts.time),sev=severity(fields.severity),ids=Object.create(null);
  for(const key of ["request","trace","correlation","transaction"]){const v=project(fields[key],LIMIT.id,issues,"IDENTIFIER_LIMIT");if(v!==null)ids[key]=v}
  let duration=null;if(fields.duration!==undefined&&fields.duration!==null){const raw=fields.duration,u=opts.durationUnit,factor={ns:1e-6,us:1e-3,ms:1,s:1000};if(typeof raw==="string"&&raw.length<=64&&/^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw)&&u){const ms=Number(raw)*factor[u];if(Number.isFinite(ms)&&ms>=0)duration={value:raw,unit:u,milliseconds:ms}}if(!duration)issues.push("INVALID_DURATION")}
  if(fields.timestamp!==undefined&&fields.timestamp!==null&&t.epochMs===null)issues.push("UNKNOWN_TIME");
  if(fields.severity!==undefined&&fields.severity!==null&&sev.normalised==="UNKNOWN")issues.push("UNKNOWN_SEVERITY");
  const component=project(fields.component,LIMIT.field,issues,"FIELD_LIMIT"),code=project(fields.code,LIMIT.field,issues,"FIELD_LIMIT"),message=project(fields.message,LIMIT.field,issues,"MESSAGE_PREVIEW_LIMIT");
- return {id:source.id+":"+source.parseRevision+":"+ordinal,sourceId:source.id,parseRevision:source.parseRevision,ordinal,...span,format:opts.profile,parserVersion:1,parseStatus:status==="recognised"&&issues.length?"partial":status,issues:[...new Set(issues)],time:t,severity:sev,message,component,code,ids,duration,evidenceClass:source.kind};
+ const projected=Object.create(null);for(const k of ["status","method","path","bytes","sqlSeverity","state","facility","priority","level","channel"]){const v=project(details[k],LIMIT.field,issues,"DETAIL_LIMIT");if(v!==null)projected[k]=v}
+ return {id:source.id+":"+source.parseRevision+":"+ordinal,sourceId:source.id,parseRevision:source.parseRevision,ordinal,...span,format:opts.profile,parserVersion:1,parseStatus:status==="recognised"&&issues.length?"partial":status,issues:[...new Set(issues)],time:t,severity:sev,message,component,code,ids,duration,details:projected,evidenceClass:source.kind};
 }
 const api=Object.freeze({LIMIT,levels,profiles,fail,text,offset,timestamp,severity,options,makeEvent,own});
 if(typeof module!=="undefined")module.exports=api;else root.toolboxLogModel=api;
