@@ -17,7 +17,7 @@ if(bytes>L.source||summary().bytes+bytes>L.total)fail("SOURCE_LIMIT");
 const parsed=a.format==="registry"?{rows:R.parse(txt)}:P.parse(txt,a.format,a.delimiter);const mapping=a.format==="systeminfo-list"?Object.fromEntries(Object.entries(S.systemMap).filter(([,v])=>parsed.headers.includes(v))):a.mapping;
 if(a.format==="systeminfo-list"&&a.kind!=="system")fail("INVALID_PROFILE");
 const records=a.format==="registry"&&a.kind==="registry"?parsed.rows:(M.own(S.defs,a.kind)?S:A).project(parsed,a.kind,mapping,a.units);if(summary().records+records.length>L.records)fail("RECORD_LIMIT");
-const id="S"+next++;sources.push({id,kind:a.kind,format:a.format,encoding,bytes,count:records.length,unknownLines:parsed.unknownLines||0,records:records.map(r=>({...r,sourceId:id,parseRevision:1}))});revision++;return summary();}
+const id="S"+next++;sources.push({id,kind:a.kind,format:a.format,encoding,bytes,origin:a.origin==="synthetic"?"synthetic":typeof a.text==="string"?"pasted":"file",count:records.length,unknownLines:parsed.unknownLines||0,records:records.map(r=>({...r,sourceId:id,parseRevision:1}))});revision++;return summary();}
 case "remove":find(a.id);sources=sources.filter(x=>x.id!==a.id);revision++;return summary();
 case "page":{const s=find(a.id);const rows=s.kind==="environment"&&a.reveal!==true?s.records.map(r=>({...r,fields:{...r.fields,value:{status:r.fields.value.status,value:null,hidden:true}}})):s.records;return M.page(rows,a.index,a.size);}
 case "reference":return WindowsCommands.reference(a.shell);
