@@ -2,7 +2,7 @@
 (function(root){
 const LIMIT=Object.freeze({file:5*1048576,total:15*1048576,sources:5,events:30000,chunk:65536,line:65536,record:262144,document:2*1048576,depth:50,fields:64,field:4096,id:256,page:200,reply:262144});
 const levels=Object.freeze(["FATAL","CRITICAL","ERROR","WARN","INFO","DEBUG","TRACE","UNKNOWN"]);
-const profiles=Object.freeze(["plain","application-text","jsonl","json-array","csv","tsv","delimited"]);
+const profiles=Object.freeze(["plain","application-text","jsonl","json-array","csv","tsv","delimited","regex"]);
 const fail=code=>{const e=new Error(code);e.code=code;throw e};
 const own=(o,k)=>Object.hasOwn(o,k);
 function text(v,max){if(typeof v!=="string"||v.length>max||v.includes("\0")||/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(v))fail("INVALID_TEXT");return v}
@@ -47,7 +47,14 @@ function options(o={}){
  if(profile==="delimited"&&(!["|",";",",","\t"].includes(delimiter)))fail("INVALID_DELIMITER");
  if(o.multiline!==undefined&&!["none","indent"].includes(o.multiline))fail("INVALID_CONTINUATION");
  const durationUnit=o.durationUnit??null;if(durationUnit!==null&&!["ns","us","ms","s"].includes(durationUnit))fail("INVALID_DURATION_UNIT");
- return {profile,encoding,time,mapping,delimiter,multiline:o.multiline||"none",durationUnit};
+ let regex=null;
+ if(profile==="regex"){
+  const a=o.regex;if(!a||typeof a!=="object"||Array.isArray(a)||typeof a.pattern!=="string"||a.pattern.length<1||a.pattern.length>512||typeof (a.flags??"")!=="string"||!/^(?:i?u?|u?i?)$/.test(a.flags??""))fail("INVALID_REGEX_CONFIG");
+  const captures=Object.create(null);if(!a.captures||typeof a.captures!=="object"||Array.isArray(a.captures))fail("INVALID_REGEX_MAPPING");
+  for(const k of Object.keys(a.captures)){if(!keys.includes(k)||!Number.isSafeInteger(a.captures[k])||a.captures[k]<1||a.captures[k]>32)fail("INVALID_REGEX_MAPPING");captures[k]=a.captures[k]}
+  if(!Object.keys(captures).length)fail("INVALID_REGEX_MAPPING");regex={pattern:a.pattern,flags:a.flags??"",captures};
+ }
+ return {profile,encoding,time,mapping,delimiter,multiline:o.multiline||"none",durationUnit,regex};
 }
 function project(v,max,issues,code){if(v===null||v===undefined)return null;if(typeof v!=="string"||v.length>max){issues.push(code);return null}return v}
 function makeEvent(source,ordinal,span,fields,opts,status="recognised",issues=[]){

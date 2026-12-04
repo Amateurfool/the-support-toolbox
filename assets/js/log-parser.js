@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
-const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,L=M.LIMIT;
+const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,L=M.LIMIT,R=typeof module!=="undefined"?require("./log-regex-runner.js"):root.toolboxLogRegexRunner;
 const yieldTask=()=>new Promise(r=>setTimeout(r,0));
 function cancelled(check){if(check?.())M.fail("CANCELLED")}
 async function decode(blob,encoding,check,progress){
@@ -47,7 +47,13 @@ async function parse(raw,source,opts,check,remaining=L.events){
  async function tick(){if(++steps%256===0){await yieldTask();cancelled(check)}}
  // Physical line limits apply to every profile, including structured files.
  for(const l of lines(raw)){counts.physicalLines=l.line;if(l.line%256===0){await yieldTask();cancelled(check)}}
- if(opts.profile==="json-array"){
+ if(opts.profile==="regex"){
+ const records=[];let units=0;for(const l of lines(raw)){if(records.length>=remaining||(units+=l.value.length+1)>1000000)M.fail("REGEX_TOTAL_LIMIT");records.push(l)}
+ const matches=await R.matchLines(records.map(l=>l.value),opts.regex,check);
+ for(let i=0;i<records.length;i++){const row=matches[i],fields=Object.create(null),issues=[];if(row===null){add(span(records[i],records[i]),{fields:{message:records[i].value},status:"unparsed",issues:["REGEX_NO_MATCH"]});continue}
+ for(const k of Object.keys(opts.regex.captures)){const index=opts.regex.captures[k]-1;if(index>=row.length)M.fail("REGEX_CAPTURE_MAPPING");if(row[index]!==null)fields[k]=row[index];else issues.push("MISSING_CAPTURE")}
+ add(span(records[i],records[i]),{fields,status:"recognised",issues});await tick()}
+ }else if(opts.profile==="json-array"){
  if(raw.length>L.document)M.fail("DOCUMENT_LIMIT");const tree=jsonReader(raw);if(tree.type!=="array")M.fail("EXPECTED_ARRAY");
  for(const e of tree.value){cancelled(check);add({startLine:null,endLine:null,rawStart:e.start,rawEnd:e.end},mapped(e.node,opts));await tick()}
  }else if(["csv","tsv","delimited"].includes(opts.profile)){
