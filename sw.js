@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.3.0-rc.1";
+const VERSION="1.4.0-dev.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -12,6 +12,16 @@ const ASSETS=Object.freeze([
   "assets/css/main.css",
   "manifest.json",
   "assets/js/tools.js",
+  "assets/js/log-model.js",
+  "assets/js/log-parser.js",
+  "assets/js/log-worker.js",
+  "assets/js/log-analysis.js",
+  "assets/js/log-regex-worker.js",
+  "assets/js/log-regex-runner.js",
+  "assets/js/log-correlation.js",
+  "assets/js/log-specialist.js",
+  "assets/js/log-evidence.js",
+  "assets/js/log-ui.js",
   "assets/js/preferences.js",
   "assets/js/workspace-ui.js",
   "assets/js/connected.js",
@@ -99,7 +109,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Advanced SQL Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Log Analysis Workbench Development v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }

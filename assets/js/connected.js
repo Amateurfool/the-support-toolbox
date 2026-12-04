@@ -1,6 +1,8 @@
 "use strict";
 (function(root){
 const routes=Object.freeze({
+ "log-investigation-manager":["log-redaction-workbench","incident-report-builder","escalation-and-handover-builder"],
+ "log-redaction-workbench":["escalation-and-handover-builder"],
  "sql-advanced-query-builder":["sql-advanced-formatter","sql-query-explainer","sql-advanced-safety-checker","sql-scratchpad"],
  "sql-advanced-formatter":["sql-query-explainer","sql-advanced-safety-checker","sql-scratchpad"],
  "sql-scratchpad":["sql-advanced-formatter","sql-advanced-safety-checker"],
@@ -31,8 +33,8 @@ const routes=Object.freeze({
  "data-anonymisation-tool":["escalation-and-handover-builder"]
 });
 for(const v of Object.values(routes))Object.freeze(v);
-const limits=Object.freeze({"sql-advanced-formatter":500000,"sql-query-explainer":500000,"sql-advanced-safety-checker":500000,"sql-scratchpad":100000,"network-investigation-manager":200000,"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
-const fields=Object.freeze({"sql-advanced-formatter":"SQL input; choose matching dialect","sql-query-explainer":"SQL input; choose matching dialect","sql-advanced-safety-checker":"SQL input; choose matching dialect","sql-scratchpad":"Scratchpad SQL; choose matching dialect","network-investigation-manager":"Reviewed evidence JSON (manual addition)","escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
+const limits=Object.freeze({"log-redaction-workbench":100000,"incident-report-builder":50000,"sql-advanced-formatter":500000,"sql-query-explainer":500000,"sql-advanced-safety-checker":500000,"sql-scratchpad":100000,"network-investigation-manager":200000,"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
+const fields=Object.freeze({"log-redaction-workbench":"Text to redact","incident-report-builder":"Investigation","sql-advanced-formatter":"SQL input; choose matching dialect","sql-query-explainer":"SQL input; choose matching dialect","sql-advanced-safety-checker":"SQL input; choose matching dialect","sql-scratchpad":"Scratchpad SQL; choose matching dialect","network-investigation-manager":"Reviewed evidence JSON (manual addition)","escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
 function destinations(source){return Object.hasOwn(routes,source)?routes[source]:[]}
 function validate(source,destination,value){
  if(!destinations(source).includes(destination)||!Object.hasOwn(limits,destination))throw Error("Unsupported transfer.");
