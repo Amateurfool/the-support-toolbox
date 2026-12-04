@@ -107,7 +107,8 @@ async function main(){
      const r=JSON.parse(await panel.getByLabel("Simulation report (includes warnings)",{exact:true}).inputValue());assert.equal(r.synthetic,true);assert.match(r.warning,/No SQL is executed/);assert.deepEqual(r.rows,[[4,"Synthetic Delta",null]]);
      await page.locator("#back").click();await page.locator("#search").fill("Advanced SQL Query Builder");await page.locator("#open-sql-advanced-query-builder").click();
      await panel.getByLabel("Table or schema.table",{exact:true}).fill("Customers");await panel.getByLabel("Columns (comma separated)",{exact:true}).fill("ID,Name");
-     page.once("dialog",d=>d.accept());await panel.getByRole("button",{name:"Send structured query to simulator",exact:true}).click();
+     // Existing page-level dialog handler accepts the explicit transfer confirmation.
+     await panel.getByRole("button",{name:"Send structured query to simulator",exact:true}).click();
      assert.equal(await page.locator("#preview-title").textContent(),"SQL Query Simulator");assert.equal(await panel.getByLabel("Simulation report (includes warnings)",{exact:true}).isVisible(),false);
      await panel.getByRole("button",{name:"Simulate query",exact:true}).click();assert.equal(JSON.parse(await panel.getByLabel("Simulation report (includes warnings)",{exact:true}).inputValue()).rows.length,4);
      await page.locator("#back").click();await page.locator("#clear").click();
