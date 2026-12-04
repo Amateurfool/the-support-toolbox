@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const read=p=>fs.readFileSync(p,"utf8");
-const version="1.2.0-dev.8";
+const version="1.2.0-dev.9";
 function setup(scope="https://example.test/the-support-toolbox/",bad=null){
  const handlers={},stores=new Map(),requests=[],fetches=[],deletions=[],diagnostics=[],logs=[];
  const cacheName="support-toolbox::"+scope+"::"+version;
