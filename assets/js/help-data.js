@@ -399,3 +399,150 @@ window.toolboxHelpData=Object.freeze({
 ,
 "network-investigation-manager":{"steps":"Add supported report JSON or use Connected Workbench transfers. Add manual classified observations, link hypotheses to evidence numbers, review both outputs and copy/export. Export and manually restore a minimised snapshot when moving between utilities.","example":"Add a Connectivity comparison, then record a DNS hypothesis as inconclusive with an evidence number.","result":"Classified evidence timeline, engineer-assigned hypotheses and a minimised restorable escalation report.","limits":"30 evidence items, 200,000 characters per input. Private context excluded from output; leaving clears session. No verified conclusions or active tests. Ten structured report types supported; full snapshot and compact reviewed handover are separate outputs."}
 });
+
+window.toolboxHelpData=Object.freeze({...window.toolboxHelpData,...{
+  "sql-advanced-query-builder": {
+    "steps": "Choose dialect, table, projection, joins and conditions. Process; review separate binding definitions.",
+    "example": "Customers; ID,Name; TOP 10",
+    "result": "A parameter-ready SELECT template.",
+    "limits": "Advanced JSON supports selected CTEs, UNION and subqueries; no database validation."
+  },
+  "sql-join-builder": {
+    "steps": "Choose table, alias, join type and equality pairs.",
+    "example": "Customers c LEFT JOIN Bookings b on c.ID = b.CustomerID",
+    "result": "Review-only JOIN fragment.",
+    "limits": "Dialect-specific join support; verify relationship and cardinality."
+  },
+  "sql-where-builder": {
+    "steps": "Add conditions and choose AND/OR, operator and binding type.",
+    "example": "Status = text parameter",
+    "result": "WHERE condition and parameter definitions.",
+    "limits": "No parameter values interpolated; complex expressions unsupported."
+  },
+  "sql-date-expression-builder": {
+    "steps": "Choose dialect, optional date column, unit and signed amount.",
+    "example": "SQL Server; day; -7",
+    "result": "DATEADD expression.",
+    "limits": "Date arithmetic and time zones differ by dialect."
+  },
+  "sql-advanced-formatter": {
+    "steps": "Paste SQL and choose matching dialect. Process.",
+    "example": "select id from Customers where id=1",
+    "result": "Clause line breaks with original tokens preserved.",
+    "limits": "Lexical whitespace changes only; not a parser or semantic validation."
+  },
+  "sql-query-explainer": {
+    "steps": "Paste SQL; select dialect; Process.",
+    "example": "SELECT id FROM Customers",
+    "result": "Review-only lexical explanation.",
+    "limits": "No live execution or verified semantic interpretation."
+  },
+  "sql-advanced-safety-checker": {
+    "steps": "Choose dialect and paste SQL. Review all findings.",
+    "example": "DELETE FROM Customers",
+    "result": "Unrestricted modification warning.",
+    "limits": "Absence of warnings does not establish safety; not a complete parser."
+  },
+  "sql-advanced-comparison": {
+    "steps": "Paste both statements; select comparison mode.",
+    "example": "SELECT  1 vs SELECT 1",
+    "result": "Lexical differences or horizontal-space match.",
+    "limits": "Not semantic equivalence; no execution."
+  },
+  "sql-modification-preview": {
+    "steps": "Paste a supported single UPDATE or DELETE with simple equality conditions.",
+    "example": "UPDATE t SET status=@s WHERE id=@id",
+    "result": "SELECT * FROM [t] WHERE [id] = @id",
+    "limits": "Preview does not establish target rows, concurrency or safety."
+  },
+  "sql-execution-plan-viewer": {
+    "steps": "Paste or import saved .sqlplan/XML; Process and review operator table.",
+    "example": "Synthetic Showplan with a scan or seek",
+    "result": "Selected estimates, runtime counters and relationships.",
+    "limits": "Costs are not durations. No database access. Plans can contain sensitive names."
+  },
+  "sql-schema-comparison": {
+    "steps": "Paste/import two version 1 JSON snapshots; compare exact definitions.",
+    "example": "A column definition INT versus BIGINT",
+    "result": "Changed definition in second snapshot.",
+    "limits": "Not SQL parsing or semantic equivalence; no migration execution."
+  },
+  "sql-insert-generator": {
+    "steps": "Enter table, columns, binding types and row count.",
+    "example": "Bookings; ID integer; 2 rows",
+    "result": "INSERT with two independent values.",
+    "limits": "Parameter definitions separate; no execution."
+  },
+  "sql-update-generator": {
+    "steps": "Enter assignment and mandatory equality conditions.",
+    "example": "Status text; ID integer",
+    "result": "UPDATE and independently numbered preview bindings.",
+    "limits": "Review-only; conditions do not guarantee safety or row count."
+  },
+  "sql-in-list-generator": {
+    "steps": "Choose optional column, operator, type and count.",
+    "example": "ID; IN; integer; 3",
+    "result": "IN list with three placeholders.",
+    "limits": "Separate binding; NULL effects require review."
+  },
+  "sql-table-definition-builder": {
+    "steps": "Enter table, typed columns, nullability and optional primary key.",
+    "example": "test_data; id integer NOT NULL",
+    "result": "CREATE TABLE template.",
+    "limits": "Restricted types and constraints; no execution or compatibility proof."
+  },
+  "sql-index-script-builder": {
+    "steps": "Enter table, name, ordered keys and optional include columns.",
+    "example": "Bookings; ix_status; Status ASC",
+    "result": "CREATE INDEX template.",
+    "limits": "Review index suitability; ascending keys precede descending keys in visual interface."
+  },
+  "sql-stored-procedure-builder": {
+    "steps": "Enter procedure name and typed parameters.",
+    "example": "dbo.example; id integer",
+    "result": "Procedure skeleton with NOCOUNT and RETURN.",
+    "limits": "SQL Server only; no arbitrary procedure body or execution."
+  },
+  "sql-transaction-builder": {
+    "steps": "Choose dialect, ending and optional T-SQL TRY/CATCH.",
+    "example": "SQL Server; ROLLBACK",
+    "result": "Review-only rollback template.",
+    "limits": "Does not open transactions or guarantee atomicity."
+  },
+  "sql-test-data-generator": {
+    "steps": "Choose seed, row count, generator types and output format.",
+    "example": "Seed 42; 10 rows; sequence and status",
+    "result": "Repeatable synthetic dataset.",
+    "limits": "GUID-shaped values not cryptographically random; SQL binding records separate."
+  },
+  "sql-query-simulator": {
+    "steps": "Choose fictional dataset, load or receive structured query, enter fictional bindings; Simulate query.",
+    "example": "Vehicle rental: customers without bookings",
+    "result": "Simulated row table, logical walkthrough and warning-bearing report.",
+    "limits": "SIMULATION ONLY — no SQL is executed. Does not validate syntax, database compatibility, safety, permissions, performance, plans or production results. Model is case-sensitive, limited and differs from actual databases. Verify in an authorised test database."
+  },
+  "sql-scratchpad": {
+    "steps": "Add tabs, choose dialect, edit notes; explicitly export if needed.",
+    "example": "Query 1: SELECT 1; synthetic note",
+    "result": "Independent in-memory tab.",
+    "limits": "No automatic persistence or execution; leaving discards workspace."
+  },
+  "sql-dialect-converter": {
+    "steps": "Choose source and target dialect, structured SELECT JSON or supported isolated timestamp expression.",
+    "example": "SQL Server GETDATE() to PostgreSQL",
+    "result": "CURRENT_TIMESTAMP template.",
+    "limits": "Limited correspondence, not general SQL translation or equivalence."
+  },
+  "sql-data-type-reference": {
+    "steps": "Search logical type.",
+    "example": "decimal",
+    "result": "Selected dialect mapping examples.",
+    "limits": "Review precision, version and target engine."
+  },
+  "sql-advanced-reference": {
+    "steps": "Choose dialect and search.",
+    "example": "duplicates",
+    "result": "Review-only curated query example.",
+    "limits": "Examples are not verified for your schema or database version."
+  }
+}});

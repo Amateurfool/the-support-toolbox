@@ -1,7 +1,7 @@
 name: Workstation browser acceptance
 on:
   push:
-    branches: ['feature/homepage-workstation-v1.1', 'feature/about-legal-transparency-v1.1.1', 'feature/responsible-publication-v1.1.1-rc.2', 'development/v1.2-networking-workbench']
+    branches: ['feature/homepage-workstation-v1.1', 'feature/about-legal-transparency-v1.1.1', 'feature/responsible-publication-v1.1.1-rc.2', 'development/v1.2-networking-workbench', 'development/v1.3-advanced-sql-workbench']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,11 +20,11 @@ jobs:
           git fetch --no-tags --depth=1 origin ea55da4d6a9239bef57473275eff780bab31b8a8
           mkdir -p "$RUNNER_TEMP/toolbox-baseline"
           git archive ea55da4d6a9239bef57473275eff780bab31b8a8 | tar -x -C "$RUNNER_TEMP/toolbox-baseline"
-      - name: Prepare current accepted Responsible Publication baseline
+      - name: Prepare current accepted Networking Workbench baseline
         run: |
-          git fetch --no-tags --depth=1 origin 1925723b6de5951a6d4359fbe2a7d45a235c6a58
+          git fetch --no-tags --depth=1 origin be29c4f5a3724f0f3376aae9da255bddf2248d2a
           mkdir -p "$RUNNER_TEMP/toolbox-current-baseline"
-          git archive 1925723b6de5951a6d4359fbe2a7d45a235c6a58 | tar -x -C "$RUNNER_TEMP/toolbox-current-baseline"
+          git archive be29c4f5a3724f0f3376aae9da255bddf2248d2a | tar -x -C "$RUNNER_TEMP/toolbox-current-baseline"
       - run: node tests/workstation-browser.cjs
         env:
           TOOLBOX_BASELINE_ROOT: ${{ runner.temp }}/toolbox-baseline

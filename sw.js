@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.2.0-rc.1";
+const VERSION="1.3.0-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -18,6 +18,18 @@ const ASSETS=Object.freeze([
   "assets/js/workbench.js",
   "assets/js/sql.js",
   "assets/js/sql-ui.js",
+  "assets/js/sql-lex.js",
+  "assets/js/sql-analysis.js",
+  "assets/js/sql-builder.js",
+  "assets/js/sql-review.js",
+  "assets/js/sql-scripts.js",
+  "assets/js/sql-reference.js",
+  "assets/js/sql-evidence.js",
+  "assets/js/sql-workspace.js",
+  "assets/js/sql-scratchpad-ui.js",
+  "assets/js/sql-simulator.js",
+  "assets/js/sql-simulator-ui.js",
+  "assets/js/sql-advanced-ui.js",
   "assets/js/data.js",
   "assets/js/data-ui.js",
   "assets/js/network.js",
@@ -87,7 +99,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Networking Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Advanced SQL Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }

@@ -9,7 +9,7 @@ window.toolboxProductivity=(()=>{
  function hasWork(){if(!activeRoot)return false;return touched||Array.from(activeRoot.querySelectorAll("textarea,input")).some(e=>e.type==="file"?!!e.files?.length:!!e.readOnly&&!!e.value)}
  function allow(message="Leave this utility and discard its current input and output?"){return !enabled||!hasWork()||window.confirm(message)}
  function clear(){if(activeRoot)activeRoot.dataset.layoutEligible="false";activeRoot=null;touched=false;layout.hidden=true}
- function activate(node,id){activeRoot=node;touched=false;const eligible=!!node.querySelector(".workbench-panels")&&!["sql-query-builder","uuid-and-guid-generator"].includes(id)&&node===byId("sql-root");node.dataset.layoutEligible=String(eligible);layout.hidden=!eligible;for(const button of node.querySelectorAll("button")){const label=button.textContent.trim();const shortcut=["Process","Generate","Calculate"].includes(label)?"Control+Enter Meta+Enter":label==="Copy output"?"Alt+Shift+C":label==="Reset"?"Alt+Shift+R":"";if(shortcut)button.setAttribute("aria-keyshortcuts",shortcut)}}
+ function activate(node,id){activeRoot=node;touched=false;const eligible=!!node.querySelector(".workbench-panels")&&!["sql-query-builder","sql-advanced-query-builder","uuid-and-guid-generator"].includes(id)&&node===byId("sql-root");node.dataset.layoutEligible=String(eligible);layout.hidden=!eligible;for(const button of node.querySelectorAll("button")){const label=button.textContent.trim();const shortcut=["Process","Generate","Calculate","Simulate query"].includes(label)?"Control+Enter Meta+Enter":["Copy output","Copy simulation report"].includes(label)?"Alt+Shift+C":label==="Reset"?"Alt+Shift+R":"";if(shortcut)button.setAttribute("aria-keyshortcuts",shortcut)}}
  function note(){if(activeRoot)touched=true}
  function bindRoot(node){
   node.addEventListener("input",()=>{if(activeRoot===node)note()},true);
@@ -18,10 +18,10 @@ window.toolboxProductivity=(()=>{
    if(activeRoot!==node)return;
    const button=e.target?.closest?.("button");if(!button||button.disabled)return;
    const label=button.textContent.trim();
-   if(label==="Reset"||label.startsWith("Load ")||/^Remove (step|event) /.test(label)){
+   if(label==="Reset"||label.startsWith("Load ")||/^Remove (step|event|condition|join|column|assignment|parameter)(?: |$)/.test(label)){
     if(!allow(label==="Reset"?"Reset this utility and discard its current input and output?":"Replace or remove current workbench data?")){e.preventDefault();e.stopImmediatePropagation();return}
     if(label==="Reset")touched=false;else touched=true;
-   }else if(["Process","Generate","Calculate"].includes(label)||/^Add (step|event)$/.test(label))touched=true;
+   }else if(["Process","Generate","Calculate","Simulate query"].includes(label)||/^Add (step|event|condition|join|column|assignment|parameter|tab)$/.test(label))touched=true;
   },true);
  }
  function setLayout(value){wide=!!value;root.dataset.workbenchLayout=wide?"wide":"stacked";layout.setAttribute("aria-pressed",String(wide));layout.textContent=wide?"Stacked layout":"Side-by-side layout"}
@@ -38,8 +38,8 @@ window.toolboxProductivity=(()=>{
   if(modalOpen())return false;
   if(ctrl&&e.shiftKey&&!e.altKey&&k==="k"){e.preventDefault();open();return true}
   let labels=null;
-  if(ctrl&&!e.shiftKey&&!e.altKey&&k==="enter")labels=["Process","Generate","Calculate"];
-  else if(e.altKey&&e.shiftKey&&!ctrl&&k==="c")labels=["Copy output"];
+  if(ctrl&&!e.shiftKey&&!e.altKey&&k==="enter")labels=["Process","Generate","Calculate","Simulate query"];
+  else if(e.altKey&&e.shiftKey&&!ctrl&&k==="c")labels=["Copy output","Copy simulation report"];
   else if(e.altKey&&e.shiftKey&&!ctrl&&k==="r")labels=["Reset"];
   if(labels&&activeRoot&&action(labels)){e.preventDefault();return true}return false;
  }

@@ -1,6 +1,10 @@
 "use strict";
 (function(root){
 const notes=Object.freeze({
+  "sql-query-simulator":"Simulation only. No SQL is executed. Independently verify syntax, compatibility, permissions, performance and actual results in an authorised test database.",
+  "sql-advanced-safety-checker":"Independently validate SQL safety controls; lexical findings do not establish safety.",
+  "sql-advanced-query-builder":"Independently validate generated SQL and parameter bindings on the target database. No database validation.",
+  "sql-execution-plan-viewer":"Use authorised minimised saved plans. Independently review interpretation; plans can include sensitive identifiers.",
   "data-redaction-tool": "Test redaction coverage independently against representative sensitive data before relying on it for disclosure control. Review every output for missed values.",
   "data-anonymisation-tool": "Independently assess re-identification risk before releasing data. This utility produces pseudonyms, not guaranteed anonymous data.",
   "password-generator": "Have the randomness, generation logic and secret-handling implementation independently security-tested before relying on generated credentials for production accounts. Use an approved password manager in the meantime.",

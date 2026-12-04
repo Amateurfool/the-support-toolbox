@@ -1,6 +1,10 @@
 "use strict";
 (function(root){
 const routes=Object.freeze({
+ "sql-advanced-query-builder":["sql-advanced-formatter","sql-query-explainer","sql-advanced-safety-checker","sql-scratchpad"],
+ "sql-advanced-formatter":["sql-query-explainer","sql-advanced-safety-checker","sql-scratchpad"],
+ "sql-scratchpad":["sql-advanced-formatter","sql-advanced-safety-checker"],
+ "sql-modification-preview":["sql-advanced-safety-checker"],
  "dns-resolver-comparison":["network-investigation-manager"],
  "email-dns-inspector":["network-investigation-manager"],
  "dns-delegation-inspector":["network-investigation-manager"],
@@ -27,8 +31,8 @@ const routes=Object.freeze({
  "data-anonymisation-tool":["escalation-and-handover-builder"]
 });
 for(const v of Object.values(routes))Object.freeze(v);
-const limits=Object.freeze({"network-investigation-manager":200000,"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
-const fields=Object.freeze({"network-investigation-manager":"Reviewed evidence JSON (manual addition)","escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
+const limits=Object.freeze({"sql-advanced-formatter":500000,"sql-query-explainer":500000,"sql-advanced-safety-checker":500000,"sql-scratchpad":100000,"network-investigation-manager":200000,"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
+const fields=Object.freeze({"sql-advanced-formatter":"SQL input; choose matching dialect","sql-query-explainer":"SQL input; choose matching dialect","sql-advanced-safety-checker":"SQL input; choose matching dialect","sql-scratchpad":"Scratchpad SQL; choose matching dialect","network-investigation-manager":"Reviewed evidence JSON (manual addition)","escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
 function destinations(source){return Object.hasOwn(routes,source)?routes[source]:[]}
 function validate(source,destination,value){
  if(!destinations(source).includes(destination)||!Object.hasOwn(limits,destination))throw Error("Unsupported transfer.");
@@ -51,6 +55,7 @@ function mount(panel,{source,registry,readOutput,confirm,deliver}){
  panel.hidden=!options.length||typeof readOutput!=="function";if(panel.hidden)return;
  const make=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text||"";parent.append(e);return e};
  make("h3","Send output to…");make("p","Review the output before transferring. Text may still contain sensitive data. Transfer stays in this tab; the current utility is cleared and the destination does not run automatically. Independent security testing is recommended before using connected workflows for sensitive data.");
+ if(source.startsWith("sql-")&&options.some(t=>t.sqlMode))make("p","SQL text only: retain any parameter definitions separately and select the correct destination dialect. Simulation reports are not SQL and cannot be transferred here.");
  const label=make("label","Destination utility"),select=make("select","",label);for(const t of options){const o=make("option",t.name,select);o.value=t.id}
  select.value=options[0].id;
  const detail=make("p","");detail.className="muted";const refresh=()=>{detail.textContent="Destination field: "+fields[select.value]};select.addEventListener("change",refresh);refresh();
