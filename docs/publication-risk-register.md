@@ -55,3 +55,15 @@ Owner accepted updated risks and public notices on 4 December 2026 (8/8 final ca
 | Loss of session / offline version | Explicit review/export and discard prompts, worker termination clears session; fixed scoped 69-asset cache, failure/upgrade checks required |
 | Legal and provider obligations | Prior accepted assessments remain qualified; no new runtime provider assumed; pre-publication recheck and owner acceptance required |
 No residual risk accepted solely by automated checks. Independent legal, security, accessibility, provenance, wider browser, installed-PWA, device performance and database compatibility limitations retained.
+
+## v1.5 Windows administration development risks — 4 December 2026
+
+| Risk | Control and residual limitation |
+|---|---|
+| Sensitive device, identity, environment or registry evidence | Local ephemeral processing; minimisation, default environment concealment, review and explicit transfer; incidental disclosure and device-managed copies remain possible. |
+| Misinterpretation of partial evidence or command reference | No execution or privilege elevation; fixed reference commands, explicit limitations and independent verification; lexical PowerShell findings never certify safety. |
+| Malformed, excessive or incompatible evidence | Selected profiles, bounded imports and worker watchdog; unsupported native formats and locale variants remain; worker termination can lose evidence. |
+| Unresolved source references or overreliance on snapshot | Projection-only restore, unresolved references and review; not forensic evidence or full recovery. |
+| Cache or existing feature regression | Versioned fixed allowlist and automated offline failure/retry checks; real-device installed PWA, broader browsers and live verification remain outstanding. |
+
+No change to adopted provider assessments or operational arrangements. Independent legal, security, accessibility, asset provenance, real-device and vendor compatibility assessment limitations persist. No legal compliance or safety guarantee; high-priority unresolved mandatory conditions cannot be waived by internal testing. Owner review and explicit publication approval remain mandatory.
