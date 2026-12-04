@@ -33,12 +33,24 @@
       parameters.push({ordinal:parameters.length+1,placeholder:marker,type});
       return marker;
     };
-    let conditionCount=0;
-    function condition(c,depth=0,allowAggregate=false){
+    let conditionCount=0,queryCount=0;
+    function condition(c,depth=0,allowAggregate=false,queryDepth=0){
       if(!c||typeof c!=="object"||depth>8||++conditionCount>100)throw Error("Condition limit or invalid condition");
       if(c.kind==="group"){
         if(c.operator!=="AND"&&c.operator!=="OR")throw Error("Invalid condition group");
-        return "("+list(c.items,20,"condition items",true).map(x=>condition(x,depth+1,allowAggregate)).join(" "+c.operator+" ")+")";
+        return "("+list(c.items,20,"condition items",true).map(x=>condition(x,depth+1,allowAggregate,queryDepth)).join(" "+c.operator+" ")+")";
+      }
+      if(c.kind==="exists"){
+        if(c.operator!=="EXISTS"&&c.operator!=="NOT EXISTS")throw Error("Invalid existence operator");
+        return c.operator+" ("+subquery(c.query,queryDepth+1,false)+")";
+      }
+      if(c.kind==="in-query"){
+        if(c.operator!=="IN"&&c.operator!=="NOT IN")throw Error("Invalid subquery operator");
+        return identifier(c.column,p)+" "+c.operator+" ("+subquery(c.query,queryDepth+1,true)+")";
+      }
+      if(c.kind==="column-comparison"){
+        if(!["=","<>","<",">","<=",">="].includes(c.operator))throw Error("Unsupported column comparison");
+        return identifier(c.left,p)+" "+c.operator+" "+identifier(c.right,p);
       }
       if(c.kind!=="predicate")throw Error("Unsupported condition kind");
       let col;
@@ -56,7 +68,15 @@
       if(!["=","<>","<",">","<=",">=","LIKE","NOT LIKE"].includes(op))throw Error("Unsupported comparison operator");
       return col+" "+op+" "+param(c.type);
     }
-    return {p,parameters,condition};
+    function countQuery(depth){
+      if(depth>6||++queryCount>32)throw Error("Query nesting or count limit");
+    }
+    function subquery(q,depth,single){
+      if(!q||typeof q!=="object"||q.ctes!==undefined||q.union!==undefined||q.orderBy!==undefined||q.limit!==undefined||q.offset!==undefined)throw Error("Unsupported subquery clauses");
+      if(single&&(!Array.isArray(q.columns)||q.columns.length!==1||q.columns[0]==="*"))throw Error("IN subquery requires one explicit column");
+      return renderSelect(q,d,{p,parameters,condition,countQuery},depth);
+    }
+    return {p,parameters,condition,countQuery};
   }
   function joinClause(joins,p){
     let sql="";
@@ -74,9 +94,12 @@
     }
     return sql;
   }
-  function select(config){
+  function renderSelect(config,d,ctx,depth=0){
     if(!config||typeof config!=="object")throw Error("Query configuration required");
-    const d=config.dialect??"sqlserver",{p,parameters,condition}=context(d);
+    if(config.dialect!==undefined&&config.dialect!==d)throw Error("Mixed query dialects");
+    const {p,condition,countQuery}=ctx;
+    countQuery(depth);
+    if(config.ctes!==undefined||config.union!==undefined)throw Error("Nested compound query not supported");
     const columns=list(config.columns,50,"columns",true).map(c=>{
       if(c==="*")return "*";
       if(typeof c==="string")return identifier(c,p);
@@ -96,12 +119,12 @@
     const top=d==="sqlserver"&&limit!==undefined&&offset===undefined?"TOP ("+limit+") ":"";
     let sql="SELECT "+(config.distinct===true?"DISTINCT ":"")+top+columns.join(", ")+"\nFROM "+table(config.from,p);
     sql+=joinClause(config.joins,p);
-    if(config.where!==undefined)sql+="\nWHERE "+condition(config.where);
+    if(config.where!==undefined)sql+="\nWHERE "+condition(config.where,0,false,depth);
     const grouping=list(config.groupBy,20,"grouping");
     if(grouping.length)sql+="\nGROUP BY "+grouping.map(x=>identifier(x,p)).join(", ");
     if(config.having!==undefined){
       if(!grouping.length)throw Error("HAVING requires GROUP BY in this builder");
-      sql+="\nHAVING "+condition(config.having,0,true);
+      sql+="\nHAVING "+condition(config.having,0,true,depth);
     }
     const ordering=list(config.orderBy,20,"ordering");
     if(offset!==undefined&&!ordering.length)throw Error("Pagination requires explicit ordering");
@@ -111,7 +134,33 @@
     }).join(", ");
     if(d==="sqlserver"&&offset!==undefined)sql+="\nOFFSET "+offset+" ROWS FETCH NEXT "+limit+" ROWS ONLY";
     else if(d!=="sqlserver"&&limit!==undefined)sql+="\nLIMIT "+limit+(offset===undefined?"":" OFFSET "+offset);
-    return {sql:sql+";",parameters,dialect:d,notice:"Structured SELECT subset; review identifiers, parameter binding, joins, grouping and target database. Not database validation or a safety guarantee."};
+    return sql;
+  }
+  function select(config){
+    if(!config||typeof config!=="object")throw Error("Query configuration required");
+    const d=config.dialect??"sqlserver",ctx=context(d),{p,parameters}=ctx;
+    const ctes=list(config.ctes,8,"CTEs"),unions=list(config.union,8,"UNION branches");
+    const names=new Set(),prefix=[];
+    for(const c of ctes){
+      if(!c||typeof c!=="object")throw Error("Invalid CTE");
+      const name=identifier(c.name,p,1);
+      if(names.has(c.name.toLowerCase()))throw Error("Duplicate CTE name");
+      names.add(c.name.toLowerCase());
+      if(!c.query||c.query.orderBy!==undefined||c.query.limit!==undefined||c.query.offset!==undefined)throw Error("Unsupported CTE query clauses");
+      prefix.push(name+" AS (\n"+renderSelect(c.query,d,ctx,1)+"\n)");
+    }
+    const {ctes:ignoredCtes,union:ignoredUnion,...main}=config;
+    if(unions.length){
+      if(main.orderBy!==undefined||main.limit!==undefined||main.offset!==undefined)throw Error("Branch ordering and pagination are not supported with UNION");
+      if(!Array.isArray(main.columns)||main.columns.includes("*"))throw Error("UNION requires explicit projections");
+    }
+    let sql=(prefix.length?"WITH "+prefix.join(",\n")+"\n":"")+renderSelect(main,d,ctx);
+    for(const u of unions){
+      if(!u||!["UNION","UNION ALL"].includes(u.operator)||!u.query||u.query.orderBy!==undefined||u.query.limit!==undefined||u.query.offset!==undefined)throw Error("Unsupported UNION branch");
+      if(!Array.isArray(u.query.columns)||u.query.columns.includes("*")||u.query.columns.length!==main.columns.length)throw Error("UNION projection count mismatch");
+      sql+="\n"+u.operator+"\n"+renderSelect(u.query,d,ctx,1);
+    }
+    return {sql:sql+";",parameters,dialect:d,notice:"Structured SELECT subset; review identifiers, parameter binding, joins, grouping, subquery cardinality, CTE dependencies and target database. Not database validation or a safety guarantee."};
   }
   function where(config,d="sqlserver"){
     const {parameters,condition}=context(d);

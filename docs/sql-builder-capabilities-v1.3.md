@@ -14,7 +14,9 @@ Development-only module assets/js/sql-builder.js. No UI integration or engine ex
 | Ordered pagination with explicit row limit | OFFSET/FETCH | LIMIT/OFFSET | LIMIT/OFFSET | LIMIT/OFFSET |
 | Standalone WHERE and FROM/JOIN fragments | yes | yes | yes | yes |
 | Relative date expression, bounded integer units | DATEADD | DATE_ADD | INTERVAL | datetime |
-| Subqueries, CTE, UNION and broader expressions | outstanding | outstanding | outstanding | outstanding |
+| Nonrecursive CTE templates, UNION/UNION ALL, EXISTS and IN subqueries | subset | subset (MySQL 8+) | subset | subset |
 SQLite right/full intentionally not enabled pending version-specific compatibility review. Unrestricted SELECT or CROSS JOIN may be expensive; a row limit does not guarantee bounded database work. No claim that emitted SQL has been verified by actual database engines. Current tests verify deterministic text, invalid options and limits. Existing utilities remain unchanged.
 
 Date arithmetic is not semantically identical across engines (month-end, time zone, types and precision). SQLite datetime returns text. No engine compatibility testing or UI wiring yet. Pagination requires ordering, but nonunique ordering may not be deterministic. HAVING without GROUP BY intentionally not enabled.
+
+Compound queries share parameter ordinals in emitted SQL order. Restrict CTE and UNION branches and subqueries to structured SELECTs; no raw SQL, nested CTE/UNION, recursive CTE option, branch ordering/pagination or wildcard UNION projections. CTE dependency cycles, object existence, projection type compatibility, correlation validity and dialect/version-specific semantics are not validated. Review all output manually; actual engine tests pending.
