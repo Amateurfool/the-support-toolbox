@@ -30,7 +30,7 @@ async function main(){
     await check(label+" "+theme+" layout, mascot, cards and containment",async()=>{
      const state=await page.evaluate(()=>{const im=document.querySelector(".workstation-art"),search=document.querySelector("#search"),copy=document.querySelector(".workstation-copy"),card=document.querySelector("#home-category-grid button"),r=x=>x.getBoundingClientRect(),over=document.documentElement.scrollWidth>innerWidth+1;return {theme:document.documentElement.dataset.theme,img:im.complete&&im.naturalWidth===903&&im.naturalHeight===348,over,search:r(search).width>0,copy:r(copy).width>0,card:r(card).width>0,cards:document.querySelectorAll("#home-category-grid button").length,order:innerWidth>1050?r(im).left>=r(copy).right-1:r(im).bottom<=r(search).top+1}});
      assert.equal(state.theme,theme);assert.equal(state.img,true);assert.equal(state.over,false);assert.ok(state.search&&state.copy&&state.card&&state.order,JSON.stringify(state));assert.equal(state.cards,8);
-     assert.equal(await page.locator("#home-tool-count").textContent(),"73");
+     assert.equal(await page.locator("#home-tool-count").textContent(),"75");
      assert.equal(await page.locator("#home-category-count").textContent(),"8");
      await page.screenshot({path:path.join(out,label+"-"+theme+".png"),fullPage:true,animations:"disabled"});
     });
@@ -58,7 +58,7 @@ async function main(){
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("#offline-status").textContent(),/42\/42/);
+    assert.match(await page.locator("#offline-status").textContent(),/44\/44/);
    });
    await check(label+" category cards match registry and open correct directory",async()=>{
     const groups=await page.evaluate(()=>[...new Set(window.toolboxRegistry.map(t=>t.category))].map(name=>({name,count:window.toolboxRegistry.filter(t=>t.category===name&&t.status==="Available").length})));
@@ -79,11 +79,11 @@ async function main(){
    if(label==="root"){
     await page.locator("#home-action-all").click();
     const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available").map(({id,name})=>({id,name})));
-    assert.equal(tools.length,73);
+    assert.equal(tools.length,75);
     for(const t of tools){
      await check("real browser mount/reset/back: "+t.name,async()=>{
       await page.locator("#open-"+t.id).click();assert.ok(await page.locator("#preview").isVisible());assert.equal(await page.locator("#preview-title").textContent(),t.name);
-      const reset=page.locator("#sql-root").getByRole("button",{name:"Reset",exact:true});assert.equal(await reset.count(),1);await reset.click();await page.locator("#back").click();assert.equal(await page.locator("#tools article").count(),73);
+      const reset=page.locator("#sql-root").getByRole("button",{name:"Reset",exact:true});assert.equal(await reset.count(),1);await reset.click();await page.locator("#back").click();assert.equal(await page.locator("#tools article").count(),75);
      });
      if(await page.locator("#preview").isVisible())await page.locator("#back").click();
     }
@@ -139,6 +139,19 @@ async function main(){
      await page.locator("#clear").click();assert.equal(external.length,before);
     }finally{await context.setOffline(false)}
    });
+   await check(label+" local timeline and packet evidence workflows offline",async()=>{
+    const before=external.length;await context.setOffline(true);
+    try{
+     await page.locator("#search").fill("har timeline workbench");await page.locator("#open-har-timeline-workbench").click();const panel=page.locator("#sql-root");
+     await panel.getByRole("button",{name:"Load synthetic example"}).click();assert.equal(await panel.locator(".har-waterfall-row").count(),9);
+     await panel.locator("#har-comparable").check();let result=JSON.parse(await panel.locator("#har-timeline-report").inputValue());assert.equal(result.containsSyntheticExample,true);assert.equal(result.confirmedComparable,true);assert.ok(!JSON.stringify(result).includes("example.test"));
+     await panel.getByRole("button",{name:"Reset",exact:true}).click();assert.equal(await panel.locator(".har-waterfall-row").count(),0);
+     const raw=JSON.stringify({log:{entries:[{startedDateTime:"2026-01-01T00:00:00Z",time:10,request:{url:"https://secret.example/token"},response:{status:200},timings:{send:1,wait:8,receive:1}}]}});
+     await panel.locator('input[type=file]').nth(0).setInputFiles({name:"synthetic.har",mimeType:"application/json",buffer:Buffer.from(raw)});await panel.getByText("Capture imported: 1 entries.",{exact:true}).waitFor();assert.equal(await panel.locator(".har-waterfall-row").count(),1);assert.ok(!(await panel.locator("#har-timeline-report").inputValue()).includes("secret.example"));
+     await panel.getByRole("button",{name:"Reset",exact:true}).click();await page.locator("#back").click();
+     await page.locator("#search").fill("packet export evidence inspector");await page.locator("#open-packet-export-evidence-inspector").click();await panel.getByRole("button",{name:"Load synthetic example"}).click();await panel.getByRole("button",{name:"Process",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll("#sql-root textarea")[1]?.value.length>0);result=JSON.parse(await panel.locator("textarea").nth(1).inputValue());assert.equal(result.counts.tcpRows,4);assert.equal(result.counts.suspectedRetransmissionRows,1);await panel.getByRole("button",{name:"Reset",exact:true}).click();await page.locator("#back").click();await page.locator("#clear").click();assert.equal(external.length,before);
+    }finally{await context.setOffline(false)}
+   });
    await check(label+" favourites, history, theme and offline reload",async()=>{
     await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();
     await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();
@@ -156,7 +169,7 @@ async function main(){
     await context.setOffline(true);
     for(const [href,title] of [["about/","About The Support Toolbox"],["legal/","Terms, privacy & legal notices"]]){
      const pop=context.waitForEvent("page");await page.locator('footer a[href="'+href+'"]').click();const info=await pop;
-     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.2\.0-dev\.4/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
+     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.2\.0-dev\.5/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
     }
     assert.equal(await source.inputValue(),"timestamp converter");await context.setOffline(false);await page.locator("#clear").click();
    });
@@ -203,13 +216,13 @@ async function main(){
     assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
     assert.equal(await page.locator(".workstation-art").count(),1);
     const prefix="support-toolbox::"+origin+scope+"::";
-    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.2.0-dev.4";
+    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.2.0-dev.5";
     const installed=await page.evaluate(async ({oldCache,newCache,scopeURL})=>{
      const names=await caches.keys();
      const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
      return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
     },{oldCache,newCache,scopeURL:origin+scope});
-    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Development Preview v1\.2\.0-dev\.4/);
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Development Preview v1\.2\.0-dev\.5/);
     await page.close();
     // Wait for normal activation with NO controlled pages. Opening another page
     // during the transition can attach it to the previous worker.
@@ -229,14 +242,14 @@ async function main(){
     assert.ok(activated,"Normal activation not confirmed with all pages closed: "+JSON.stringify(last));
     page=await context.newPage();
     await page.goto(origin+scope,{waitUntil:"load"});
-    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.4/);
+    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.5/);
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
     await page.locator("#settings").click();assert.equal(await page.locator("#history-enabled").isChecked(),false);await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.4/);
-    assert.match(await page.locator("#offline-status").textContent(),/42\/42/);
+    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.5/);
+    assert.match(await page.locator("#offline-status").textContent(),/44\/44/);
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
     await page.locator('#categories button[data-category="Home"]').click();
@@ -248,4 +261,4 @@ async function main(){
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===115?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===119?0:1});

@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.2.0-dev.4";
+const VERSION="1.2.0-dev.5";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -25,6 +25,8 @@ const ASSETS=Object.freeze([
   "assets/js/network-evidence.js",
   "assets/js/dns-domain.js",
   "assets/js/advanced-network.js",
+  "assets/js/capture-evidence.js",
+  "assets/js/har-timeline-ui.js",
   "assets/js/connectivity-ui.js",
   "assets/js/service.js",
   "assets/js/service-ui.js",
