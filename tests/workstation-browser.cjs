@@ -17,6 +17,13 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
 });
 const results=[];
+// Poll evaluated values explicitly across the browser boundary; never rely on
+// an asynchronous predicate resolving truthy in an injected polling callback.
+async function until(label,read,accept,timeout=30000){
+ const deadline=Date.now()+timeout;let last;
+ do {last=await read();if(accept(last))return last;await new Promise(r=>setTimeout(r,100))}while(Date.now()<deadline);
+ throw Error(label+": "+JSON.stringify(last));
+}
 async function check(name,fn){try{await fn();results.push({name,pass:true});console.log("PASS "+name)}catch(e){results.push({name,pass:false,error:String(e)});console.error("FAIL "+name+": "+e.message)}}
 async function main(){
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
@@ -253,7 +260,7 @@ async function main(){
     await page.locator('#categories button[data-category="Home"]').click();
     servingRoot=root;
     await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration();await registration.update()});
-    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,{},{timeout:20000});
+    await until(label+" historical upgrade waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
     assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
     assert.equal(await page.locator(".workstation-art").count(),1);
     const prefix="support-toolbox::"+origin+scope+"::";
@@ -317,12 +324,26 @@ async function main(){
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
     const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.1.1-rc.2",newCache=prefix+"1.2.0-rc.1";
     // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
+    await page.evaluate(()=>{
+     window.__upgradeFailures=[];
+     navigator.serviceWorker.addEventListener("message",event=>{
+      const d=event.data;
+      if(d?.type==="TOOLBOX_INSTALL_FAILURE")window.__upgradeFailures.push({version:d.version,code:d.code,asset:d.asset});
+     });
+    });
     failedAssetRequests=0;blockFurtherWorkerFetch=false;upgradeTrace=[];servingRoot=root;missingAsset="/assets/js/theme.js";
     await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     // Once the intended asset has failed, the server rejects further worker-script
     // downloads until explicit retry. This prevents automatic update checks from
     // starting another candidate install while inspecting the failed one.
-    await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&document.querySelector("#offline-indicator").textContent==="Offline update failed"},{},{timeout:20000});
+    const intended=await until(label+" intended failure not observed",async()=>{
+     const state=await page.evaluate(async()=>{
+      const r=await navigator.serviceWorker.getRegistration();
+      return {installing:!!r?.installing,waiting:!!r?.waiting,failures:window.__upgradeFailures.slice(),indicator:document.querySelector("#offline-indicator").textContent,detail:document.querySelector("#offline-status").textContent};
+     });
+     return {...state,failedAssetRequests,trace:upgradeTrace.slice()};
+    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.2.0-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
+    console.log(label+" intended worker failure: "+JSON.stringify(intended.failures));
     console.log(label+" failed-update diagnostic: "+await page.locator("#offline-status").textContent());
     console.log(label+" failed-update request trace: "+JSON.stringify(upgradeTrace));
     assert.ok(failedAssetRequests>=1,"No intended asset failure observed by server");
@@ -349,7 +370,7 @@ async function main(){
     servingRoot=baseline;missingAsset=null;blockFurtherWorkerFetch=false;upgradeTrace=null;await context.setOffline(false);
     await other.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
-    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,{},{timeout:20000});
+    await until(label+" successful retry waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
     assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.2/);assert.match(await other.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
     assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:47});
     await page.close();assert.ok(await other.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await other.close();
