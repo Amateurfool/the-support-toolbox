@@ -1,7 +1,7 @@
 "use strict";
-if(typeof module==="undefined")importScripts("log-model.js","log-regex-runner.js","log-parser.js","log-analysis.js");
+if(typeof module==="undefined")importScripts("log-model.js","log-regex-runner.js","log-parser.js","log-analysis.js","log-correlation.js");
 (function(root){
-const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,P=typeof module!=="undefined"?require("./log-parser.js"):root.toolboxLogParser,L=M.LIMIT,A=typeof module!=="undefined"?require("./log-analysis.js"):root.toolboxLogAnalysis;
+const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,P=typeof module!=="undefined"?require("./log-parser.js"):root.toolboxLogParser,L=M.LIMIT,A=typeof module!=="undefined"?require("./log-analysis.js"):root.toolboxLogAnalysis,C=typeof module!=="undefined"?require("./log-correlation.js"):root.toolboxLogCorrelation;
 function createSession(){
  let generation=null,revision=0,nextId=1,busy=null;const sources=new Map();
  const summary=()=>({sources:[...sources.values()].map(s=>({id:s.id,label:s.id,kind:s.kind,bytes:s.bytes,profile:s.opts.profile,encoding:s.opts.encoding,parseRevision:s.parseRevision,clockMs:s.clockMs,counts:s.counts})),bytes:[...sources.values()].reduce((n,s)=>n+s.bytes,0),events:[...sources.values()].reduce((n,s)=>n+s.events.length,0),limits:L});
@@ -48,7 +48,7 @@ function createSession(){
    }
    if(op==="analyse"){
     busy={id:msg.requestId,cancel:false};let result;
-    try{result=await A.analyse(sources,a.mode,a.options??{},()=>busy.cancel,(done,total)=>emit(reply("progress",{phase:"analyse",done,total})));if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}
+    try{result=await (C.modes.includes(a.mode)?C:A).analyse(sources,a.mode,a.options??{},()=>busy.cancel,(done,total)=>emit(reply("progress",{phase:"analyse",done,total})));if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}
     if(new TextEncoder().encode(JSON.stringify(result)).length>L.reply)M.fail("ANALYSIS_REPLY_LIMIT");
     return reply("result",result);
    }
