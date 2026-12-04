@@ -68,11 +68,36 @@
     }
     return {mode,identical:count===0,differenceCount:count,differences:diffs,truncated:count>diffs.length,notice:"Position-based lexical comparison, not semantic equivalence; insertions can shift subsequent token positions."};
   }
+  function safety(sql,dialect="sqlserver"){
+    const a=analysis.analyze(sql,dialect);
+    const tokens=lex.tokenize(sql,dialect).filter(significant);
+    const findings=[];
+    for(const seg of a.segments){
+      const words=new Set(seg.commandKeywords);
+      const add=(severity,message)=>findings.push({batch:seg.batch,start:seg.start,end:seg.end,severity,message});
+      if(["DROP","TRUNCATE","ALTER","GRANT","REVOKE","DENY","EXEC","EXECUTE","CALL","ATTACH","DETACH","LOAD","BULK","COPY"].some(w=>words.has(w)))add("high","High-impact command keyword; inspect scope, permissions and effects.");
+      if(["INSERT","UPDATE","DELETE","MERGE","REPLACE"].some(w=>words.has(w)))add("review","Possible data modification; verify authorised target rows.");
+      if(seg.findings.some(x=>x.includes("without a top-level WHERE")))add("high","Possible unrestricted UPDATE or DELETE; no top-level WHERE detected in this segment.");
+      if(seg.findings.some(x=>x.includes("SELECT and INTO")))add("review","SELECT INTO may write data or assign variables.");
+      if(seg.findings.some(x=>x.includes("CROSS keyword")))add("review","Possible cross join; inspect cardinality and resource consumption.");
+      if(seg.findings.some(x=>x.includes("Unsupported token")||x.includes("Compound")||x.includes("Multiple command")))add("unknown","Interpretation incomplete; inspect compound, executable or unsupported syntax.");
+      if(["BEGIN","COMMIT","ROLLBACK","SAVE","SAVEPOINT"].some(w=>words.has(w)))add("review","Transaction-related keyword; review actual transaction scope, error handling and rollback behaviour.");
+      if(words.has("MERGE"))add("high","MERGE may modify multiple sets of rows; inspect every action and match condition.");
+    }
+    // A separate bounded lexical pattern scan, not a boolean evaluator.
+    for(let i=0;i+2<tokens.length;i++){
+      const x=tokens[i],op=tokens[i+1],y=tokens[i+2];
+      if(x.type==="number"&&x.text==="1"&&op.type==="operator"&&op.text==="="&&y.type==="number"&&y.text==="1"){
+        if(findings.length>=4000)break;
+        findings.push({start:x.start,end:y.end,severity:"review",message:"Literal 1 = 1 pattern found; inspect whether this makes a predicate unrestricted."});
+      }
+    }
+    return {dialect,findings,segments:a.segments.length,warnings:a.warnings,notice:notice+" No recognised warning pattern is not an assurance."};
+  }
   function preview(sql,dialect="sqlserver"){
-    // Deliberately tiny subset: a single DELETE FROM table WHERE
-    // column = parameter/literal [AND column = parameter/literal ...].
-    // UPDATE, aliases, joins, expressions, comments, batches and subqueries are refused.
-    if(dialect!=="sqlserver")throw Error("Preview currently supports a restricted T-SQL DELETE subset");
+    // Single DELETE or UPDATE with simple target, equality conjunction and
+    // literal/parameter assignments. Refuse complex shapes rather than guess.
+    if(dialect!=="sqlserver")throw Error("Preview currently supports restricted T-SQL DELETE and UPDATE subsets");
     const ts=lex.tokenize(sql,dialect);
     if(ts.some(t=>["comment","directive","unknown","double-quoted"].includes(t.type)))throw Error("Preview refuses comments or unsupported tokens");
     const t=ts.filter(significant);
@@ -92,20 +117,36 @@
       }
       return parts.join(".");
     }
-    need("DELETE");need("FROM");const table=id();need("WHERE");
+    function value(){
+      const v=t[i++];
+      if(!v||!((v.type==="variable"&&/^@[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(v.text))||v.type==="string"||(v.type==="number"&&/^\d+(?:\.\d+)?$/.test(v.text))))fail();
+      return v.text;
+    }
+    const operation=keyword(t[0]);let table;
+    if(operation==="DELETE"){need("DELETE");need("FROM");table=id();}
+    else if(operation==="UPDATE"){
+      need("UPDATE");table=id();need("SET");const assigned=new Set();
+      do{
+        const col=id();
+        if(col.includes(".")||assigned.has(col.toUpperCase())||assigned.size>=20)fail();
+        assigned.add(col.toUpperCase());
+        if(t[i]?.text!=="=")fail();i++;value();
+        if(t[i]?.text!==",")break;
+        i++;
+      }while(i<t.length);
+    }else fail();
+    need("WHERE");
     const conditions=[];
     do{
       if(conditions.length>=20)fail();
       const col=id();
       if(t[i]?.text!=="=")fail();i++;
-      const v=t[i++];
-      if(!v||!((v.type==="variable"&&/^@[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(v.text))||v.type==="string"||(v.type==="number"&&/^\d+(?:\.\d+)?$/.test(v.text))))fail();
-      conditions.push(col+" = "+v.text);
+      conditions.push(col+" = "+value());
       if(i===t.length)break;
       need("AND");if(i===t.length)fail();
     }while(i<t.length);
-    return {sql:"SELECT *\nFROM "+table+"\nWHERE "+conditions.join(" AND ")+";",notice:"Review-only preview for restricted DELETE syntax. Verify target database, parameter values, permissions, locks, triggers and concurrent changes. A preview does not establish the rows a later DELETE will affect."};
+    return {sql:"SELECT *\nFROM "+table+"\nWHERE "+conditions.join(" AND ")+";",notice:"Review-only preview for restricted "+operation+" syntax. Verify target database, parameter values, permissions, locks, triggers and concurrent changes. A preview does not establish the rows a later "+operation+" will affect."};
   }
-  const api=Object.freeze({format,explain,compare,preview});
+  const api=Object.freeze({format,explain,compare,safety,preview});
   if(typeof module!=="undefined")module.exports=api;else root.toolboxSQLReview=api;
 })(typeof window!=="undefined"?window:globalThis);
