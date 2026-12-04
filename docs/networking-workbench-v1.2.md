@@ -7,7 +7,7 @@ Accepted immutable application: 1925723b6de5951a6d4359fbe2a7d45a235c6a58 (v1.1.1
 3. DNS & Domain Workbench — Class A foundation implemented; active lookups remain gated.
 4. Advanced browser-based networking utilities — local foundation implemented; further native evidence formats pending.
 5. HAR and diagnostic evidence analysis — local timeline and selected-field packet export foundation implemented; validation against representative external exports pending.
-6. External Diagnostic Tools Directory — pending suitability review (Wireshark, browser DevTools, Microsoft networking commands, cURL, ICANN Lookup).
+6. External Diagnostic Tools Directory — documentation-reviewed Class C reference entries implemented; runtime suitability and release review pending.
 7. Integrated investigation and reporting — pending.
 8. Security, governance, documentation and integration — pending.
 9. Quality assurance and release preparation — pending.
@@ -33,3 +33,6 @@ Previous stage: 281/281 automated and 108/108 final isolated Chrome checks (4736
 
 ## Development increment 5 — capture evidence
 Previous stage verified 291/291 automated and 115/115 isolated Chrome checks (47364984406, 47364984463). v1.2.0-dev.5 adds HAR Timeline Workbench and Packet Export Evidence Inspector. 75 utilities, 138 help entries, 94 quick commands, 44 cached assets. Three bounded local HAR slots; chronological relative request waterfall (first 200 timed requests per capture), duration distribution, error categories and all-supported-interval overlap. Phase consistency checks; SSL included in connect. Report excludes individual timeline rows, URL, raw timestamps and identifying fields. Confirm comparable conditions before aggregate differences. Selected-field TShark CSV/JSON supports explicit marker encodings, duplicate frame handling, TCP stream counts and reported ACK RTT; no inference of packet loss from retransmission marker rate. No pcap/pcapng, live capture or native executable. References: https://webperfwg.org/specs/HAR/Overview.html, https://www.wireshark.org/docs/man-pages/tshark.html, https://www.wireshark.org/docs/dfref/t/tcp.html. Representative real exports and exact field encodings across Wireshark versions remain to be validated; external tool guidance Stage 6. No new providers, active requests or publication.
+
+## Development increment 6 — external reference directory
+Previous stage verified 298/298 automated and 119/119 isolated Chrome checks (47365838595, 47365838532). v1.2.0-dev.6 adds External Diagnostic Tools Directory: 13 reference entries, 76 registered utilities, 139 help entries, 95 quick commands, 45 fixed cached assets. See [documented suitability review](external-diagnostic-tools-review.md). Filter by activity; references readable offline; external links fixed HTTPS, new tab, no referrer, no diagnostic inputs. Informational examples only, no execution. No live capture, scripts, native components or new Class B provider. Runtime/version compatibility still pending; no independent certification or employer approval. No publication.

@@ -1,5 +1,6 @@
 "use strict";
 window.toolboxNetworkUI={mount(root,id){
+if(id==="external-diagnostic-tools-directory")return window.toolboxExternalDiagnosticsUI.mount(root);
 if(id==="har-timeline-workbench")return window.toolboxHarTimelineUI.mount(root);
 if(id==="website-connectivity-workbench")return window.toolboxConnectivityUI.mount(root);
 root.replaceChildren();const n=window.toolboxNetwork;const make=(tag,text,parent=root)=>{const el=document.createElement(tag);el.textContent=text||"";parent.append(el);return el};
