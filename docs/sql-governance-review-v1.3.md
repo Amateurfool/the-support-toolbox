@@ -1,5 +1,5 @@
 # Advanced SQL Workbench v1.3 — internal governance review
-4 December 2026. Unpublished candidate; owner review pending. No publication approval.
+4 December 2026. Unpublished candidate; owner review accepted. No publication approval.
 
 ## Change assessment
 24 advanced tools and seven preserved legacy SQL tools, 101 total. No additional hosting, email, diagnostic service, external runtime dependency, account, payment, new personal-data collection purpose or provider assumption. The earlier sandbox proposals are superseded by owner-approved dependency-free structured simulation. No SQL execution, live database access, credential collection, remote processing or automatic payload persistence. Existing static delivery and voluntary correspondence purposes, consent/refusal controls, provider register, transfer assessment, lawful-basis assessment, retention and response procedures retained. Provider facts not independently reverified in this stage; reassess material changes before publication. No third-party runtime package installation or custom database build.
@@ -13,3 +13,10 @@ Internal functional review only. No independent legal, security, accessibility, 
 
 ## Owner decision
 Accept scope implementation and documented limitations, revised notices, governance/risk review and technical evidence before publication preparation. Explicit permission to publish prerelease is separate. No live deployment verification or formal production acceptance yet.
+
+
+## Final owner acceptance — 4 December 2026
+Owner explicitly confirmed all eight: revised About page; Terms, Conditions and Legal Notices; revised Privacy Notice; SQL governance and risk review; implemented scope and documented limitations; technical verification and preservation of existing functionality; residual risks and independent assessment limitations; candidate acceptance for publication preparation. Owner instruction: "Proceed with publication preparation only. Do not publish until explicitly approved." Accepted scope is frozen at the verified implementation and documented restrictions, including the OT03 simulator replacement, preserved legacy utilities and no SQL execution. This does not waive statutory obligations or outstanding independent assessments and is not permission to merge, tag, release or deploy.
+
+## Provider evidence refresh
+4 December 2026: official indexed Google LLC DPF participant record https://www.dataprivacyframework.gov/participant/5780-1 (search result crawled approximately two weeks earlier) reports active UK Extension, HR and non-HR coverage, next certification due 13 September 2027. Google's published transfer-framework notice https://policies.google.com/privacy/frameworks?hl=en-GB corroborates participation. Direct participant page retrieved today returned the JavaScript-required shell only, so direct live registry status is not established. No new provider or transfer is introduced. Retain previously accepted limited Cloudflare contractual fallback; do not infer current Cloudflare certification or blanket adequacy. Account-level settings and contractual changes not independently reverified; stop on material changes or unresolved obligations. Repeat applicable checks at publication.

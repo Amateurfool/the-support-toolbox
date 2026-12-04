@@ -13,7 +13,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Development branch:** v1.3.0-rc.1 — Advanced SQL Workbench, integrated candidate under verification; not published. See [candidate readiness](docs/release-readiness-v1.3.0-rc.1.md).
+**Development branch:** v1.3.0-rc.1 — Advanced SQL Workbench, verified candidate owner accepted for publication preparation; not published. See [candidate readiness](docs/release-readiness-v1.3.0-rc.1.md).
 
 ## What is included
 

@@ -10,7 +10,7 @@ Updated 4 December 2026: Networking, DNS & Domain Workbench published, verified 
 | v1.1 | Homepage Workstation | Complete — v1.1.0-rc.1 |
 | v1.1.1 | About, Legal & Transparency / Responsible Publication | Complete — v1.1.1-rc.2 |
 | v1.2 | Networking, DNS & Domain Workbench | Complete — v1.2.0-rc.1, published and accepted |
-| v1.3 | Advanced SQL Workbench | Integrated candidate under quality/governance verification — simulator replaces sandbox; owner acceptance and publication pending |
+| v1.3 | Advanced SQL Workbench | Candidate v1.3.0-rc.1 owner accepted — publication preparation only; awaiting explicit publication approval |
 | v1.4 | Log Analysis Workbench | Planned |
 | v1.5 | Windows & System Administration | Planned |
 | v1.6 | API & Integration Workbench | Planned |
