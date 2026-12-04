@@ -1,0 +1,39 @@
+name: Advanced SQL prerelease preflight (read only)
+on:
+  push:
+    branches: ['ops/preflight-sql-v1.3.0-rc.1']
+permissions:
+  contents: read
+  deployments: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify main, tag absence, and active deployment references
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "0cec980db07733a2b4ad979b2b69e69a71dd3aa5"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.2.0-rc.1 --jq .sha)" = "be29c4f5a3724f0f3376aae9da255bddf2248d2a"
+          if gh release view v1.3.0-rc.1 >/dev/null 2>&1; then exit 1; fi
+          if gh api repos/Amateurfool/the-support-toolbox/git/ref/tags/v1.3.0-rc.1 >/dev/null 2>&1; then exit 1; fi
+          gh api repos/Amateurfool/the-support-toolbox/pages --jq '{status,html_url,build_type,source}' || echo "Pages settings API not accessible"
+          gh api 'repos/Amateurfool/the-support-toolbox/deployments?per_page=20' --jq '.[] | {id,sha,environment,ref,creator:.creator.login}' > /tmp/deployments.jsonl
+          cat /tmp/deployments.jsonl
+          jq -r 'select(.sha=="be29c4f5a3724f0f3376aae9da255bddf2248d2a" or .sha=="0cec980db07733a2b4ad979b2b69e69a71dd3aa5") | .id' /tmp/deployments.jsonl | while read -r id; do
+            echo "DEPLOYMENT $id"; gh api "repos/Amateurfool/the-support-toolbox/deployments/$id/statuses" --jq '.[] | {state,environment,environment_url,log_url,description}'
+          done
+          git fetch --no-tags --depth=1 origin be29c4f5a3724f0f3376aae9da255bddf2248d2a
+          mkdir -p "$RUNNER_TEMP/baseline"
+          git archive be29c4f5a3724f0f3376aae9da255bddf2248d2a | tar -x -C "$RUNNER_TEMP/baseline"
+          cp tests/sql-preflight-assets.cjs "$RUNNER_TEMP/baseline/"
+          cd "$RUNNER_TEMP/baseline"
+          TOOLBOX_URL=https://amateurfool.github.io/the-support-toolbox/ node sql-preflight-assets.cjs
+          TOOLBOX_URL=https://the-support-toolbox.pages.dev/ node sql-preflight-assets.cjs
