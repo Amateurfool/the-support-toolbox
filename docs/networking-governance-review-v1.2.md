@@ -36,3 +36,6 @@ Verified application/test commit 0a93ee662d736a71d043d5b6a83fcc2b54907e9c — 32
 
 ## OT01 — owner acceptance
 4 December 2026: all nine final owner acceptance items confirmed, including revised public notices, governance and external-tool suitability reviews, agreed scope/deferrals, technical verification, preserved functionality, and residual independent-assessment limitations. Documentation commit 79af55bb8bcb5eaef87387a2305ff9d646327156 passed 325/325 automated, 127/127 isolated Chrome, actual TShark CSV/JSON compatibility. Preparation only authorised; no publication, provider changes or expenditure. The accepted risk scope does not remove the need for case-specific compliance, independent assessments or reassessment on material change.
+
+## Publication and owner acceptance
+4 December 2026: OT02 explicitly authorised; exact approved tree published, both hosts passed full asset/browser suites. Owner reported 'Tested and accepted'. Existing governance and documented limitations remain in force; no additional provider, expenditure, certification or scope expansion. See [closure](release-closure-v1.2.0-rc.1.md).

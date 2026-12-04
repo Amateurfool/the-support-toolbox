@@ -57,3 +57,6 @@ Exact candidate commit 0a93ee662d736a71d043d5b6a83fcc2b54907e9c: 325/325 automat
 
 ## OT01 accepted — 4 December 2026
 Owner confirmed 9/9 candidate acceptance items and authorised publication preparation only. Stage 9 technical and owner review complete; final preparation-commit CI required. Production baseline stays v1.1.1-rc.2. OT02 explicit publication approval required before any release or deployment. See [publication plan](publication-plan-v1.2.0-rc.1.md).
+
+## Stage 10 — completed 4 December 2026
+OT02 explicitly approved; PR #23 merged and v1.2.0-rc.1 published as prerelease, exact accepted application commit be29c4f5a3724f0f3376aae9da255bddf2248d2a. Both live hosts passed 48/48 asset and 114/114 Chrome checks. Owner reported 'Tested and accepted' (combined OT03/OT04); no individual manual counts supplied. Accepted production baseline updated, stage closed. Feature freeze and limitations retained. Next v1.3 Advanced SQL Workbench only after separate scope approval. See [closure](release-closure-v1.2.0-rc.1.md).

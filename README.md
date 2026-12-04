@@ -4,13 +4,11 @@
 
 **Technical tools. One workspace.**
 
-A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 77 operational utilities in the v1.2.0-rc.1 candidate across eight categories without a backend or third-party runtime libraries.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 77 operational utilities across eight categories without a backend or third-party runtime libraries.
 
 ## Release status
 
-**Unpublished candidate on development branch:** v1.2.0-rc.1 Networking, DNS & Domain Workbench — local evidence tools and Class C references; no active diagnostics. See [release readiness](docs/release-readiness-v1.2.0-rc.1.md), [development plan](docs/networking-workbench-v1.2.md) and [safety standard](docs/safe-diagnostic-operation-standard.md).
-
-**v1.1.1-rc.2 — Responsible Publication** is the accepted production application baseline, published and formally accepted on 4 December 2026. It remains a prerelease; the separate stable v1.0.0 release decision and independent assessment limitations remain outstanding. See [release closure](docs/release-closure-v1.1.1-rc.2.md), [development roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
+**v1.2.0-rc.1 — Networking, DNS & Domain Workbench** is the accepted production application baseline, published and accepted on 4 December 2026. Local evidence tools and Class C references; no active diagnostics. Both hosts verified. It remains a prerelease; the separate stable v1.0.0 decision and independent assessment limitations remain outstanding. See [release closure](docs/release-closure-v1.2.0-rc.1.md), [development roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [safety standard](docs/safe-diagnostic-operation-standard.md). Prior accepted rollback baseline: [Responsible Publication v1.1.1-rc.2](docs/release-closure-v1.1.1-rc.2.md).
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
