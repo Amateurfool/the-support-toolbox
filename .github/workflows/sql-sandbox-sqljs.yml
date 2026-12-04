@@ -1,0 +1,26 @@
+name: SQL Sandbox sql.js alternative assessment
+on:
+  push:
+    branches: ['development/v1.3-advanced-sql-workbench']
+    paths: ['tests/sql-sandbox/inspect-sqljs.py', 'tests/sql-sandbox/sqljs-v1.17.0-exports.json', '.github/workflows/sql-sandbox-sqljs.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/development/v1.3-advanced-sql-workbench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire published archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/sqljs-evidence"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 --connect-timeout 15 --max-time 60 --max-filesize 2097152 'https://github.com/sql-js/sql.js/releases/download/v1.17.0/sqljs-wasm.zip' -o "$RUNNER_TEMP/sqljs-evidence/sqljs-wasm.zip"
+      - name: Verify digest and inspect static gates
+        run: python3 tests/sql-sandbox/inspect-sqljs.py "$RUNNER_TEMP/sqljs-evidence/sqljs-wasm.zip" tests/sql-sandbox/sqljs-v1.17.0-exports.json "$RUNNER_TEMP/sqljs-evidence/inventory.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sqljs-alternative-assessment
+          path: ${{ runner.temp }}/sqljs-evidence/inventory.json
+          retention-days: 30
+          if-no-files-found: error
