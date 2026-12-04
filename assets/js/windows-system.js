@@ -8,7 +8,6 @@ resource:Object.freeze(["time","cpuPercent","memoryPercent","memoryBytes"]),
 driver:Object.freeze(["name","version","device","status","code"])
 });
 const systemMap=Object.freeze({os:"OS Name",build:"OS Version",architecture:"System Type",boot:"System Boot Time",totalMemory:"Total Physical Memory",availableMemory:"Available Physical Memory",manufacturer:"System Manufacturer",model:"System Model"});
-const driverMap=Object.freeze({name:"Module Name",device:"Display Name",status:"Driver Type",version:"Link Date"});
 function project(parsed,kind,mapping,units={}){
 if(!own(defs,kind)||!mapping||typeof mapping!=="object"||Array.isArray(mapping))fail("INVALID_MAPPING");
 if(!units||typeof units!=="object"||Array.isArray(units))fail("INVALID_UNITS");

@@ -1,6 +1,6 @@
 "use strict";
-importScripts("windows-model.js","windows-parser.js","windows-system.js");
-const M=WindowsModel,P=WindowsParser,S=WindowsSystem,{L,fail}=M;
+importScripts("windows-model.js","windows-parser.js","windows-system.js","windows-admin.js","windows-registry.js");
+const M=WindowsModel,P=WindowsParser,S=WindowsSystem,A=WindowsAdmin,R=WindowsRegistry,{L,fail}=M;
 let generation=null,revision=0,next=1,sources=[],busy=false;
 const summary=()=>({sources:sources.map(({records,...x})=>x),bytes:sources.reduce((n,s)=>n+s.bytes,0),records:sources.reduce((n,s)=>n+s.records.length,0),limits:L});
 const error=(e)=>({code:typeof e?.code==="string"&&/^[A-Z_]{1,40}$/.test(e.code)?e.code:"PROCESSING_FAILED"});
@@ -12,13 +12,18 @@ case "import":{
 if(sources.length>=L.sources)fail("SOURCE_LIMIT");if(!a||typeof a!=="object")fail("INVALID_INPUT");
 let txt,encoding,bytes;if(typeof a.text==="string"){if(a.text.length>L.source)fail("SOURCE_LIMIT");bytes=M.bytes(a.text);txt=a.text;encoding="utf-8";}else if(a.blob instanceof Blob){bytes=a.blob.size;if(bytes>L.source)fail("SOURCE_LIMIT");const dec=P.decode(new Uint8Array(await a.blob.arrayBuffer()),a.encoding);txt=dec.text;encoding=dec.encoding;}else fail("INVALID_INPUT");
 if(bytes>L.source||summary().bytes+bytes>L.total)fail("SOURCE_LIMIT");
-const parsed=P.parse(txt,a.format,a.delimiter);const mapping=a.format==="systeminfo-list"?Object.fromEntries(Object.entries(S.systemMap).filter(([,v])=>parsed.headers.includes(v))):a.mapping;
+const parsed=a.format==="registry"?{rows:R.parse(txt)}:P.parse(txt,a.format,a.delimiter);const mapping=a.format==="systeminfo-list"?Object.fromEntries(Object.entries(S.systemMap).filter(([,v])=>parsed.headers.includes(v))):a.mapping;
 if(a.format==="systeminfo-list"&&a.kind!=="system")fail("INVALID_PROFILE");
-const records=S.project(parsed,a.kind,mapping,a.units);if(summary().records+records.length>L.records)fail("RECORD_LIMIT");
+const records=a.format==="registry"&&a.kind==="registry"?parsed.rows:(M.own(S.defs,a.kind)?S:A).project(parsed,a.kind,mapping,a.units);if(summary().records+records.length>L.records)fail("RECORD_LIMIT");
 const id="S"+next++;sources.push({id,kind:a.kind,format:a.format,encoding,bytes,count:records.length,unknownLines:parsed.unknownLines||0,records:records.map(r=>({...r,sourceId:id,parseRevision:1}))});revision++;return summary();}
 case "remove":find(a.id);sources=sources.filter(x=>x.id!==a.id);revision++;return summary();
 case "page":return M.page(find(a.id).records,a.index,a.size);
-case "analyse":return S.analyse(find(a.id).records,a.kind);
+case "analyse":return (M.own(S.defs,a.kind)?S:A).analyse(find(a.id).records,a.kind);
+case "path":return A.path(a.text);
+case "errorCode":return A.errorCode(a.text,a.family,a.radix);
+case "aclNotation":return A.aclNotation(a.text);
+case "graph":{if(!Array.isArray(a.ids)||a.ids.length> L.sources)fail("INVALID_INPUT");const g=A.graph(a.ids.flatMap(id=>find(id).records),a.policy);return {nodeCount:g.nodes.length,edgeCount:g.edges.length,duplicates:g.duplicates,malformed:g.malformed,cycleCount:g.cycleEdges.length,nodes:M.page(g.nodes,a.index,a.size),edges:M.page(g.edges,a.edgeIndex,a.size),warning:g.warning};}
+case "compare":{const l=find(a.left),r=find(a.right);if(l.kind!==r.kind)fail("INCOMPATIBLE_SOURCES");const result=l.kind==="registry"?R.compare(l.records,r.records,a.view):A.compare(l.records,r.records,a.key,a.policy,a.fields);const {rows,...rest}=result;return {...rest,...M.page(rows,a.index,a.size)};}
 case "reset":sources=[];revision++;return summary();
 default:fail("UNKNOWN_OPERATION");
 }}
