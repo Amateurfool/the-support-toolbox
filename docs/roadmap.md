@@ -11,7 +11,7 @@ Updated 4 December 2026: Advanced SQL Workbench published, verified and formally
 | v1.1.1 | About, Legal & Transparency / Responsible Publication | Complete — v1.1.1-rc.2 |
 | v1.2 | Networking, DNS & Domain Workbench | Complete — v1.2.0-rc.1, published and accepted |
 | v1.3 | Advanced SQL Workbench | Complete — v1.3.0-rc.1, published and accepted |
-| v1.4 | Log Analysis Workbench | Development in progress — approved scope; publication not authorised |
+| v1.4 | Log Analysis Workbench | Release candidate prepared — verification and final owner review required; publication not authorised |
 | v1.5 | Windows & System Administration | Planned |
 | v1.6 | API & Integration Workbench | Planned |
 | v1.7 | Advanced Data Investigation | Planned |

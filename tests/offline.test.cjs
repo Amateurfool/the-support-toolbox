@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const read=p=>fs.readFileSync(p,"utf8");
-const version="1.4.0-dev.1";
+const version="1.4.0-rc.1";
 function setup(scope="https://example.test/the-support-toolbox/",bad=null){
  const handlers={},stores=new Map(),requests=[],fetches=[],deletions=[],diagnostics=[],logs=[];
  const cacheName="support-toolbox::"+scope+"::"+version;
@@ -8,7 +8,7 @@ function setup(scope="https://example.test/the-support-toolbox/",bad=null){
  const open=async name=>{if(!stores.has(name))stores.set(name,new Map());const data=stores.get(name);return {put:async(k,v)=>data.set(k,v),match:async k=>data.get(k)}};
  const caches={open,keys:async()=>[...stores.keys()],delete:async name=>{deletions.push(name);return stores.delete(name)},match:async(k,o)=>stores.get(o.cacheName)?.get(k)?.clone()};
  const mime=p=>p.endsWith(".js")?"text/javascript":p.endsWith(".css")?"text/css":p.endsWith(".html")?"text/html":p.endsWith(".json")?"application/manifest+json":p.endsWith(".png")?"image/png":"image/webp";
- const fetch=async(url,options)=>{fetches.push({url,options});const raw=url.slice(scope.length);if(raw.endsWith("index.html"))throw Error("Cloudflare redirect rejected");const p=raw.endsWith("/")||!raw?raw+"index.html":raw;if(bad===p)throw Error("Unavailable");return new Response(p.endsWith("index.html")?(bad==="version"||bad==="legal-version"&&p==="legal/index.html"?"old version":"Log Analysis Workbench Development v"+version+" ·"):p,{headers:{"Content-Type":bad==="mime"&&p.endsWith(".js")?"text/html":mime(p)}})};
+ const fetch=async(url,options)=>{fetches.push({url,options});const raw=url.slice(scope.length);if(raw.endsWith("index.html"))throw Error("Cloudflare redirect rejected");const p=raw.endsWith("/")||!raw?raw+"index.html":raw;if(bad===p)throw Error("Unavailable");return new Response(p.endsWith("index.html")?(bad==="version"||bad==="legal-version"&&p==="legal/index.html"?"old version":"Log Analysis Workbench Release Candidate v"+version+" ·"):p,{headers:{"Content-Type":bad==="mime"&&p.endsWith(".js")?"text/html":mime(p)}})};
  const context={self,caches,fetch,URL,Response,console:{error:(...args)=>logs.push(args)}};vm.createContext(context);vm.runInContext(read("sw.js"),context);
  const wait=kind=>{let result;handlers[kind]({waitUntil:p=>result=p});return result};
  const request=(url,method="GET",mode="cors")=>{let result;handlers.fetch({request:{url,method,mode},respondWith:p=>{requests.push(url);result=p}});return result};

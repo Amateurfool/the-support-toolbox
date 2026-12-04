@@ -4,7 +4,7 @@
 
 **Technical tools. One workspace.**
 
-A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 101 operational utilities across eight categories without a backend or third-party runtime libraries.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 120 utilities in this unpublished candidate across eight categories without a backend or third-party runtime libraries.
 
 ## Release status
 
@@ -13,7 +13,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Next priority:** v1.4 — Log Analysis Workbench, subject to separate scope approval.
+**Development candidate:** v1.4.0-rc.1 — Log Analysis Workbench, on the isolated development branch; not published or owner accepted. The hosted sites remain v1.3.0-rc.1. See [candidate readiness](docs/release-readiness-v1.4.0-rc.1.md). Rollback target for any eventual authorised v1.4 publication is the accepted v1.3.0-rc.1 application.
 
 ## What is included
 
@@ -22,13 +22,13 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Database & SQL | [SQL guide](docs/sql-guide.md) |
 | Data & File Tools | [Data guide](docs/data-guide.md) |
 | Networking | [Network and diagnostics guide](docs/network-guide.md) |
-| Diagnostics | [Network and diagnostics guide](docs/network-guide.md) |
+| Diagnostics | [Network and diagnostics guide](docs/network-guide.md); [Log Analysis guide](docs/log-guide.md) |
 | Service Desk | [Service Desk guide](docs/service-guide.md) |
 | Developer Tools | [Developer guide](docs/developer-guide.md) |
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
 | Security & Privacy | [Security guide](docs/security-guide.md) |
 
-Find utilities by search, category or Quick launch (120 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 36 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 101 utility guides, 23 topics and 40 glossary entries (164 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
+Find utilities by search, category or Quick launch (139 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 40 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 120 utility guides, 23 topics and 40 glossary entries (183 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
 ## Getting started
 
@@ -41,13 +41,13 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 59 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 69 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 
 Utility processing is designed to be local. The application does not deliberately persist or transmit tool input, output or transfer payloads. Theme, shortcut identifiers, collection names/membership, history preference and offline-disabled flag are stored locally per origin; workspace backups contain preferences. Avoid sensitive names. Browser/OS storage, clipboard, downloads, extensions and hosting access logs are outside application control.
 
-Use synthetic or authorised non-sensitive data unless your organisation has approved the application. Never enter live credentials or access tokens. Security checks, redaction, SQL warnings and diagnostic interpretations are limited aids, not guarantees. Independent security auditing, formal accessibility assessment and real-device performance benchmarking remain outstanding. No independent certification, WCAG conformance or performance guarantee is claimed.
+Use synthetic or authorised non-sensitive data unless your organisation has approved the application. Never enter live credentials or access tokens. Log evidence is session-only in a bounded local worker; selected parsers and correlation cannot establish cause, integrity or universal compatibility. Review exact outputs before export or handover. Security checks, redaction, SQL warnings and diagnostic interpretations are limited aids, not guarantees. Independent security auditing, formal accessibility assessment and real-device performance benchmarking remain outstanding. No independent certification, WCAG conformance or performance guarantee is claimed.
 
 Read the [About page](about/index.html) and [Terms, privacy & legal notices](legal/index.html), as well as [Privacy](PRIVACY.md), [Security and vulnerability reporting](SECURITY.md), [security guide](docs/security-guide.md) and [quality audit](docs/quality-audit.md).
 
