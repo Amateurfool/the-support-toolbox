@@ -171,3 +171,7 @@ Final acceptance: OT06 7/7, OT07 8/8, OT08 publication, OT09 owner browser revie
 ## v1.5.0-dev.1 — Windows & System Administration (unpublished development)
 
 27 local evidence, diagnostic reference and investigation modes; shared temporary session, selected import profiles, fixed review-only commands, lexical PowerShell inspection, minimised reviewed reports and three connected text routes. 147 utilities, nine categories, 211 help entries, 167 quick commands, 45 connected routes (43 text and two structured SQL) and 79 fixed cache assets. No remote device access, command execution, privilege elevation or system modification. Synthetic verification and governance review precede final owner acceptance; native compatibility and independent assessments remain outstanding. Production v1.4.0-rc.1 unchanged.
+
+## v1.5.0-rc.1 — unpublished candidate
+
+Final privacy guard prevents environment values as comparison identity. Candidate exact commit `4ff9a529a7ff0b432d429a0e00107b852d342060`: 762/762 automated checks; owner acceptance and separate publication approval outstanding. No live verification or production change. See [readiness](docs/release-readiness-v1.5.0-rc.1.md).
