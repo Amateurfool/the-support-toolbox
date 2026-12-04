@@ -4,12 +4,13 @@ const assert=require("node:assert/strict"),http=require("node:http"),fs=require(
 const root=path.resolve(__dirname,".."),out=path.join(root,"browser-evidence");
 fs.mkdirSync(out,{recursive:true});
 const mime={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".png":"image/png",".webp":"image/webp"};
-let servingRoot=root,missingAsset=null;
+let servingRoot=root,missingAsset=null,failedAssetRequests=0,blockFurtherWorkerFetch=false;
 const server=http.createServer((req,res)=>{
  let p=new URL(req.url,"http://localhost").pathname;
  if(p.startsWith("/the-support-toolbox/"))p=p.slice("/the-support-toolbox".length);
  if(p.endsWith("/"))p+="index.html";
- if(missingAsset&&p===missingAsset){res.writeHead(503).end("Synthetic upgrade failure");return}
+ if(blockFurtherWorkerFetch&&p==="/sw.js"){res.writeHead(503,{"Cache-Control":"no-store"}).end("Synthetic retry isolation");return}
+ if(missingAsset&&p===missingAsset){failedAssetRequests++;blockFurtherWorkerFetch=true;res.writeHead(503,{"Cache-Control":"no-store"}).end("Synthetic upgrade failure");return}
  const file=path.resolve(servingRoot,"."+p);
  if(!file.startsWith(servingRoot+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end("Not found");return}
  res.writeHead(200,{"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
@@ -315,14 +316,33 @@ async function main(){
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
     const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.1.1-rc.2",newCache=prefix+"1.2.0-rc.1";
     // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
-    servingRoot=root;missingAsset="/assets/js/network-investigation.js";
+    failedAssetRequests=0;blockFurtherWorkerFetch=false;servingRoot=root;missingAsset="/assets/js/network-investigation.js";
     await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
-    await page.waitForFunction(async({newCache})=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&!(await caches.keys()).includes(newCache)&&document.querySelector("#offline-indicator").textContent==="Offline update failed"},{newCache},{timeout:20000});
-    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(oldCache)).keys()).length}),{oldCache,newCache}),{old:true,next:false,size:38});
+    // Once the intended asset has failed, the server rejects further worker-script
+    // downloads until explicit retry. This prevents automatic update checks from
+    // starting another candidate install while inspecting the failed one.
+    await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&document.querySelector("#offline-indicator").textContent==="Offline update failed"},{},{timeout:20000});
+    assert.ok(failedAssetRequests>=1,"No intended asset failure observed by server");
+    const settled=await page.evaluate(async ({oldCache,newCache})=>{
+     let last=null,stableSince=0;const deadline=Date.now()+15000;
+     while(Date.now()<deadline){
+      const reg=await navigator.serviceWorker.getRegistration(),names=await caches.keys();
+      const size=names.includes(oldCache)?(await (await caches.open(oldCache)).keys()).length:0;
+      last={old:names.includes(oldCache),next:names.includes(newCache),size,installing:!!reg.installing,waiting:!!reg.waiting};
+      if(last.old&&!last.next&&last.size===38&&!last.installing&&!last.waiting){
+       if(!stableSince)stableSince=Date.now();
+       if(Date.now()-stableSince>=500)return last;
+      }else stableSince=0;
+      await new Promise(r=>setTimeout(r,50));
+     }
+     return last;
+    },{oldCache,newCache});
+    assert.deepEqual(settled,{old:true,next:false,size:38,installing:false,waiting:false});
+    console.log(label+" failed upgrade settled: "+JSON.stringify(settled)+"; failed asset requests: "+failedAssetRequests);
     assert.match(await page.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
     // Reopen offline using the accepted snapshot; serve the accepted version while establishing the second controlled client to avoid an automatic competing candidate install.
     await context.setOffline(true);const other=await context.newPage();await other.goto(origin+scope,{waitUntil:"load"});assert.match(await other.locator("footer").textContent(),/v1\.1\.1-rc\.2/);
-    servingRoot=baseline;missingAsset=null;await context.setOffline(false);
+    servingRoot=baseline;missingAsset=null;blockFurtherWorkerFetch=false;await context.setOffline(false);
     await other.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,{},{timeout:20000});
@@ -338,7 +358,7 @@ async function main(){
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();
     await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.2\.0-rc\.1/);
     await page.locator("#search").fill("network investigation manager");await page.locator("#open-network-investigation-manager").click();assert.ok(await page.locator("#investigation-output").isVisible());
-   }finally{missingAsset=null;servingRoot=root;await context.close()}
+   }finally{missingAsset=null;blockFurtherWorkerFetch=false;servingRoot=root;await context.close()}
   });
  }
  }finally{await browser.close()}
