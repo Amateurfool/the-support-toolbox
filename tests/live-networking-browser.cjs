@@ -54,8 +54,9 @@ async function main(){
   }finally{await context.close()}
  }
  for(const scope of [target.pathname]){
-  const label=scope==="/"?"root":"subdirectory",context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),errors=[],external=[];
-  page.on("pageerror",e=>errors.push(e.message));page.on("request",r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(target.href))external.push(r.url())});page.on("dialog",d=>d.accept());
+  const label=scope==="/"?"root":"subdirectory",context=await browser.newContext({viewport:{width:1440,height:1000}}),errors=[],external=[];
+  context.on("weberror",e=>errors.push(e.error().message));context.on("request",r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(target.href))external.push(r.url())});context.on("page",p=>p.on("dialog",d=>d.accept()));
+  let page=await context.newPage();
   try{
    await page.goto(origin+scope,{waitUntil:"load"});
    await check(label+" fresh cache and controlled reload",async()=>{
@@ -251,10 +252,10 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled",{},{timeout:15000});
     assert.equal(await page.evaluate(()=>JSON.stringify(window.toolboxPreferences.get())),saved);
     assert.equal(await page.evaluate(async()=>!(await caches.keys()).some(k=>k.startsWith("support-toolbox::"+new URL("./",location.href).href+"::"))),true);
-    await page.close();const next=await context.newPage();
-    try{await next.goto(target.href,{waitUntil:"load"});assert.match(await next.locator("footer").textContent(),/v1\.2\.0-rc\.1/);assert.equal(await next.evaluate(()=>JSON.stringify(window.toolboxPreferences.get())),saved);
-     await next.locator("#settings").click();await next.locator("#offline-enable").click();await next.keyboard.press("Escape");await next.evaluate(()=>navigator.serviceWorker.ready);await next.reload({waitUntil:"load"});await next.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});assert.match(await next.locator("#offline-status").textContent(),/47\/47/);
-    }finally{await next.close()}
+    await page.close();page=await context.newPage();
+    await page.goto(target.href,{waitUntil:"load"});assert.match(await page.locator("footer").textContent(),/v1\.2\.0-rc\.1/);assert.equal(await page.evaluate(()=>JSON.stringify(window.toolboxPreferences.get())),saved);
+    await page.locator("#settings").click();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});assert.match(await page.locator("#offline-status").textContent(),/47\/47/);
+    // Keep the replacement page open for the final disclosure and context-wide request/error checks.
    });
 
    await check(label+" security disclosure, no third-party requests or uncaught errors",async()=>{assert.match(await page.locator("#security-preview-notice").textContent(),/not an independently security-audited application/);assert.deepEqual(external,[]);assert.deepEqual(errors,[])});
@@ -263,4 +264,4 @@ async function main(){
 
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("LIVE BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length>=114?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("LIVE BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===114?0:1});
