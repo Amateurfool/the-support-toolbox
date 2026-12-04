@@ -1,0 +1,39 @@
+name: Networking prerelease preflight (read only)
+on:
+  push:
+    branches: ['ops/preflight-networking-v1.2.0-rc.1']
+permissions:
+  contents: read
+  deployments: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify main, tag absence, and active deployment references
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "355426103bd35a2cce73ffb574353bb5627624b7"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.1.1-rc.2 --jq .sha)" = "1925723b6de5951a6d4359fbe2a7d45a235c6a58"
+          if gh release view v1.2.0-rc.1 >/dev/null 2>&1; then exit 1; fi
+          if gh api repos/Amateurfool/the-support-toolbox/git/ref/tags/v1.2.0-rc.1 >/dev/null 2>&1; then exit 1; fi
+          gh api repos/Amateurfool/the-support-toolbox/pages --jq '{status,html_url,build_type,source}' || echo "Pages settings API not accessible"
+          gh api 'repos/Amateurfool/the-support-toolbox/deployments?per_page=20' --jq '.[] | {id,sha,environment,ref,creator:.creator.login}' > /tmp/deployments.jsonl
+          cat /tmp/deployments.jsonl
+          jq -r 'select(.sha=="1925723b6de5951a6d4359fbe2a7d45a235c6a58" or .sha=="355426103bd35a2cce73ffb574353bb5627624b7") | .id' /tmp/deployments.jsonl | while read -r id; do
+            echo "DEPLOYMENT $id"; gh api "repos/Amateurfool/the-support-toolbox/deployments/$id/statuses" --jq '.[] | {state,environment,environment_url,log_url,description}'
+          done
+          git fetch --no-tags --depth=1 origin 1925723b6de5951a6d4359fbe2a7d45a235c6a58
+          mkdir -p "$RUNNER_TEMP/baseline"
+          git archive 1925723b6de5951a6d4359fbe2a7d45a235c6a58 | tar -x -C "$RUNNER_TEMP/baseline"
+          cp tests/networking-preflight-assets.cjs "$RUNNER_TEMP/baseline/"
+          cd "$RUNNER_TEMP/baseline"
+          TOOLBOX_URL=https://amateurfool.github.io/the-support-toolbox/ node networking-preflight-assets.cjs
+          TOOLBOX_URL=https://the-support-toolbox.pages.dev/ node networking-preflight-assets.cjs
