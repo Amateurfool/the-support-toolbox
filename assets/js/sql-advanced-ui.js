@@ -139,7 +139,7 @@
    const addButton=button(box,"Add column",()=>add());
    const defaults=()=>{rows.splice(0).forEach(x=>x.line.remove());add("id","sequence");add("status","status")};defaults();
    make(form,"p","Deterministic synthetic fixtures. SQL output uses separate statement bindings; GUID-shaped values are not cryptographically random.");
-   readGenerator=()=>{count:integer(count.value,"Rows",1,1000),seed:integer(seed.value,"Seed",0,4294967295),columns:rows.map(x=>({name:x.name.value.trim(),kind:x.kind.value, nullPercent:integer(x.nullPercent.value,"NULL percent",0,100),...(x.kind.value==="sequence"?{start:integer(x.min.value,"Start",0,1000000000)}:["integer","decimal"].includes(x.kind.value)?{min:integer(x.min.value,"Minimum",-1000000,1000000),max:integer(x.max.value,"Maximum",-1000000,1000000)}:{})}))};
+   readGenerator=()=>({count:integer(count.value,"Rows",1,1000),seed:integer(seed.value,"Seed",0,4294967295),columns:rows.map(x=>({name:x.name.value.trim(),kind:x.kind.value, nullPercent:integer(x.nullPercent.value,"NULL percent",0,100),...(x.kind.value==="sequence"?{start:integer(x.min.value,"Start",0,1000000000)}:["integer","decimal"].includes(x.kind.value)?{min:integer(x.min.value,"Minimum",-1000000,1000000),max:integer(x.max.value,"Maximum",-1000000,1000000)}:{})}))});
    if(typeof options.openSimulator==="function")button(actions,"Send synthetic dataset to simulator",()=>{try{const g=readGenerator();W.generate(g);if(root.confirm("Open the simulator with this synthetic generator definition? Existing generator fields will be cleared."))options.openSimulator({generator:g})}catch{status.textContent="Unable to transfer this generator definition."}});
    read=()=>{
     const data=W.generate(readGenerator());

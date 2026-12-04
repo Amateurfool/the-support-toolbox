@@ -75,7 +75,7 @@
    if(!report){status.textContent="Simulate a supported query first.";return}
    const url=URL.createObjectURL(new Blob([report],{type:"application/json;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="synthetic-query-simulation-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
   });
-  button(actions,"Reset",()=>{fixture.selectedIndex=0;dialect.selectedIndex=0;loadExample()});
+  button(actions,"Reset",()=>{fixture.selectedIndex=0;dialect.selectedIndex=0;generatorInput.value=JSON.stringify({count:10,seed:42,columns:[{name:"id",kind:"sequence"},{name:"status",kind:"status"}]},null,2);loadExample()});
   if(options.generator){fixture.value="generated";loadExample()}
   else if(options.query){loadExample();dialect.value=options.query.dialect??"sqlserver";config.value=JSON.stringify(options.query,null,2);values.value="[]";status.textContent="Structured query received. Select the matching fictional dataset and enter bindings; simulate manually."}
   else loadExample();

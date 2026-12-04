@@ -120,6 +120,19 @@ async function main(){
   await f("Synthetic dataset").selectOption("service");await click("Load dataset example");await click("Simulate query");const report=JSON.parse(await f("Simulation report (includes warnings)").inputValue());assert.equal(report.fixture,"service");assert.equal(report.rows.length,3);
   await mode("format");await mode("simulate");assert.equal(await f("Simulation report (includes warnings)").isVisible(),false);assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  });
+ await check("visual query transfer requires confirmation and never auto-simulates",async()=>{
+  await mode("query");await f("Table or schema.table").fill("Customers");await f("Columns (comma separated)").fill("ID,Name");
+  page.once("dialog",d=>d.dismiss());await click("Send structured query to simulator");assert.equal(await page.locator("#mode").inputValue(),"query");assert.equal(await f("Table or schema.table").inputValue(),"Customers");
+  page.once("dialog",d=>d.accept());await click("Send structured query to simulator");assert.equal(await page.locator("#mode").inputValue(),"simulate");assert.equal(await f("Simulation report (includes warnings)").isVisible(),false);assert.equal(JSON.parse(await f("Structured query JSON").inputValue()).from.name,"Customers");await click("Simulate query");assert.equal(JSON.parse(await f("Simulation report (includes warnings)").inputValue()).rows.length,4);
+ });
+ await check("generated fixture transfer keeps seed, rows and caveats",async()=>{
+  await mode("test-data");await f("Row count").fill("4");await f("Seed").fill("123");
+  page.once("dialog",d=>d.accept());await click("Send synthetic dataset to simulator");
+  assert.equal(await f("Synthetic dataset").inputValue(),"generated");assert.equal(await f("Simulation report (includes warnings)").isVisible(),false);assert.equal(JSON.parse(await f("Synthetic generator definition JSON").inputValue()).seed,123);
+  await click("Simulate query");const report=JSON.parse(await f("Simulation report (includes warnings)").inputValue());assert.equal(report.rows.length,4);assert.equal(report.generator.seed,123);assert.match(report.bindingsNotice,/not independently verified/);
+  await context.grantPermissions(["clipboard-read","clipboard-write"]);await click("Copy simulation report");assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/SIMULATION ONLY/);
+  await f("Synthetic generator definition JSON").fill('{"count":3,"columns":[{"name":"id","kind":"sequence"}],"rows":[[999]]}');assert.equal(await f("Simulation report (includes warnings)").isVisible(),false);await click("Simulate query");assert.match(await page.locator('#fixture [role="status"]').innerText(),/refused/);assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ });
  for(const width of [1440,390,320]){
   await page.setViewportSize({width,height:900});await mode("query");await click("Add join");await page.getByRole("button",{name:"Add condition",exact:true}).first().click();
   for(const theme of ["dark","light"]){
@@ -127,6 +140,7 @@ async function main(){
    await check(width+" "+theme+" layout containment",async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)));
   }
  }
+ for(const width of [1440,390,320]){await page.setViewportSize({width,height:900});await mode("simulate");await click("Simulate query");for(const theme of ["dark","light"]){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await check("simulator "+width+" "+theme+" warning and layout",async()=>{assert.ok(await page.getByRole("region",{name:"Simulation limitations"}).first().isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))})}}
  await context.close();
  }finally{await browser.close();server.close()}
  console.log("SQL interface checks: "+passed+" passed, "+failed+" failed");if(failed)process.exitCode=1;
