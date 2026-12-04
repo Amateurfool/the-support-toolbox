@@ -100,13 +100,13 @@ async function main(){
      const har=JSON.stringify({log:{entries:[{request:{url:"https://secret.example/private?token=abc",headers:[{name:"Authorization",value:"SECRET"}]},response:{status:0},time:120,_error:"net::ERR_CONNECTION_TIMED_OUT"}]}});
      await files.nth(0).setInputFiles({name:"synthetic.har",mimeType:"application/json",buffer:Buffer.from(har)});
      await panel.getByText("Capture imported: 1 entries.",{exact:false}).waitFor();
-     await panel.locator("#connectivity-target").fill("PRIVATE TARGET");await panel.locator("#connectivity-notes").fill("PRIVATE NOTES");await panel.locator("#connectivity-provider-0").fill("PRIVATE PROVIDER");await panel.locator("#connectivity-comparable").check();
+     await panel.locator("#connectivity-target").fill("PRIVATE TARGET");await panel.locator("#connectivity-notes").fill("PRIVATE NOTES");await panel.locator("#connectivity-provider-0").fill("PRIVATE PROVIDER");await panel.locator("#connectivity-windows-0").fill("ComputerName : PRIVATE WINDOWS\nRemotePort : 443\nTcpTestSucceeded : True\nPingSucceeded : False");await panel.locator("#connectivity-comparable").check();
      const raw=await output.inputValue(),result=JSON.parse(raw);assert.equal(result.comparison.confirmedComparable,true);assert.ok(!raw.includes("PRIVATE TARGET")&&!raw.includes("PRIVATE NOTES")&&!raw.includes("PRIVATE PROVIDER"));assert.ok(await panel.locator("meter").count()>0);
-     assert.equal(result.roles[0].observedSeconds,12.5);assert.equal(result.roles[0].har.counts.timeouts,1);assert.equal(result.roles[1].outcome,"Loads normally");
+     assert.equal(result.roles[0].windows.tcpTestSucceeded,true);assert.equal(result.roles[0].windows.pingSucceeded,false);assert.ok(!raw.includes("PRIVATE WINDOWS"));assert.equal(result.roles[0].observedSeconds,12.5);assert.equal(result.roles[0].har.counts.timeouts,1);assert.equal(result.roles[1].outcome,"Loads normally");
      assert.ok(!raw.includes("secret.example")&&!raw.includes("SECRET")&&!raw.includes("token=abc"));
      await panel.getByRole("button",{name:"Reset",exact:true}).click();
      assert.ok(JSON.parse(await output.inputValue()).roles.every(r=>r.har===null&&r.outcome==="Not checked"&&r.observedSeconds===null));
-     assert.equal(await panel.locator("#connectivity-target").inputValue(),"");assert.equal(await panel.locator("#connectivity-notes").inputValue(),"");assert.equal(await panel.locator("#connectivity-comparable").isChecked(),false);
+     assert.equal(await panel.locator("#connectivity-windows-0").inputValue(),"");assert.equal(await panel.locator("#connectivity-target").inputValue(),"");assert.equal(await panel.locator("#connectivity-notes").inputValue(),"");assert.equal(await panel.locator("#connectivity-comparable").isChecked(),false);
      await panel.getByRole("button",{name:"Load synthetic example"}).click();assert.equal(JSON.parse(await output.inputValue()).containsSyntheticExample,true);await panel.getByRole("button",{name:"Reset",exact:true}).click();
      await page.locator("#back").click();await page.locator("#clear").click();assert.equal(external.length,count);
     }finally{await context.setOffline(false)}
@@ -120,6 +120,10 @@ async function main(){
       await panel.getByRole("button",{name:"Load synthetic example"}).click();await panel.getByRole("button",{name:"Process",exact:true}).click();
       const output=panel.locator("textarea").nth(1);await page.waitForFunction(()=>document.querySelectorAll("#sql-root textarea")[1]?.value.length>0);
       const result=JSON.parse(await output.inputValue());assert.ok(result.source);assert.ok(result.limitations.length);
+      if(id==="dns-resolver-comparison"){
+       await panel.locator("textarea").nth(0).fill("Question: example.test IN A\nServer: resolver.test\nAddress: 192.0.2.53\nName: example.test\nAddress: 192.0.2.1\n=== RESOLVER B ===\nQuestion: example.test IN A\nName Type TTL Section IPAddress\n---- ---- --- ------- ---------\nexample.test A 60 Answer 192.0.2.1");
+       await panel.getByRole("button",{name:"Process",exact:true}).click();const native=JSON.parse(await output.inputValue());assert.equal(native.comparison.matchingSupportedRecords,1);assert.equal(native.comparison.sameReportedStatus,null);assert.ok(!(await output.inputValue()).includes("192.0.2.53"));
+      }
       await panel.getByRole("button",{name:"Reset",exact:true}).click();assert.equal(await output.inputValue(),"");await page.locator("#back").click();
      }
      await page.locator("#clear").click();assert.equal(external.length,before);
@@ -203,7 +207,7 @@ async function main(){
     await context.setOffline(true);
     for(const [href,title] of [["about/","About The Support Toolbox"],["legal/","Terms, privacy & legal notices"]]){
      const pop=context.waitForEvent("page");await page.locator('footer a[href="'+href+'"]').click();const info=await pop;
-     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.2\.0-dev\.9/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
+     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.2\.0-dev\.10/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
     }
     assert.equal(await source.inputValue(),"timestamp converter");await context.setOffline(false);await page.locator("#clear").click();
    });
@@ -250,13 +254,13 @@ async function main(){
     assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
     assert.equal(await page.locator(".workstation-art").count(),1);
     const prefix="support-toolbox::"+origin+scope+"::";
-    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.2.0-dev.9";
+    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.2.0-dev.10";
     const installed=await page.evaluate(async ({oldCache,newCache,scopeURL})=>{
      const names=await caches.keys();
      const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
      return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
     },{oldCache,newCache,scopeURL:origin+scope});
-    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Development Preview v1\.2\.0-dev\.9/);
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Development Preview v1\.2\.0-dev\.10/);
     await page.close();
     // Wait for normal activation with NO controlled pages. Opening another page
     // during the transition can attach it to the previous worker.
@@ -276,13 +280,13 @@ async function main(){
     assert.ok(activated,"Normal activation not confirmed with all pages closed: "+JSON.stringify(last));
     page=await context.newPage();
     await page.goto(origin+scope,{waitUntil:"load"});
-    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.9/);
+    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.10/);
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
     await page.locator("#settings").click();assert.equal(await page.locator("#history-enabled").isChecked(),false);await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.9/);
+    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.10/);
     assert.match(await page.locator("#offline-status").textContent(),/47\/47/);
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
