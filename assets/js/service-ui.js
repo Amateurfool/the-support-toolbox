@@ -7,7 +7,7 @@ const button=(parent,name,fn)=>{const el=make("button",name,parent);el.type="but
 function field(parent,name,{multi=false,options=null,value=""}={}){const l=make("label",name,parent),el=make(options?"select":multi?"textarea":"input","",l);if(options)for(const [v,t] of options){const o=make("option",t,el);o.value=v}el.value=value;if(!options){el.autocomplete="off";el.spellcheck=false;el.setAttribute("autocapitalize","off")}el.addEventListener("input",invalidate);el.addEventListener("change",invalidate);return el}
 let generate,example,reset,transferInput=null;
 if(Object.hasOwn(s.definitions,id)){
-const def=s.definitions[id],inputs={};for(const f of def.fields)inputs[f.key]=field(controls,f.label,{multi:f.multi});if(id==="escalation-and-handover-builder")transferInput=inputs.findings;const format=field(controls,"Output format",{options:[["plain","Plain text"],["markdown","Markdown"]],value:"plain"});
+const def=s.definitions[id],inputs={};for(const f of def.fields)inputs[f.key]=field(controls,f.label,{multi:f.multi});if(id==="escalation-and-handover-builder")transferInput=inputs.findings;if(id==="incident-report-builder")transferInput=inputs.investigation;const format=field(controls,"Output format",{options:[["plain","Plain text"],["markdown","Markdown"]],value:"plain"});
 generate=()=>s.report(id,Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value])),format.value);
 example=()=>{for(const [k,v] of Object.entries(inputs))v.value=def.example[k]||"";format.value="plain"};
 reset=()=>{for(const v of Object.values(inputs))v.value="";format.value="plain"};

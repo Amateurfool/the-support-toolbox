@@ -1,6 +1,26 @@
 "use strict";
 (function(root){
 const notes=Object.freeze({
+"advanced-log-explorer":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"log-format-inspector":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"custom-log-parser":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"error-and-exception-analyser":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"stack-trace-analyser":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"log-pattern-and-frequency-analyser":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"log-performance-analyser":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"log-timeline-workbench":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"multi-log-correlation-workbench":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"transaction-and-request-trace-analyser":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"log-comparison-workbench":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"web-server-log-analyser":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"windows-event-log-inspector":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"syslog-inspector":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"sql-server-log-inspector":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"structured-application-log-inspector":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"log-redaction-workbench":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"log-investigation-manager":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+"synthetic-log-generator":"Use authorised minimised or synthetic evidence. Logs and outputs can contain secrets; analysis and redaction are limited, not a security or root-cause determination.",
+
   "sql-query-simulator":"Simulation only. No SQL is executed. Independently verify syntax, compatibility, permissions, performance and actual results in an authorised test database.",
   "sql-advanced-safety-checker":"Independently validate SQL safety controls; lexical findings do not establish safety.",
   "sql-advanced-query-builder":"Independently validate generated SQL and parameter bindings on the target database. No database validation.",

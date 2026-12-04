@@ -44,3 +44,14 @@ Owner accepted updated risks and public notices on 4 December 2026 (8/8 final ca
 
 ## Provider evidence refresh
 4 December 2026: official indexed Google LLC DPF participant record https://www.dataprivacyframework.gov/participant/5780-1 (search result crawled approximately two weeks earlier) reports active UK Extension, HR and non-HR coverage, next certification due 13 September 2027. Google's published transfer-framework notice https://policies.google.com/privacy/frameworks?hl=en-GB corroborates participation. Direct participant page retrieved today returned the JavaScript-required shell only, so direct live registry status is not established. No new provider or transfer is introduced. Retain previously accepted limited Cloudflare contractual fallback; do not infer current Cloudflare certification or blanket adequacy. Account-level settings and contractual changes not independently reverified; stop on material changes or unresolved obligations. Repeat applicable checks at publication.
+
+## v1.4 Log Analysis Workbench — internal review pending owner acceptance
+| Risk | Treatment / remaining limitation |
+|---|---|
+| Confidential log or credential exposure | Class A local-only, review and minimisation, no raw bulk transfer; selected redaction is incomplete, browser/OS may retain data; independent security review outstanding |
+| Untrusted content / resource exhaustion | Fixed schemas, inert text, bounded imports and analysis, regex worker deadline; initial envelope isolated tested, actual integrated performance and wider devices pending |
+| Misleading temporal or identifier correlation | Explicit source scope and offset, unknown/ambiguous records, no automatic cause, descriptive findings; actual evidence may be inaccurate |
+| Unsupported vendor or XML variants | Documented limited profiles, raw evidence retained, reject DTD/entities; synthetic fixtures not universal compatibility tests |
+| Loss of session / offline version | Explicit review/export and discard prompts, worker termination clears session; fixed scoped 69-asset cache, failure/upgrade checks required |
+| Legal and provider obligations | Prior accepted assessments remain qualified; no new runtime provider assumed; pre-publication recheck and owner acceptance required |
+No residual risk accepted solely by automated checks. Independent legal, security, accessibility, provenance, wider browser, installed-PWA, device performance and database compatibility limitations retained.
