@@ -3,7 +3,7 @@
 const profiles=["plain","application-text","jsonl","json-array","csv","tsv","delimited","regex","apache-access","nginx-access","apache-error","nginx-error","iis-w3c","windows-xml","sql-error","syslog-5424","syslog-3164","journal-json","journal-text"];
 const keys=["timestamp","severity","message","component","code","request","trace","correlation","transaction","duration"],levels=["FATAL","CRITICAL","ERROR","WARN","INFO","DEBUG","TRACE","UNKNOWN"],topics=["Timeline","Error","Pattern","Performance","Correlation","Trace","Comparison","Other"];
 function mount(host,initialMode,opts={}){
- let alive=true,w=null,generation=0,seq=0,rev=0,pending=new Map(),active=null,mode=initialMode,summary={sources:[],bytes:0,events:0},dirty=false,ready=false,reviewText="",reviewRevision=-1,reviewed=false,modeEpoch=0,generated=null;
+ let alive=true,w=null,generation=0,seq=0,rev=0,pending=new Map(),active=null,mode=initialMode,summary={sources:[],bytes:0,events:0},dirty=false,modeDraft=false,ready=false,reviewText="",reviewRevision=-1,reviewed=false,modeEpoch=0,generated=null;
  const make=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
  const button=(parent,label,fn)=>{const b=make(parent,"button",label);b.type="button";b.addEventListener("click",fn);return b};
  const field=(parent,label,kind="text",value="",choices=[])=>{const l=make(parent,"label",label),e=make(l,kind==="textarea"?"textarea":kind==="select"?"select":"input");if(kind!=="textarea"&&kind!=="select")e.type=kind;if(kind==="select")for(const item of choices){const o=make(e,"option",Array.isArray(item)?item[1]:item);o.value=Array.isArray(item)?item[0]:item}if(kind!=="file")e.value=value;e.setAttribute("aria-label",label);e.autocomplete="off";e.spellcheck=false;return e};
@@ -21,7 +21,7 @@ function mount(host,initialMode,opts={}){
  function invalidate(){reviewText="";reviewed=false;reviewRevision=-1;review.checked=false;review.disabled=true;copy.disabled=download.disabled=true;output.value="";tableWrap.replaceChildren();report.hidden=true;generated=null}
  function readOutput(){return alive&&reviewed&&reviewRevision===rev?reviewText:""}
  function setBusy(){cancelButton.disabled=!active;for(const b of content.querySelectorAll("button,input,textarea,select"))b.disabled=!!active||!ready;modeSelect.disabled=!!active;for(const b of sourceList.querySelectorAll("button,input"))b.disabled=!!active||!ready}
- function terminate(message){ready=false;generation++;try{w?.terminate()}catch{}w=null;for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error("SESSION_CLOSED"))}pending.clear();active=null;summary={sources:[],bytes:0,events:0};dirty=false;invalidate();updateSources();setBusy();if(alive)status.textContent=message}
+ function terminate(message){ready=false;generation++;try{w?.terminate()}catch{}w=null;for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error("SESSION_CLOSED"))}pending.clear();active=null;summary={sources:[],bytes:0,events:0};dirty=false;modeDraft=false;invalidate();updateSources();setBusy();if(alive)status.textContent=message}
  function request(op,args={},cancelOnly=false){
   if(!alive||!w||(!ready&&op!=="init"))return Promise.reject(Error("WORKER_UNAVAILABLE"));
   if(active&&!cancelOnly)return Promise.reject(Error("BUSY"));
@@ -40,7 +40,7 @@ function mount(host,initialMode,opts={}){
  async function run(op,args={},mutation=false,show=true){const epoch=modeEpoch;invalidate();status.textContent="Processing local request…";try{const data=await request(op,args);if(!alive||epoch!==modeEpoch)return null;if(mutation){summary=data;dirty=true;updateSources()}else if(show)display(data);status.textContent="Completed. Review coverage, limits and evidence before relying on results.";setBusy();return data}catch(e){if(alive&&epoch===modeEpoch){if(e.message!=="SESSION_CLOSED")status.textContent="Operation not completed: "+e.message;setBusy()}return null}}
  function display(data,reviewable=false){report.hidden=false;const text=typeof data.text==="string"?data.text:JSON.stringify(data,null,2);output.value=text;resultInfo.textContent=data.caveat||data.meaning||"Local output; selected records only. Review parsing coverage.";tableWrap.replaceChildren();if(Array.isArray(data.rows)&&data.rows.length){const table=make(tableWrap,"table"),head=make(table,"thead"),hr=make(head,"tr"),body=make(table,"tbody"),keys=Object.keys(data.rows[0]).filter(k=>!["issues","examples","observations","traceExamples"].includes(k)).slice(0,10);for(const k of keys){const th=make(hr,"th",k);th.scope="col"}for(const row of data.rows){const tr=make(body,"tr");for(const k of keys){const v=row[k];make(tr,"td",v===null||v===undefined?"—":typeof v==="object"?JSON.stringify(v):String(v))}}}
  if(data.mode==="timeline"&&Array.isArray(data.rows)&&data.rows.length){const chart=make(tableWrap,"div");chart.className="log-chart";make(chart,"h4","Activity intervals (displayed page; table above is equivalent)");const max=Math.max(1,...data.rows.map(x=>x.events));for(const x of data.rows.slice(0,100)){const line=make(chart,"div");make(line,"span",new Date(x.startMs).toISOString()+" · "+x.events+" events");const bar=make(line,"meter");bar.min=0;bar.max=max;bar.value=x.events;bar.setAttribute("aria-label","Recorded events "+x.events)}}reviewText=reviewable?text:"";reviewRevision=rev;review.checked=false;reviewed=false;review.disabled=!reviewable;copy.disabled=download.disabled=true}
- function guardInput(){dirty=true;invalidate()}
+ function guardInput(){dirty=true;modeDraft=true;invalidate()}
  content.addEventListener("input",guardInput);content.addEventListener("change",guardInput);
  function getSelection(parent,label="Sources (comma-separated generated IDs; blank = all)"){return field(parent,label)}
  const list=e=>e.value.trim()?e.value.split(",").map(x=>x.trim()).filter(Boolean):undefined;
@@ -55,7 +55,7 @@ function mount(host,initialMode,opts={}){
   const safe=fn=>async()=>{try{await fn()}catch{status.textContent="Check source selection and configuration JSON."}};
   button(f,"Inspect format sample",safe(()=>run("inspect",{...input(),encoding:encoding.value})));
   button(f,"Preview regex",safe(()=>run("regexPreview",{text:paste.value,options:{...options(),profile:"regex",regex:{pattern:pattern.value,flags:flags.value,captures:JSON.parse(captures.value)}}})));
-  button(f,"Import source",safe(async()=>{const o=options();if(o.profile==="regex"&&!window.confirm("Apply this bounded custom regex? Preview the mapping first."))return;const r=await run("import",{...input(),options:o,confirmed:o.profile==="regex"},true);if(r){paste.value="";file.value=""}}));
+  button(f,"Import source",safe(async()=>{const o=options();if(o.profile==="regex"&&!window.confirm("Apply this bounded custom regex? Preview the mapping first."))return;const r=await run("import",{...input(),options:o,confirmed:o.profile==="regex"},true);if(r){paste.value="";file.value="";modeDraft=false}}));
   button(f,"Reparse source",safe(()=>{if(window.confirm("Reparse source? Previous event references will become unresolved."))return run("reparse",{sourceId:target.value,options:options(),confirmed:true},true)}));
   return paste
  }
@@ -82,7 +82,7 @@ function mount(host,initialMode,opts={}){
  button(content,"Import generated sources",async()=>{const g=generated;if(!g||!window.confirm("Import fictional sources into the current investigation?"))return;for(const s of g.sources){const r=await run("import",{text:s.text,options:s.options,kind:"synthetic"},true);if(!r)break}status.textContent="Synthetic imports attempted; inspect source list for results."})
  }
  setBusy()}
- function setMode(next){if(!alive||active)return false;mode=next;render();return true}
+ function setMode(next){if(!alive||active)return false;if(next!==mode&&modeDraft&&!window.confirm("Switch log mode? Imported sources and saved evidence are retained, but uncommitted fields and current results will be cleared.")){modeSelect.value=mode;return false}modeDraft=false;mode=next;render();return true}
  render();start();
  return {logSession:true,setMode,hasWork:()=>dirty||!!active||summary.sources.length>0,readOutput,acceptInput(value){if(!alive||mode!=="redaction"||!transferInput||transferInput.value)throw Error("Destination input unavailable.");transferInput.value=value;guardInput();transferInput.focus()},destroy(){alive=false;terminate("");host.classList.remove("log-workbench");host.replaceChildren()}};
 }

@@ -285,7 +285,7 @@ async function main(){
      const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
      return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
     },{oldCache,newCache,scopeURL:origin+scope});
-    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Advanced SQL Workbench Release Candidate v1\.4\.0-dev\.1/);
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Log Analysis Workbench Development v1\.4\.0-dev\.1/);
     await page.close();
     // Wait for normal activation with NO controlled pages. Opening another page
     // during the transition can attach it to the previous worker.

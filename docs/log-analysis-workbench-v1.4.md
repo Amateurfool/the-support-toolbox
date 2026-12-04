@@ -89,3 +89,6 @@ Updated About and Privacy notices, data handling audit, risk register, roadmap d
 
 ### Integrated UI correction
 Run 47431641245 stopped at the mode-selector accessible-name locator (0 options found via exact label); explicit accessible names now set on each log form control, and status resets at operation start to avoid stale completion feedback. Workbench tests 491/491 (47431641362), SQL browser 39/39 (47431641346), worker browser 14/14 (47431641212) on the preceding commit. Rerun integrated UI and full application checks; no publication.
+
+### Second integrated correction
+Run 47431893539 passed initial root import, shared mode switching, 19 mode views and minimised evidence review. Transfer to Incident Report succeeded; subsequent test search was incorrectly scoped to Service Desk (correct Back behavior). Test now uses Quick launch to open Log Redaction. Prior full browser run 47431641145 passed 151/153; only stale prior-release title assertions in historical v1.1 upgrade cases failed. Correct both without removing behavioral checks. Add explicit confirmation before clearing uncommitted mode-specific fields on in-group mode switch; imported session evidence retained. Retest all suites; no publication.
