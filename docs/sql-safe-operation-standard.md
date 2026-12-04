@@ -7,3 +7,6 @@ Preferred candidate: official SQLite WASM/JS in a dedicated worker, only in-memo
 Sources: https://www.sqlite.org/wasm/doc/trunk/about.md ; https://sqlite.org/wasm/doc/tip/persistence.md ; https://sqlite.org/security.html ; https://www.sqlite.org/c3ref/set_authorizer.html ; https://sql.js.org/ .
 ## Current status
 First additive T-SQL lexer is a development-only module, not wired into existing utilities. Secondary dialects explicitly rejected for now. No changes to application runtime, service worker, preferences or production. Full parser, builders, UI, sandbox and release verification remain outstanding.
+
+## OT01 approved amendment (4 December 2026)
+The only permitted execution exception is an isolated, permanently read-only synthetic SQLite prototype under the recorded technical gates. Prior preliminary status is superseded: the official 3.54.1 archive is a conditional pinned candidate, not a verified runtime dependency. No user writes, DDL, configuration, transaction control, live data or live database connections. No runtime integration without separate owner acceptance. All other safeguards and independent assessment limitations retained.
