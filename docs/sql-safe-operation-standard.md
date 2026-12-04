@@ -13,3 +13,6 @@ The only permitted execution exception is an isolated, permanently read-only syn
 
 ## OT03 superseding scope decision (4 December 2026)
 The prior sandbox execution exception is withdrawn. SQL Query Simulator is structured, bounded JavaScript evaluation on synthetic data, not a database engine or SQL execution. No dependency acquisition/build or execution authorised. Persistent caveats on screen and in simulator reports; no database validity, equivalence, performance or safety claims. See sql-query-simulator-v1.3.md. All other safeguards retained.
+
+## Integrated candidate position (supersedes historical status)
+Four limited review-only dialect profiles; simulator performs structured model evaluation on synthetic data, never SQL execution. No database runtime, dependency acquisition or custom compilation. All prior execution exception proposals retired; historical records are not current authority. Use explicit warnings and bounded processing, preserve no egress/persistence, and independently verify generated SQL in authorised test environments. See the candidate readiness review.

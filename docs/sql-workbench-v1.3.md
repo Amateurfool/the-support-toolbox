@@ -15,3 +15,6 @@ Permanently read-only SQLite sandbox; no user writes or writable mode. Isolated 
 
 ## Approved OT03 scope replacement (4 December 2026)
 Owner selected dependency-free SQL Query Simulator with prominent caveats. Replaces OT01 sandbox execution exception; no SQLite or sql.js runtime, no custom build. See sql-query-simulator-v1.3.md for warning and verification requirements. Historical dependency records retained, not active approval. All other scope and publication gates unchanged.
+
+## Integrated candidate checkpoint
+Stages 3–9 implemented on the development branch with deliberately limited feature subsets. 101 utilities including seven legacy SQL entries, 24 advanced modes; 164 help entries, 120 commands, 36 text routes plus two structured transfers, 59 cached assets. See release readiness for exact verification, remaining limitations and owner gates. Stage 12 remains unauthorised.
