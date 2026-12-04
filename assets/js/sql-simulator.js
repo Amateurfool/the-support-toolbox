@@ -1,8 +1,9 @@
 "use strict";
 (function(root){
  const B=typeof module!=="undefined"?require("./sql-builder.js"):root.toolboxSQLBuilder;
+ const W=typeof module!=="undefined"?require("./sql-workspace.js"):root.toolboxSQLWorkspace;
  const WARNING="SIMULATION ONLY — No SQL is executed. Results use a limited structured-query model on synthetic data. They do not validate SQL syntax, database compatibility, query safety, permissions, performance, execution plans or actual production results. Database-specific NULL handling, collations, type conversions, precision, functions and ordering may differ. Unsupported operations are refused; verify queries in an authorised test database before relying on results.";
- const MODEL="Case-sensitive ordinal text; no implicit type conversion; SQL-style three-valued predicates; safe integers and bounded decimal number approximations only; NULL sorts first ascending and last descending; ties retain fixture order, which is not guaranteed in real databases. No LIKE, subqueries, CTEs, UNION, arbitrary SQL or expressions in this initial model.";
+ const MODEL="Case-sensitive ordinal text; no implicit type conversion; SQL-style three-valued predicates; safe integers and bounded decimal number approximations only; NULL sorts first ascending and last descending; ties retain fixture order, which is not guaranteed in real databases. No LIKE, subqueries, CTEs, UNION, arbitrary SQL or expressions in this initial model. Generated dates and GUIDs are text, not database-specific types. User-entered binding values are not verified as synthetic.";
  const limits=Object.freeze({tables:8,rowsPerTable:1000,columns:20,joins:3,intermediate:3000,work:150000,resultRows:1000,outputChars:256000});
  const fixtures={
   rental:{Customers:{columns:["ID","Name"],rows:[[1,"Synthetic Amber"],[2,"Synthetic Birch"],[3,"Synthetic Cedar"],[4,"Synthetic Delta"]]},Bookings:{columns:["ID","CustomerID","Status","Amount"],rows:[[101,1,"Open",125],[102,1,"Closed",80],[103,2,"Open",210],[104,3,"Closed",null]]},Vehicles:{columns:["ID","Category"],rows:[[1,"Compact"],[2,"Van"]]}},
@@ -29,14 +30,22 @@
   if(op==="<")return a<b;if(op===">")return a>b;if(op==="<=")return a<=b;if(op===">=")return a>=b;
   fail("Unsupported comparison");
  }
- function dataset(name){if(!own(fixtures,name))fail("Unknown synthetic dataset");return JSON.parse(JSON.stringify(fixtures[name]))}
- function simulate(config,fixtureName,values=[]){
+ function dataset(name,generated){
+  if(name==="generated"){
+   keys(generated,["count","seed","columns"]);
+   for(const c of arr(generated.columns,20,true)){keys(c,["name","kind","nullPercent","min","max","start"]);if(c.kind==="null")fail("Choose a typed generator with 100% NULL instead");}
+   const data=W.generate(generated),types={sequence:"number",integer:"number",decimal:"number",boolean:"boolean",date:"string",guid:"string",name:"string",status:"string"};
+   return {test_data:{columns:data.columns.map(c=>c.name),rows:data.rows,types:data.columns.map(c=>types[c.kind])}};
+  }
+  if(generated!==undefined||!own(fixtures,name))fail("Unknown synthetic dataset");return JSON.parse(JSON.stringify(fixtures[name]))
+ }
+ function simulate(config,fixtureName,values=[],generatedConfig){
   keys(config,["dialect","from","columns","distinct","joins","where","groupBy","having","orderBy","limit","offset"]);
   if(config.distinct!==undefined&&typeof config.distinct!=="boolean")fail("Invalid DISTINCT");
-  const d=dataset(fixtureName),aliases=new Map(),columnTypes=new Map(),stages=[],params=[];let work=0,bindings=0;
+  const d=dataset(fixtureName,generatedConfig),aliases=new Map(),columnTypes=new Map(),stages=[],params=[];let work=0,bindings=0;
   const tick=(n=1)=>{work+=n;if(work>limits.work)fail("Simulation work limit exceeded")};
   function table(t){keys(t,["name","alias"]);const name=id(t.name),alias=id(t.alias??name);if(!own(d,name)||aliases.has(alias))fail("Unknown table or duplicate alias");
-   const def=d[name];aliases.set(alias,def.columns);for(let i=0;i<def.columns.length;i++){const kinds=new Set(def.rows.map(row=>row[i]).filter(v=>v!==null).map(v=>typeof v));if(kinds.size!==1)fail("Unknown or mixed fixture column type");columnTypes.set(alias+"."+def.columns[i],kinds.values().next().value)}return {name,alias,def};}
+   const def=d[name];aliases.set(alias,def.columns);for(let i=0;i<def.columns.length;i++){const kinds=new Set(def.rows.map(row=>row[i]).filter(v=>v!==null).map(v=>typeof v));const type=def.types?.[i]??kinds.values().next().value;if(!type||kinds.size>1||Array.from(kinds).some(k=>k!==type))fail("Unknown or mixed fixture column type");columnTypes.set(alias+"."+def.columns[i],type)}return {name,alias,def};}
   function resolve(s){
    if(typeof s!=="string")fail("Invalid column");const p=s.split(".");if(p.length>2)fail("Unsupported column qualification");p.forEach(id);
    const matches=Array.from(aliases).filter(([a,c])=>(p.length===1||p[0]===a)&&c.includes(p.at(-1)));
@@ -131,7 +140,7 @@
   if(ordering.length){result.sort((a,b)=>{tick();for(const o of ordering){const x=a[o.i],y=b[o.i];if(x===y)continue;if(x===null)return -o.dir;if(y===null)return o.dir;if(compare(x,y,"<"))return -o.dir;if(compare(x,y,">"))return o.dir}return 0});stages.push({stage:"ORDER BY",rows:result.length})}
   if(config.limit!==undefined){result=result.slice(config.offset??0,(config.offset??0)+config.limit);stages.push({stage:"Pagination",rows:result.length})}
   if(result.length>limits.resultRows)fail("Result row limit; refine query");
-  const report={kind:"structured-query-simulation",warning:WARNING,model:MODEL,fixture:fixtureName,synthetic:true,sql:generated.sql,parameters:generated.parameters.map((p,i)=>({...p,value:params[i].value})),columns:columns.map(c=>c.label),rows:result,stages};
+  const report={kind:"structured-query-simulation",warning:WARNING,model:MODEL,fixture:fixtureName,synthetic:true,bindingsNotice:"Binding values are user-supplied and are not independently verified as fictional.",...(fixtureName==="generated"?{generator:{count:generatedConfig.count,seed:generatedConfig.seed??1,columns:generatedConfig.columns}}:{}),sql:generated.sql,parameters:generated.parameters.map((p,i)=>({...p,value:params[i].value})),columns:columns.map(c=>c.label),rows:result,stages};
   if(JSON.stringify(report).length>limits.outputChars)fail("Result size limit; refine query");
   return report;
  }

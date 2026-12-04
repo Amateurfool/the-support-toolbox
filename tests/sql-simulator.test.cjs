@@ -41,3 +41,11 @@ test("ordering explicitly models NULL placement without pretending target dialec
  assert.deepEqual(r.rows,[[104,null],[102,80],[101,125],[103,210]]);
  assert.match(r.model,/NULL sorts first/);
 });
+
+test("generated synthetic fixtures support all-null typed columns and repeatable snapshots",()=>{
+ const g={count:3,seed:42,columns:[{name:"id",kind:"sequence"},{name:"amount",kind:"integer",nullPercent:100}]};
+ const q={from:{name:"test_data"},columns:["id","amount"],where:pred("amount","IS NULL")};
+ const r=S.simulate(q,"generated",[],g);assert.deepEqual(r.rows,[[1,null],[2,null],[3,null]]);assert.equal(r.generator.seed,42);assert.equal(r.synthetic,true);
+ assert.throws(()=>S.dataset("generated",{count:3,columns:[{name:"id",kind:"null"}]}));
+ assert.throws(()=>S.dataset("generated",{...g,rows:[[1]]}));
+});

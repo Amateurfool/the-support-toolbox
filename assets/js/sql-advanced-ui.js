@@ -14,7 +14,7 @@
   if(!Object.hasOwn(modes,mode))throw Error("Unknown SQL workbench mode");
   const B=root.toolboxSQLBuilder,R=root.toolboxSQLReview,S=root.toolboxSQLScripts,F=root.toolboxSQLReference,E=root.toolboxSQLEvidence,W=root.toolboxSQLWorkspace;
   if(mode==="scratchpad")return root.toolboxSQLScratchpadUI.mount(host);
-  if(mode==="simulate")return root.toolboxSQLSimulatorUI.mount(host);
+  if(mode==="simulate")return root.toolboxSQLSimulatorUI.mount(host,options);
   host.replaceChildren();let alive=true,revision=0,outputText="",parameterText="";
   const make=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
   const field=(parent,label,kind="input",choices=[],value="")=>{
@@ -40,7 +40,7 @@
   const reportPanel=make(host,"section");reportPanel.hidden=true;reportPanel.setAttribute("aria-label","Evidence summary");
   const status=make(host,"p");status.setAttribute("role","status");
   const actions=make(host,"div");actions.className="actions";
-  let raw=null,read=()=>{},restore=()=>{},configMode=null,fields=[];
+  let raw=null,read=()=>{},restore=()=>{},configMode=null,fields=[],readConfig=null,readGenerator=null;
   const invalidate=()=>{revision++;outputText=parameterText="";output.value=params.value=preview.value=previewParams.value="";params.closest("label").hidden=preview.closest("label").hidden=previewParams.closest("label").hidden=true;status.textContent="";reportPanel.hidden=true;reportPanel.replaceChildren()};
   host.addEventListener("input",invalidate);const onChange=e=>{if(e.target.tagName==="SELECT")invalidate()};host.addEventListener("change",onChange);
   const group=(parent,legend)=>{const f=make(parent,"fieldset");make(f,"legend",legend);const g=make(f,"div");g.className="sql-controls";return g};
@@ -139,8 +139,10 @@
    const addButton=button(box,"Add column",()=>add());
    const defaults=()=>{rows.splice(0).forEach(x=>x.line.remove());add("id","sequence");add("status","status")};defaults();
    make(form,"p","Deterministic synthetic fixtures. SQL output uses separate statement bindings; GUID-shaped values are not cryptographically random.");
+   readGenerator=()=>{count:integer(count.value,"Rows",1,1000),seed:integer(seed.value,"Seed",0,4294967295),columns:rows.map(x=>({name:x.name.value.trim(),kind:x.kind.value, nullPercent:integer(x.nullPercent.value,"NULL percent",0,100),...(x.kind.value==="sequence"?{start:integer(x.min.value,"Start",0,1000000000)}:["integer","decimal"].includes(x.kind.value)?{min:integer(x.min.value,"Minimum",-1000000,1000000),max:integer(x.max.value,"Maximum",-1000000,1000000)}:{})}))};
+   if(typeof options.openSimulator==="function")button(actions,"Send synthetic dataset to simulator",()=>{try{const g=readGenerator();W.generate(g);if(root.confirm("Open the simulator with this synthetic generator definition? Existing generator fields will be cleared."))options.openSimulator({generator:g})}catch{status.textContent="Unable to transfer this generator definition."}});
    read=()=>{
-    const data=W.generate({count:integer(count.value,"Rows",1,1000),seed:integer(seed.value,"Seed",0,4294967295),columns:rows.map(x=>({name:x.name.value.trim(),kind:x.kind.value, nullPercent:integer(x.nullPercent.value,"NULL percent",0,100),...(x.kind.value==="sequence"?{start:integer(x.min.value,"Start",0,1000000000)}:["integer","decimal"].includes(x.kind.value)?{min:integer(x.min.value,"Minimum",-1000000,1000000),max:integer(x.max.value,"Maximum",-1000000,1000000)}:{})}))});
+    const data=W.generate(readGenerator());
     const out=W.exportData(data,format.value,dialect.value,table.value.trim());
     return {sql:out.text,parameters:out.parameters,notice:out.notice};
    };restore=()=>{count.value="10";seed.value="42";table.value="test_data";defaults()};
@@ -213,16 +215,18 @@
     const json=field(advanced,"Structured query JSON","textarea");
     make(advanced,"p","Advanced mode accepts the documented structured configuration for nested conditions, CTEs, UNION and subqueries. Raw SQL is not accepted here.");
     configMode.addEventListener("change",()=>{visual.hidden=configMode.value!=="visual";advanced.hidden=!visual.hidden});
-    read=()=>{
-     if(configMode.value==="structured"){if(json.value.length>100000)throw Error("Configuration limit");const c=JSON.parse(json.value);if(!c||typeof c!=="object"||Array.isArray(c))throw Error("Expected a configuration object");return B.select({...c,dialect:dialect.value});}
+    readConfig=()=>{
+     if(configMode.value==="structured"){if(json.value.length>100000)throw Error("Configuration limit");const c=JSON.parse(json.value);if(!c||typeof c!=="object"||Array.isArray(c))throw Error("Expected a configuration object");return {...c,dialect:dialect.value};}
      const c={dialect:dialect.value,from:base(),columns:split(columns.value),distinct:distinct.value==="yes",joins:j.get(),groupBy:split(groupBy.value)};
      if(aggregate.value)c.columns.push({aggregate:aggregate.value,column:aggregateColumn.value.trim(),...(aggregateAlias.value.trim()?{alias:aggregateAlias.value.trim()}:{})});
      const wc=w.get(),hc=h.get();if(wc)c.where=wc;if(hc)c.having=hc;
      if(order.value.trim())c.orderBy=[{column:order.value.trim(),direction:direction.value}];
      if(limit.value.trim())c.limit=integer(limit.value,"Row limit",1,100000);
      if(offset.value.trim())c.offset=integer(offset.value,"Offset",0,10000000);
-     return B.select(c);
+     return c;
     };
+    read=()=>B.select(readConfig());
+    if(typeof options.openSimulator==="function")button(actions,"Send structured query to simulator",()=>{try{const q=readConfig();B.select(q);if(root.confirm("Open the simulator with this structured definition? Existing builder fields will be cleared. No SQL will be executed."))options.openSimulator({query:q})}catch{status.textContent="Unable to transfer this structured query."}});
     restore=()=>{j.clear();w.clear();h.clear();configMode.value="visual";visual.hidden=false;advanced.hidden=true;columns.value="*";aggregateColumn.value="*"};
    }else if(mode==="join"){
     const base=tableFields(form,"Source table"),j=joinRows(form,true);
