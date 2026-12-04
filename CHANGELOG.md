@@ -152,8 +152,10 @@ Final acceptance: OT06 7/7, OT07 8/8, OT08 publication, OT09 owner browser revie
 - Selected English Windows DNS and connectivity inputs, corrected original ping and DNS parsing; bounded local evidence and reviewed external references. Actual TShark 4.2.2 CSV/JSON fixture compatibility in CI only.
 - Safe Diagnostic Operation Standard; revised privacy/about and internal review. No native execution, packet capture, active DNS/HTTP requests or new application-managed providers. Agreed deferrals and independent assessment limitations retained. Feature freeze maintained through publication; OT01 9/9 and OT02 authorised. Final candidate 325/325 Node and 127/127 isolated Chrome, TShark fixture compatibility; both live hosts 48/48 asset and 114/114 Chrome checks. Owner reported 'Tested and accepted'. Release closed; see [closure](docs/release-closure-v1.2.0-rc.1.md). Next v1.3 Advanced SQL Workbench, subject to separate approval.
 
-## v1.3.0-rc.1 — Advanced SQL Workbench (unpublished candidate)
+## v1.3.0-rc.1 — Advanced SQL Workbench (published and accepted 4 December 2026)
 - 24 additive advanced SQL modes alongside the seven original SQL utilities, with a session-only category group filter. SQL Server-first review-only builders, dialect profiles, lexical analysis, script generation, evidence comparison, workspace and reference tools.
 - Dependency-free structured Query Simulator replaces the proposed embedded sandbox by owner approval. Synthetic fixtures and generated data only; no SQL execution, database engine, remote processing or custom dependency build. Persistent simulation caveats, bounded logical walkthrough and explicit warning-bearing copy/export.
 - Structured schema comparison, review-only SQL Server catalogue template and saved Showplan XML operator hierarchy. No automatic migration SQL or complete engine validation.
 - 101 utilities, 164 help entries, 120 quick commands, 36 text routes, two structured transfers and 59 offline assets. Retain all accepted privacy, governance and maintenance controls. Publication requires separate explicit owner approval.
+
+- Final release closure: 1,048/1,048 combined candidate, live automated and owner checks; see [closure](docs/release-closure-v1.3.0-rc.1.md). No stable promotion.

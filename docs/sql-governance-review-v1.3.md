@@ -20,3 +20,7 @@ Owner explicitly confirmed all eight: revised About page; Terms, Conditions and 
 
 ## Provider evidence refresh
 4 December 2026: official indexed Google LLC DPF participant record https://www.dataprivacyframework.gov/participant/5780-1 (search result crawled approximately two weeks earlier) reports active UK Extension, HR and non-HR coverage, next certification due 13 September 2027. Google's published transfer-framework notice https://policies.google.com/privacy/frameworks?hl=en-GB corroborates participation. Direct participant page retrieved today returned the JavaScript-required shell only, so direct live registry status is not established. No new provider or transfer is introduced. Retain previously accepted limited Cloudflare contractual fallback; do not infer current Cloudflare certification or blanket adequacy. Account-level settings and contractual changes not independently reverified; stop on material changes or unresolved obligations. Repeat applicable checks at publication.
+
+
+## Final disposition — 4 December 2026
+Owner approved publication, both hosts passed live checks and owner browser verification, and formal production acceptance received. Release closed. See [release closure](release-closure-v1.3.0-rc.1.md). All previously approved safeguards and documented limitations retained; no further development or publication authorised by closure.

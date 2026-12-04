@@ -1,5 +1,5 @@
 # Advanced SQL Workbench v1.3.0-rc.1 — release readiness
-4 December 2026. Candidate prepared on development branch. No publication authorised. Owner acceptance recorded; preparation authorised, publication prohibited.
+Historical candidate preparation record, 4 December 2026. Subsequent publication, live verification and final owner acceptance completed; see [release closure](release-closure-v1.3.0-rc.1.md).
 
 ## Baseline and frozen candidate
 Accepted v1.2.0-rc.1 application be29c4f5a3724f0f3376aae9da255bddf2248d2a; main closure 0cec980db07733a2b4ad979b2b69e69a71dd3aa5 unchanged at verification. 101 utilities across eight categories (31 SQL including seven original tools and 24 advanced modes), 164 help entries, 120 commands, 36 confirmed text routes and two structured transfers, 59 fixed offline assets. No new runtime dependency or database engine. Feature freeze accepted; documentation-only preparation. Keep original IDs to preserve preferences/workflows.
@@ -22,9 +22,9 @@ Exact application/test commit `12fe1738484cdb159b336590419634afdf6ed952`: [428/4
 | Local governance and documentation review | Owner accepted |
 | Revised About, Terms and Privacy Notice | Owner accepted |
 | Final owner candidate acceptance | Confirmed — 8/8 |
-| Explicit prerelease publication approval | Not given |
-| Live GitHub Pages/Cloudflare Pages verification | Not started |
-| Owner production release acceptance | Not started |
+| Explicit prerelease publication approval | Received |
+| Live GitHub Pages/Cloudflare Pages verification | Passed — 202/202 each |
+| Owner production release acceptance | Confirmed; closed |
 
 ## Required owner input — final candidate review
 Review [About](../about/index.html), [Terms/privacy/legal](../legal/index.html), [repository privacy](../PRIVACY.md), [SQL guide](sql-guide.md), [governance](sql-governance-review-v1.3.md), and the bounded scope/limitations above. Confirm revised About, Terms/legal, Privacy Notice, governance/risk review, implemented scope and documented limitations, verified technical candidate/preservation of existing functionality, residual independent assessment limitations and candidate acceptance for publication preparation. This is not permission to publish. A separate explicit publication authorisation and final pre-publication checks are mandatory. Actual two-host verification and owner acceptance follow authorised publication only.
@@ -36,3 +36,7 @@ Owner-reviewed documentation commit `ae72ec16408964a42f459be397e2de959d5d75ab` h
 
 ## Provider evidence refresh
 4 December 2026: official indexed Google LLC DPF participant record https://www.dataprivacyframework.gov/participant/5780-1 (search result crawled approximately two weeks earlier) reports active UK Extension, HR and non-HR coverage, next certification due 13 September 2027. Google's published transfer-framework notice https://policies.google.com/privacy/frameworks?hl=en-GB corroborates participation. Direct participant page retrieved today returned the JavaScript-required shell only, so direct live registry status is not established. No new provider or transfer is introduced. Retain previously accepted limited Cloudflare contractual fallback; do not infer current Cloudflare certification or blanket adequacy. Account-level settings and contractual changes not independently reverified; stop on material changes or unresolved obligations. Repeat applicable checks at publication.
+
+
+## Final disposition
+Published and formally accepted on 4 December 2026; see [release closure](release-closure-v1.3.0-rc.1.md). Earlier preparation-only wording describes historical gates, not current status.

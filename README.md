@@ -4,16 +4,16 @@
 
 **Technical tools. One workspace.**
 
-A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 101 operational utilities in the unpublished v1.3 candidate (77 in accepted production) across eight categories without a backend or third-party runtime libraries.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 101 operational utilities across eight categories without a backend or third-party runtime libraries.
 
 ## Release status
 
-**v1.2.0-rc.1 — Networking, DNS & Domain Workbench** is the accepted production application baseline, published and accepted on 4 December 2026. Local evidence tools and Class C references; no active diagnostics. Both hosts verified. It remains a prerelease; the separate stable v1.0.0 decision and independent assessment limitations remain outstanding. See [release closure](docs/release-closure-v1.2.0-rc.1.md), [development roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [safety standard](docs/safe-diagnostic-operation-standard.md). Prior accepted rollback baseline: [Responsible Publication v1.1.1-rc.2](docs/release-closure-v1.1.1-rc.2.md).
+**v1.3.0-rc.1 — Advanced SQL Workbench** is the accepted production application baseline, published, verified and accepted on 4 December 2026. Both hosts verified. Remains a prerelease; separate stable v1.0.0 decision and independent assessment limitations remain outstanding. See [release closure](docs/release-closure-v1.3.0-rc.1.md), [development roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [SQL safety standard](docs/sql-safe-operation-standard.md). Accepted rollback baseline: [v1.2.0-rc.1](docs/release-closure-v1.2.0-rc.1.md).
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Development branch:** v1.3.0-rc.1 — Advanced SQL Workbench, verified candidate owner accepted for publication preparation; not published. See [candidate readiness](docs/release-readiness-v1.3.0-rc.1.md).
+**Next priority:** v1.4 — Log Analysis Workbench, subject to separate scope approval.
 
 ## What is included
 
@@ -28,7 +28,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
 | Security & Privacy | [Security guide](docs/security-guide.md) |
 
-Find utilities by search, category or Quick launch (120 candidate commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 36 explicitly confirmed text routes and two structured simulator transfers in the candidate; it does not run destination tools automatically. The integrated Help Centre has 101 candidate utility guides, 23 topics and 40 glossary entries (164 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
+Find utilities by search, category or Quick launch (120 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 36 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 101 utility guides, 23 topics and 40 glossary entries (164 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
 ## Getting started
 
@@ -41,7 +41,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 59 candidate application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 59 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 
@@ -55,7 +55,7 @@ Read the [About page](about/index.html) and [Terms, privacy & legal notices](leg
 
 Run `node --test tests/*.test.cjs` with Node.js 22 and `for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done` in a POSIX shell. GitHub Actions runs the same checks. The workstation branch also runs Playwright against Chrome; its development-only dependency is not loaded by the hosted application. Actual hosting/browser acceptance is separate.
 
-GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [candidate preparation](docs/release-readiness-v1.3.0-rc.1.md).
+GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release closure](docs/release-closure-v1.3.0-rc.1.md).
 
 ## Licence and credits
 

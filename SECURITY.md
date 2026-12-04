@@ -14,7 +14,7 @@ Do not submit customer data, credentials, confidential logs, exploit details or 
 
 ## Supported versions
 
-The accepted published baseline is v1.2.0-rc.1. v1.3.0-rc.1 is an unpublished development candidate until separately approved. No long-term security maintenance commitment is implied. Check the repository for current release status.
+The accepted published baseline is v1.3.0-rc.1 (4 December 2026). It remains a prerelease. No long-term security maintenance commitment is implied. Check the repository for current release status.
 
 ## Development safeguards
 

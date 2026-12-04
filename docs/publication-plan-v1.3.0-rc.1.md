@@ -25,3 +25,7 @@ The release notes below are prepared; do not create a PR, merge, tag, release or
 
 ## Separate publication authorisation required
 Approve and publish Advanced SQL Workbench v1.3.0-rc.1, including the GitHub prerelease, subject to successful final pre-publication checks. Perform full post-deployment verification on GitHub Pages and Cloudflare Pages. Preserve all existing functionality, privacy safeguards, maintenance fixes, approved governance arrangements, simulator warnings and documented independent assessment limitations.
+
+
+## Final disposition — 4 December 2026
+Owner approved publication, both hosts passed live checks and owner browser verification, and formal production acceptance received. Release closed. See [release closure](release-closure-v1.3.0-rc.1.md). All previously approved safeguards and documented limitations retained; no further development or publication authorised by closure.
