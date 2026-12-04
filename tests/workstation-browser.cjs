@@ -111,7 +111,7 @@ async function main(){
      await panel.getByRole("button",{name:"Send structured query to simulator",exact:true}).click();
      assert.equal(await page.locator("#preview-title").textContent(),"SQL Query Simulator");assert.equal(await panel.getByLabel("Simulation report (includes warnings)",{exact:true}).isVisible(),false);
      await panel.getByRole("button",{name:"Simulate query",exact:true}).click();assert.equal(JSON.parse(await panel.getByLabel("Simulation report (includes warnings)",{exact:true}).inputValue()).rows.length,4);
-     await page.locator("#back").click();await page.locator("#clear").click();
+     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();assert.equal(await page.locator("#home-intro").isVisible(),true);
     }finally{await context.setOffline(false)}
    });
    await check(label+" offline connectivity evidence import, aggregate privacy and reset",async()=>{
