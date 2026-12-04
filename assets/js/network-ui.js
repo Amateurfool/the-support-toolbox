@@ -1,5 +1,6 @@
 "use strict";
 window.toolboxNetworkUI={mount(root,id){
+if(id==="website-connectivity-workbench")return window.toolboxConnectivityUI.mount(root);
 root.replaceChildren();const n=window.toolboxNetwork;const make=(tag,text,parent=root)=>{const el=document.createElement(tag);el.textContent=text||"";parent.append(el);return el};
 const definitions={
 "ip-address-and-subnet-calculator":["Enter IPv4/CIDR (192.168.1.50/24) or IPv4 and dotted netmask. /31 applies to point-to-point links.","192.168.1.50/24",s=>n.pretty(n.subnet(s))],

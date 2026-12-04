@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.1.1-rc.2";
+const VERSION="1.2.0-dev.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -22,6 +22,8 @@ const ASSETS=Object.freeze([
   "assets/js/data-ui.js",
   "assets/js/network.js",
   "assets/js/network-ui.js",
+  "assets/js/network-evidence.js",
+  "assets/js/connectivity-ui.js",
   "assets/js/service.js",
   "assets/js/service-ui.js",
   "assets/js/developer.js",
@@ -78,7 +80,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Development Preview v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }

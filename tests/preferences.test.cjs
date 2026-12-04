@@ -9,7 +9,7 @@ function setup(initial,blocked=false){
  for(const name of ["tools","preferences"])vm.runInContext(fs.readFileSync("assets/js/"+name+".js","utf8"),context);
  return {prefs:context.window.toolboxPreferences,ids:context.window.toolboxRegistry.map(t=>t.id),data};
 }
-test("registry has 63 unique IDs",()=>{const {ids}=setup();assert.equal(ids.length,63);assert.equal(new Set(ids).size,63)});
+test("registry has 64 unique IDs",()=>{const {ids}=setup();assert.equal(ids.length,64);assert.equal(new Set(ids).size,64)});
 test("favourites toggle and persist",()=>{const {prefs,ids,data}=setup();assert.equal(prefs.toggle(ids[0]),true);assert.equal(JSON.parse(data.get("toolbox-workbench-v1")).favourites[0],ids[0]);prefs.toggle(ids[0]);assert.equal(prefs.get().favourites.length,0)});
 test("recent history deduplicates and caps at ten",()=>{const {prefs,ids}=setup();prefs.setHistory(true);ids.forEach(id=>prefs.visit(id));prefs.visit(ids[3]);assert.equal(prefs.get().recent.length,10);assert.equal(prefs.get().recent[0],ids[3]);assert.equal(new Set(prefs.get().recent).size,10)});
 test("invalid IDs rejected",()=>{const {prefs}=setup();assert.equal(prefs.toggle("invalid"),false);assert.equal(prefs.visit("invalid"),false)});

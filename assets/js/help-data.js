@@ -378,4 +378,6 @@ window.toolboxHelpData=Object.freeze({
     "result": "Completion count, checklist and notes.",
     "limits": "Not an automatic audit or compliance assurance; manually inspect data before sharing."
   }
+,
+  "website-connectivity-workbench": {steps:"Use the same target, device and browser for all connections. Record outcomes and optional observed load times. Import authorised HAR evidence separately for each role. Review the comparison before copying.",example:"Affected: slow; working: normal. Use synthetic or approved sanitised HAR files.",result:"A local side-by-side comparison of observed outcomes and aggregate HAR statistics.",limits:"No live requests or automatic diagnosis. One HAR per role, 5 MiB maximum, 10,000 entries. Source URLs, headers and bodies are excluded from aggregate output. Timing and counts can still be sensitive. Reset or navigation discards the investigation."}
 });

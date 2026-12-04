@@ -18,3 +18,6 @@ Morning source: website_connectivity_workbench_v1.1.html (standalone v1.1.0). Re
 No Python tool or Python session import is included. Generic external evidence imports must use reviewed schemas, not run or download native code.
 ## Gates
 Preserve current navigation, workspace, help, local preference controls, connected transfers, offline/PWA and all existing governance and residual limitations. Active network providers remain disabled until reviewed. Add fixture and negative tests; full automated and browser regression before release candidate review. New assets must be explicitly added to reviewed offline manifest only when integrated.
+
+## Development increment 1 — connectivity UI
+Development preview 1.2.0-dev.1; one new registered Networking utility (64 total), one new help guide, two explicit cached scripts (40 assets). Three fixed connection roles with observed outcomes and optional seconds; one bounded local HAR import per role, aggregate-only reports, reset and stale-read suppression. No target URL, provider label or free-text notes collected in this first increment; richer evidence comparison and report review are pending. No active requests, native execution or Python imports. New snapshot marker/version prevents mixing cached accepted assets and preview assets. Internal test and isolated browser regression required; no production deployment.
