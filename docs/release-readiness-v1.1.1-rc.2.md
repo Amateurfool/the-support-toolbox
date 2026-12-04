@@ -1,4 +1,9 @@
 # Responsible Publication v1.1.1-rc.2 — release readiness review
+
+## OT06 governance adoption — 4 December 2026
+
+4 December 2026 — OT06 completed 7/7 by owner: Service Provider Register v1.2, International Transfer Assessment v1.2, limited Cloudflare contractual fallback, Lawful Basis Assessment v1.1 (including necessary static delivery), Publication Risk Register v1.1, retained Responsible Publication Standard and documented independent assessment limitations accepted. Approval is scoped to reviewed facts and controls, not legal certification, risk waiver or deployment approval. Google LLC official DPF participant 5780-1 indexed official record retrieved again on 4 December (search index crawled last week, corroborating alternate official indexed record crawled last month): UK Extension active, HR/non-HR, next certification 13 September 2027, Google LLC and covered wholly owned US subsidiaries. Direct live page still requires JavaScript; distinguish recent indexed official evidence from live registry verification. This supports continued covered ordinary non-HR transfer under UK adequacy, with direct live status check if available before publication and reassessment on change. Cloudflare current registry listing not independently verified; owner adopts limited UK Addendum fallback assessment only where operative and appropriate; no blanket US adequacy. No new data flows, expenditure or deployment authorised.
+
 4 December 2026. Prepared for owner review, not release approval.
 
 ## Scope and baseline
@@ -11,10 +16,10 @@
 |---|---|
 | Baseline, scope, dependencies, storage and permissions | Comparison checked; prior technical audits preserved; final exact commit comparison required |
 | PECR purposes/choices/withdrawal/migration | Implemented and previously tested; no independent legal determination |
-| Hosting/mail/controller/retention/fee | Owner checks complete; IONOS provider evidence; ICO case-specific advice; conditional provider assessments, review before approval |
-| Transfers | Google prior official check, recheck before approval; Cloudflare fallback test prepared for owner adoption; no current Cloudflare DPF verification claimed; no project-initiated GitHub identifiable uploads |
+| Hosting/mail/controller/retention/fee | Owner checks complete; IONOS provider evidence; ICO case-specific advice; scoped provider assessments accepted 4 December |
+| Transfers | Google recent indexed official record rechecked 4 December; direct live registry unavailable; Cloudflare fallback test adopted 4 December; no current Cloudflare DPF verification claimed; no project-initiated GitHub identifiable uploads |
 | Notices/licence/rights/provenance | Revised candidate and internal review; owner approval required; independent limitations retained |
-| Regression/syntax/browser | Previous commit 6bb300216dbcebf1a446b32ee9b2ee3d617e31fd: both workflows success; see release record; exact final candidate evidence pending |
+| Regression/syntax/browser | Reviewed candidate f137c2f69e84c85f222cf867bc57cb4bf214413c: both workflows success; exact governance-record amendment evidence pending |
 | Explicit owner approval | Not granted |
 | Live verification | Not performed; only after authorised deployment |
 
@@ -28,3 +33,5 @@ Responsible Publication v1.1.1-rc.2 adds About and Terms/Privacy/Legal notices, 
 
 ## Owner review
 Review [provider register](service-provider-register.md), [transfer assessment](international-transfer-assessment.md), [lawful basis](lawful-basis-assessment.md), [risk register](publication-risk-register.md), and the About/Legal pages. Confirm Cloudflare fallback adoption and static delivery lawful basis. Recheck Google certification or use another verified applicable mechanism before release. Record exact-commit test evidence and approval separately; no publication authorised.
+
+OT06 completed 7/7. OT07 public notice and final candidate review remains, followed by explicit OT08 authorisation only after gates resolved. Prior exact candidate workflow evidence: [{"id":47305486759,"lines":["2026-12-04T09:19:47.9506104Z # tests 265","2026-12-04T09:19:47.9507037Z # pass 265","2026-12-04T09:19:47.9507470Z # fail 0","2026-12-04T09:19:47.9508075Z # cancelled 0","2026-12-04T09:19:47.9508526Z # skipped 0"]},{"id":47305486844,"lines":["2026-12-04T09:20:23.1451625Z BROWSER ACCEPTANCE: 99/99 passed"]}].

@@ -1,4 +1,9 @@
-# Publication risk register v1.1 — prepared for owner review
+# Publication risk register v1.1 — owner accepted
+
+## OT06 governance adoption — 4 December 2026
+
+4 December 2026 — OT06 completed 7/7 by owner: Service Provider Register v1.2, International Transfer Assessment v1.2, limited Cloudflare contractual fallback, Lawful Basis Assessment v1.1 (including necessary static delivery), Publication Risk Register v1.1, retained Responsible Publication Standard and documented independent assessment limitations accepted. Approval is scoped to reviewed facts and controls, not legal certification, risk waiver or deployment approval. Google LLC official DPF participant 5780-1 indexed official record retrieved again on 4 December (search index crawled last week, corroborating alternate official indexed record crawled last month): UK Extension active, HR/non-HR, next certification 13 September 2027, Google LLC and covered wholly owned US subsidiaries. Direct live page still requires JavaScript; distinguish recent indexed official evidence from live registry verification. This supports continued covered ordinary non-HR transfer under UK adequacy, with direct live status check if available before publication and reassessment on change. Cloudflare current registry listing not independently verified; owner adopts limited UK Addendum fallback assessment only where operative and appropriate; no blanket US adequacy. No new data flows, expenditure or deployment authorised.
+
 
 4 December 2026. Historical evidence and earlier versions: [previous revision](https://github.com/Amateurfool/the-support-toolbox/blob/6bb300216dbcebf1a446b32ee9b2ee3d617e31fd/docs/publication-risk-register.md). No publication authorised. High-priority risks must be mitigated; this internal review does not waive legal requirements.
 
@@ -17,6 +22,6 @@
 | Accessibility/real-device/security | Medium/High | Automated testing not certification; preserve limitations |
 
 ## Remaining release gates
-- Owner review of scoped provider/transfer and lawful-basis assessments, including Cloudflare fallback test; recheck Google current DPF coverage before publication (3 December prior verification; official page currently requires JS). No reliance on unverified Cloudflare adequacy. If a material obligation is unresolved, publication blocked.
+- Scoped provider/transfer and lawful-basis assessments accepted 4 December, including Cloudflare fallback test; Google official indexed listing rechecked 4 December, direct live registry unavailable; recheck before publication if possible. No reliance on unverified Cloudflare adequacy. If a material obligation is unresolved, publication blocked.
 - Exact candidate test evidence, approval of public notices, rollback and explicit publication authorisation; live checks on both hosts after deployment.
 - Preserve independent legal/security/accessibility/asset provenance, real-device performance, wider browser and installed PWA limitations; no certification claims.

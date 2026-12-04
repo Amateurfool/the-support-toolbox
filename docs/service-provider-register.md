@@ -1,4 +1,9 @@
-# Service provider register — v1.2 (prepared for owner review)
+# Service provider register — v1.2 (owner accepted)
+
+## OT06 governance adoption — 4 December 2026
+
+4 December 2026 — OT06 completed 7/7 by owner: Service Provider Register v1.2, International Transfer Assessment v1.2, limited Cloudflare contractual fallback, Lawful Basis Assessment v1.1 (including necessary static delivery), Publication Risk Register v1.1, retained Responsible Publication Standard and documented independent assessment limitations accepted. Approval is scoped to reviewed facts and controls, not legal certification, risk waiver or deployment approval. Google LLC official DPF participant 5780-1 indexed official record retrieved again on 4 December (search index crawled last week, corroborating alternate official indexed record crawled last month): UK Extension active, HR/non-HR, next certification 13 September 2027, Google LLC and covered wholly owned US subsidiaries. Direct live page still requires JavaScript; distinguish recent indexed official evidence from live registry verification. This supports continued covered ordinary non-HR transfer under UK adequacy, with direct live status check if available before publication and reassessment on change. Cloudflare current registry listing not independently verified; owner adopts limited UK Addendum fallback assessment only where operative and appropriate; no blanket US adequacy. No new data flows, expenditure or deployment authorised.
+
 Reviewed 4 December 2026. Current consolidated assessment; supersedes conflicting historical entries. Earlier evidence and chronology remain in [previous revision](https://github.com/Amateurfool/the-support-toolbox/tree/06afc3b8b8294a5d970a5c50a1cb9e1c4e3b8d14/docs/service-provider-register.md). Account facts are owner-reported; public terms reviewed directly. No legal certification.
 
 | Provider and account | Processing and role assessment | Contract and retention |
