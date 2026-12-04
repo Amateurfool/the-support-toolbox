@@ -1,0 +1,57 @@
+name: Publish and verify Responsible Publication prerelease
+on:
+  push:
+    branches: ['ops/publish-responsible-publication-v1.1.1-rc.2']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1925723b6de5951a6d4359fbe2a7d45a235c6a58
+      - name: Publish exact owner-approved commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(git rev-parse HEAD)" = "1925723b6de5951a6d4359fbe2a7d45a235c6a58"
+          test "$(git rev-parse HEAD^{tree})" = "99040a403307b5cb4d3df9efaa86b6e82cfcfa33"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "1925723b6de5951a6d4359fbe2a7d45a235c6a58"
+          if ! gh release view v1.1.1-rc.2 >/dev/null 2>&1; then
+            gh release create v1.1.1-rc.2 --target 1925723b6de5951a6d4359fbe2a7d45a235c6a58 --prerelease --title "Responsible Publication v1.1.1-rc.2" --notes "Owner-approved prerelease (OT06 7/7, OT07 8/8, OT08 authorised; PR #22). About and Terms/Privacy/Legal notices; optional history and offline opt-in; preference persistence objection; legacy migration and privacy governance. 63 utilities, eight categories, 126 help entries, 82 quick-launch commands, 15 connected routes and 38 cached application assets. Exact candidate checks: 265/265 regression, 99/99 isolated Chrome. Both previous live baselines verified 37/37. Cloudflare contractual fallback scoped; Google indexed certification evidence with live registry limitation. Independent legal/security/accessibility/asset-provenance/real-device performance/wider browser/installed PWA assessment limitations remain. Use synthetic or authorised non-sensitive data; never enter live credentials. Not a stable release; live verification and final owner acceptance outstanding."
+          fi
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.1.1-rc.2 --jq .sha)" = "1925723b6de5951a6d4359fbe2a7d45a235c6a58"
+          test "$(gh release view v1.1.1-rc.2 --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          gh release view v1.1.1-rc.2 --json tagName,isPrerelease,isDraft,url
+  verify:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: github-pages
+            url: https://amateurfool.github.io/the-support-toolbox/
+          - host: cloudflare-pages
+            url: https://the-support-toolbox.pages.dev/
+    env:
+      TOOLBOX_URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/live-responsible-assets.cjs
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/live-responsible-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-responsible-${{ matrix.host }}
+          path: browser-evidence/
+          if-no-files-found: warn
