@@ -9,7 +9,7 @@ Updated 4 December 2026: owner-approved priority swap and browser-first v1.2 dev
 |---|---|---|
 | v1.1 | Homepage Workstation | Complete — v1.1.0-rc.1 |
 | v1.1.1 | About, Legal & Transparency / Responsible Publication | Complete — v1.1.1-rc.2 |
-| v1.2 | Networking, DNS & Domain Workbench | In development — approved browser-first scope |
+| v1.2 | Networking, DNS & Domain Workbench | Release candidate preparation — feature freeze; production publication not authorised |
 | v1.3 | Advanced SQL Workbench | Planned — full previous scope retained |
 | v1.4 | Log Analysis Workbench | Planned |
 | v1.5 | Windows & System Administration | Planned |

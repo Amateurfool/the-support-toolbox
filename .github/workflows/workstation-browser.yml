@@ -20,9 +20,15 @@ jobs:
           git fetch --no-tags --depth=1 origin ea55da4d6a9239bef57473275eff780bab31b8a8
           mkdir -p "$RUNNER_TEMP/toolbox-baseline"
           git archive ea55da4d6a9239bef57473275eff780bab31b8a8 | tar -x -C "$RUNNER_TEMP/toolbox-baseline"
+      - name: Prepare current accepted Responsible Publication baseline
+        run: |
+          git fetch --no-tags --depth=1 origin 1925723b6de5951a6d4359fbe2a7d45a235c6a58
+          mkdir -p "$RUNNER_TEMP/toolbox-current-baseline"
+          git archive 1925723b6de5951a6d4359fbe2a7d45a235c6a58 | tar -x -C "$RUNNER_TEMP/toolbox-current-baseline"
       - run: node tests/workstation-browser.cjs
         env:
           TOOLBOX_BASELINE_ROOT: ${{ runner.temp }}/toolbox-baseline
+          TOOLBOX_CURRENT_BASELINE_ROOT: ${{ runner.temp }}/toolbox-current-baseline
       - uses: actions/upload-artifact@v4
         if: always()
         with:

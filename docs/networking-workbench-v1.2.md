@@ -48,3 +48,6 @@ Stage 8 corrected baseline 312/312 automated and 125/125 Chrome. Six additional 
 
 ## Final Stage 8 increment
 Verified dev.9: 316/316 automated, 125/125 Chrome, TShark 4.2.2 actual CSV and JSON fixture compatibility. Extend DNS resolver comparison to selected English Windows formats with explicit engineer-supplied question, unknown RCODE/AD, strict direct answer eligibility; selected Test-NetConnection evidence per connectivity role, minimised transfer and handover. Preserve all existing scope and governance, propose explicit deferral of certificate-file parsing, detailed HAR resource matching and broader native formats. Final exact-commit testing and owner scope review outstanding.
+
+## Stage 9 — release candidate preparation
+Owner agreed release-scope deferrals and feature freeze after dev.10 324/324 automated, 125/125 Chrome, repeat actual TShark 4.2.2 CSV/JSON fixture verification. Candidate 1.2.0-rc.1 on development branch only. See [release readiness](release-readiness-v1.2.0-rc.1.md). Preserve existing application, maintenance, governance, provider limitations. No publication until explicit approval.
