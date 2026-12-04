@@ -1,5 +1,9 @@
 # v1.1.1-rc.2 — Responsible Publication
 
+## Final disposition — accepted and closed 4 December 2026
+
+OT01–OT10 (including OT01a) complete. Published and accepted prerelease application baseline `1925723b6de5951a6d4359fbe2a7d45a235c6a58`. See [final release closure](release-closure-v1.1.1-rc.2.md) for current acceptance, verification and residual limitations. All preparation statuses below are historical, not outstanding release gates. The stable v1.0.0 decision remains separate. No application change or new development authorised by closure.
+
 ## OT06 governance adoption — 4 December 2026
 
 4 December 2026 — OT06 completed 7/7 by owner: Service Provider Register v1.2, International Transfer Assessment v1.2, limited Cloudflare contractual fallback, Lawful Basis Assessment v1.1 (including necessary static delivery), Publication Risk Register v1.1, retained Responsible Publication Standard and documented independent assessment limitations accepted. Approval is scoped to reviewed facts and controls, not legal certification, risk waiver or deployment approval. Google LLC official DPF participant 5780-1 indexed official record retrieved again on 4 December (search index crawled last week, corroborating alternate official indexed record crawled last month): UK Extension active, HR/non-HR, next certification 13 September 2027, Google LLC and covered wholly owned US subsidiaries. Direct live page still requires JavaScript; distinguish recent indexed official evidence from live registry verification. This supports continued covered ordinary non-HR transfer under UK adequacy, with direct live status check if available before publication and reassessment on change. Cloudflare current registry listing not independently verified; owner adopts limited UK Addendum fallback assessment only where operative and appropriate; no blanket US adequacy. No new data flows, expenditure or deployment authorised.

@@ -137,9 +137,11 @@ Extend Data Redaction and Data Anonymisation to UK geographic landlines and comm
 - Cache two additional static pages (38 assets) using canonical directory fetches; retain strict MIME/version validation, scoped diagnostics and normal waiting/activation. No utility engine, preference schema or PWA identity changes.
 - Reconcile stale privacy/security/roadmap records. Owner legal and privacy configuration review, CI, browser acceptance and explicit publication approval remain required.
 
-## v1.1.1-rc.2 — Responsible Publication (unpublished candidate)
+## v1.1.1-rc.2 — Responsible Publication (published and accepted 4 December 2026)
 - Recent history and offline access opt-in; pause legacy recent IDs without losing favourites, pins or collections. Add persistent preference objection and session-only operation. Legacy automatic offline registration is stopped where possible; cache removal remains explicit.
 - Add storage/data inventory, responsible publication standard, risk register, operational procedures and attribution register; update privacy disclosures and integrated help. Preserve GPL and statutory rights.
 - Retain 63 utilities, 126 help entries, 82 commands, 15 transfer routes and 38 assets. Require fresh regression/Chrome checks, owner factual verification and publication approval.
 
 Responsible Publication rc.2 final preparation (4 December 2026): provider assessments consolidated; account-specific IONOS DPA and service retention/locations confirmed; Cloudflare contractual fallback assessment prepared using ICO US guidance; public notices amended for actual arrangements, rights and static delivery. Release approval and exact-commit evidence remain required. No new utility functionality or remote processing.
+
+Final acceptance: OT06 7/7, OT07 8/8, OT08 publication, OT09 owner browser review with no reported issues, OT10 closure. Exact accepted application commit 1925723b6de5951a6d4359fbe2a7d45a235c6a58. Automated development 265/265 regression and 99/99 Chrome; production 39/39 asset checks and 94/94 Chrome per host. See [closure](docs/release-closure-v1.1.1-rc.2.md). Earlier preparation wording records historical gates, now completed. All independent and provider evidence limitations remain. Next: v1.2 Advanced SQL Workbench, pending separate approval.

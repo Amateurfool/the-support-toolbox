@@ -8,7 +8,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-This branch prepares **v1.1.1-rc.2 — Responsible Publication**, building on the unpublished v1.1.1-rc.1 candidate and published v1.1.0-rc.1. The candidate is for preparation only, not publication. The separate final v1.0 release decision remains outstanding. See [release preparation](docs/release-v1.1.1-rc.2.md) and [changelog](CHANGELOG.md).
+**v1.1.1-rc.2 — Responsible Publication** is the accepted production application baseline, published and formally accepted on 4 December 2026. It remains a prerelease; the separate stable v1.0.0 release decision and independent assessment limitations remain outstanding. See [release closure](docs/release-closure-v1.1.1-rc.2.md), [development roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
