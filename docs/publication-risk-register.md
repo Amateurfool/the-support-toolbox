@@ -25,3 +25,22 @@
 - Scoped provider/transfer and lawful-basis assessments accepted 4 December, including Cloudflare fallback test; Google official indexed listing rechecked 4 December, direct live registry unavailable; recheck before publication if possible. No reliance on unverified Cloudflare adequacy. If a material obligation is unresolved, publication blocked.
 - Exact candidate test evidence, approval of public notices, rollback and explicit publication authorisation; live checks on both hosts after deployment.
 - Preserve independent legal/security/accessibility/asset provenance, real-device performance, wider browser and installed PWA limitations; no certification claims.
+
+## v1.3 candidate risk extension — owner accepted
+No change identified to approved service-provider, lawful-basis, international transfer or correspondence-retention arrangements. No new application-managed processing provider or data flow. Existing limitations remain.
+
+| Additional SQL risk | Priority | Candidate mitigation / residual |
+|---|---|---|
+| Mistaking simulated results for actual database validation | High | Persistent warnings in simulation, logical walkthrough, generated SQL preview and reports; limited structured subset; no SQL execution; independent target-engine testing required |
+| Unsafe generated modification scripts | High | Review-only templates, bounded syntax, typed binding metadata, explicit conditions and restricted preview. No assertion of safe effects or affected rows; verify permissions, transaction strategy, concurrency and data independently |
+| Sensitive SQL, plan or schema evidence and scratchpad exports | High | Local ephemeral controllers; bounded parsing and literal rendering, no automatic persistence or transmission. Exports and clipboard may remain sensitive, no secure erasure or redaction guarantee |
+| Lexical/dialect interpretation and resource exhaustion | Medium/high | Conservative refusal, limits and negative tests; no full parser, semantic equivalence, all-engine compatibility or real-device benchmark |
+| Loss or mixing of offline snapshots | High | Fixed 59 assets, existing explicit consent and exact-scope cache controls; isolated failed-update preservation/retry passed on both paths |
+| Third-party database runtime maintenance | Avoided in current scope | Owner-approved structured simulator replaces sandbox; no adopted runtime dependency or custom build |
+
+Exact application/test commit `12fe1738484cdb159b336590419634afdf6ed952`: [428/428 Node and syntax verification](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47405042395), [39/39 isolated SQL Chrome checks](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47405042391), [153/153 full isolated Chrome checks](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47405042240). 620 combined checks, not unique test cases or independent certification. Both simulated deployment scopes pass fresh 59-asset caching, offline simulator and transfer, retained networking workflows, legal/About offline, no unexpected third-party requests or uncaught errors, historical upgrade from v1.1.0-rc.1 and failed-update preservation/retry from v1.2.0-rc.1. Actual public deployment verification remains prohibited until explicit publication approval.
+Owner accepted updated risks and public notices on 4 December 2026 (8/8 final candidate confirmations); independent assessments and existing provider evidence limits retained.
+
+
+## Provider evidence refresh
+4 December 2026: official indexed Google LLC DPF participant record https://www.dataprivacyframework.gov/participant/5780-1 (search result crawled approximately two weeks earlier) reports active UK Extension, HR and non-HR coverage, next certification due 13 September 2027. Google's published transfer-framework notice https://policies.google.com/privacy/frameworks?hl=en-GB corroborates participation. Direct participant page retrieved today returned the JavaScript-required shell only, so direct live registry status is not established. No new provider or transfer is introduced. Retain previously accepted limited Cloudflare contractual fallback; do not infer current Cloudflare certification or blanket adequacy. Account-level settings and contractual changes not independently reverified; stop on material changes or unresolved obligations. Repeat applicable checks at publication.

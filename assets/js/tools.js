@@ -18,3 +18,319 @@ window.toolboxRegistry=Object.freeze(window.toolboxRegistry.concat([{"id":"har-t
 window.toolboxRegistry=Object.freeze(window.toolboxRegistry.concat([Object.freeze({id:"external-diagnostic-tools-directory",name:"External Diagnostic Tools Directory",category:"Networking",status:"Available",description:"Reviewed official references for authorised external diagnostic tools",keywords:Object.freeze(["wireshark","tshark","devtools","ping","tracert","curl","icann","external","reference"])})]));
 
 window.toolboxRegistry=Object.freeze(window.toolboxRegistry.concat([Object.freeze({id:"network-investigation-manager",name:"Network Investigation Manager",category:"Networking",status:"Available",description:"Collect reviewed evidence, track hypotheses and prepare minimised escalation reports",keywords:Object.freeze(["network","investigation","timeline","hypothesis","report","escalation","evidence"])})]));
+
+// Preserve all accepted legacy SQL tools; advanced modes have distinct identifiers.
+window.toolboxRegistry=Object.freeze(window.toolboxRegistry.concat([
+  {
+    "id": "sql-advanced-query-builder",
+    "name": "Advanced SQL Query Builder",
+    "category": "Database & SQL",
+    "sqlMode": "query",
+    "sqlGroup": "Query construction",
+    "description": "Build structured SELECT templates with typed parameters",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query construction"
+    ]
+  },
+  {
+    "id": "sql-join-builder",
+    "name": "SQL JOIN Builder",
+    "category": "Database & SQL",
+    "sqlMode": "join",
+    "sqlGroup": "Query construction",
+    "description": "Build explicit table relationships",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query construction"
+    ]
+  },
+  {
+    "id": "sql-where-builder",
+    "name": "SQL WHERE Builder",
+    "category": "Database & SQL",
+    "sqlMode": "where",
+    "sqlGroup": "Query construction",
+    "description": "Build parameterised filtering conditions",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query construction"
+    ]
+  },
+  {
+    "id": "sql-date-expression-builder",
+    "name": "SQL Date Expression Builder",
+    "category": "Database & SQL",
+    "sqlMode": "date",
+    "sqlGroup": "Query construction",
+    "description": "Generate relative-date expressions",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query construction"
+    ]
+  },
+  {
+    "id": "sql-advanced-formatter",
+    "name": "Advanced SQL Formatter",
+    "category": "Database & SQL",
+    "sqlMode": "format",
+    "sqlGroup": "Query review",
+    "description": "Conservative lexical layout of supported SQL",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query review"
+    ]
+  },
+  {
+    "id": "sql-query-explainer",
+    "name": "SQL Query Explainer",
+    "category": "Database & SQL",
+    "sqlMode": "explain",
+    "sqlGroup": "Query review",
+    "description": "Describe selected lexical SQL structure",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query review"
+    ]
+  },
+  {
+    "id": "sql-advanced-safety-checker",
+    "name": "Advanced SQL Safety Checker",
+    "category": "Database & SQL",
+    "sqlMode": "safety",
+    "sqlGroup": "Query review",
+    "description": "Flag potentially risky SQL constructs",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query review"
+    ]
+  },
+  {
+    "id": "sql-advanced-comparison",
+    "name": "Advanced SQL Comparison",
+    "category": "Database & SQL",
+    "sqlMode": "compare",
+    "sqlGroup": "Query review",
+    "description": "Compare exact or horizontal-space lexical tokens",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query review"
+    ]
+  },
+  {
+    "id": "sql-modification-preview",
+    "name": "SQL Modification Preview",
+    "category": "Database & SQL",
+    "sqlMode": "preview",
+    "sqlGroup": "Query review",
+    "description": "Generate restricted T-SQL modification SELECT previews",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "query review"
+    ]
+  },
+  {
+    "id": "sql-execution-plan-viewer",
+    "name": "SQL Execution Plan Viewer",
+    "category": "Database & SQL",
+    "sqlMode": "plan",
+    "sqlGroup": "Evidence",
+    "description": "Inspect selected saved SQL Server Showplan evidence",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "evidence"
+    ]
+  },
+  {
+    "id": "sql-schema-comparison",
+    "name": "SQL Schema Comparison",
+    "category": "Database & SQL",
+    "sqlMode": "schema",
+    "sqlGroup": "Evidence",
+    "description": "Compare supplied structured schema snapshots",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "evidence"
+    ]
+  },
+  {
+    "id": "sql-insert-generator",
+    "name": "SQL INSERT Generator",
+    "category": "Database & SQL",
+    "sqlMode": "insert",
+    "sqlGroup": "Script generation",
+    "description": "Generate typed parameterised INSERT templates",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "script generation"
+    ]
+  },
+  {
+    "id": "sql-update-generator",
+    "name": "SQL UPDATE Generator",
+    "category": "Database & SQL",
+    "sqlMode": "update",
+    "sqlGroup": "Script generation",
+    "description": "Generate bounded UPDATE templates and SELECT preview",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "script generation"
+    ]
+  },
+  {
+    "id": "sql-in-list-generator",
+    "name": "SQL IN List Generator",
+    "category": "Database & SQL",
+    "sqlMode": "in-list",
+    "sqlGroup": "Script generation",
+    "description": "Generate parameterised IN or NOT IN lists",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "script generation"
+    ]
+  },
+  {
+    "id": "sql-table-definition-builder",
+    "name": "SQL Table Definition Builder",
+    "category": "Database & SQL",
+    "sqlMode": "table",
+    "sqlGroup": "Script generation",
+    "description": "Build typed table creation templates",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "script generation"
+    ]
+  },
+  {
+    "id": "sql-index-script-builder",
+    "name": "SQL Index Script Builder",
+    "category": "Database & SQL",
+    "sqlMode": "index",
+    "sqlGroup": "Script generation",
+    "description": "Generate index definitions for supported dialects",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "script generation"
+    ]
+  },
+  {
+    "id": "sql-stored-procedure-builder",
+    "name": "SQL Stored Procedure Builder",
+    "category": "Database & SQL",
+    "sqlMode": "procedure",
+    "sqlGroup": "Script generation",
+    "description": "Create SQL Server procedure skeletons",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "script generation"
+    ]
+  },
+  {
+    "id": "sql-transaction-builder",
+    "name": "SQL Transaction Builder",
+    "category": "Database & SQL",
+    "sqlMode": "transaction",
+    "sqlGroup": "Script generation",
+    "description": "Create transaction scaffolding",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "script generation"
+    ]
+  },
+  {
+    "id": "sql-test-data-generator",
+    "name": "SQL Test Data Generator",
+    "category": "Database & SQL",
+    "sqlMode": "test-data",
+    "sqlGroup": "Development workspace",
+    "description": "Create deterministic fictional records",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "development workspace"
+    ]
+  },
+  {
+    "id": "sql-query-simulator",
+    "name": "SQL Query Simulator",
+    "category": "Database & SQL",
+    "sqlMode": "simulate",
+    "sqlGroup": "Development workspace",
+    "description": "Simulate structured queries on synthetic data only — no SQL execution",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "development workspace"
+    ]
+  },
+  {
+    "id": "sql-scratchpad",
+    "name": "SQL Scratchpad",
+    "category": "Database & SQL",
+    "sqlMode": "scratchpad",
+    "sqlGroup": "Development workspace",
+    "description": "Keep temporary query tabs and notes",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "development workspace"
+    ]
+  },
+  {
+    "id": "sql-dialect-converter",
+    "name": "SQL Dialect Converter",
+    "category": "Database & SQL",
+    "sqlMode": "convert",
+    "sqlGroup": "Reference & conversion",
+    "description": "Regenerate supported structured query templates",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "reference & conversion"
+    ]
+  },
+  {
+    "id": "sql-data-type-reference",
+    "name": "SQL Data Type Reference",
+    "category": "Database & SQL",
+    "sqlMode": "types",
+    "sqlGroup": "Reference & conversion",
+    "description": "Compare selected logical type mappings",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "reference & conversion"
+    ]
+  },
+  {
+    "id": "sql-advanced-reference",
+    "name": "Advanced SQL Reference & Snippets",
+    "category": "Database & SQL",
+    "sqlMode": "reference",
+    "sqlGroup": "Reference & conversion",
+    "description": "Browse curated dialect-aware SQL templates",
+    "status": "Available",
+    "keywords": [
+      "sql",
+      "reference & conversion"
+    ]
+  }
+].map(t=>Object.freeze({...t,keywords:Object.freeze(t.keywords)}))));

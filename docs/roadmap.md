@@ -10,7 +10,7 @@ Updated 4 December 2026: Networking, DNS & Domain Workbench published, verified 
 | v1.1 | Homepage Workstation | Complete — v1.1.0-rc.1 |
 | v1.1.1 | About, Legal & Transparency / Responsible Publication | Complete — v1.1.1-rc.2 |
 | v1.2 | Networking, DNS & Domain Workbench | Complete — v1.2.0-rc.1, published and accepted |
-| v1.3 | Advanced SQL Workbench | Next — scope approval required; full previous scope retained |
+| v1.3 | Advanced SQL Workbench | Candidate v1.3.0-rc.1 owner accepted — publication preparation only; awaiting explicit publication approval |
 | v1.4 | Log Analysis Workbench | Planned |
 | v1.5 | Windows & System Administration | Planned |
 | v1.6 | API & Integration Workbench | Planned |
@@ -20,7 +20,7 @@ Updated 4 December 2026: Networking, DNS & Domain Workbench published, verified 
 | v2.0 | Integrated Support Environment | Planned |
 
 ## Development requirements
-Retain the [Responsible Publication Standard](responsible-publication-standard.md), approved provider, transfer, lawful-basis and risk assessments, privacy safeguards, and existing maintenance fixes. Review material changes before implementation; separately approve scope and publication. Preserve the independent legal, security, formal accessibility, asset provenance, real-device performance, wider browser and installed-PWA assessment limitations, plus documented provider evidence limitations. Apply the [Safe Diagnostic Operation Standard](safe-diagnostic-operation-standard.md). v1.2 scope and deferrals were accepted as recorded in [development plan](networking-workbench-v1.2.md). No additional development, expenditure or publication is authorised by closure. v1.3 requires separate scope approval.
+Retain the [Responsible Publication Standard](responsible-publication-standard.md), approved provider, transfer, lawful-basis and risk assessments, privacy safeguards, and existing maintenance fixes. Review material changes before implementation; separately approve scope and publication. Preserve the independent legal, security, formal accessibility, asset provenance, real-device performance, wider browser and installed-PWA assessment limitations, plus documented provider evidence limitations. Apply the [Safe Diagnostic Operation Standard](safe-diagnostic-operation-standard.md). v1.2 scope and deferrals were accepted as recorded in [development plan](networking-workbench-v1.2.md). No additional development, expenditure or publication is authorised by closure. v1.3 scope approved; simulator replacement approved separately. Publication remains subject to explicit approval.
 
 ## Historical roadmap
 Foundation; core workbench and SQL; data/file tools; networking/diagnostics; service desk/developer tools; calculators/security; offline support and quality review; v1.0.0-rc.1; Homepage Workstation; Responsible Publication. Earlier roadmap and release records remain available in repository history.

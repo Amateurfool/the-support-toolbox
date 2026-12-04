@@ -9,3 +9,6 @@
 | Playwright | Development-only dependency | Review dependency licensing on changes |
 
 Record new asset source, author, licence/permission, date, modifications, attribution and evidence before distribution. Do not add assets with unresolved rights. See NOTICE.md and LICENSE.
+
+## v1.3 candidate addition
+New locally authored JavaScript engines, UI, synthetic fixtures, examples and documentation are repository source under the existing GPL v3 arrangements. No new branding binary, third-party database engine or runtime library adopted; SQLite/sql.js assessment records are historical only. Microsoft Learn catalogue/JSON documentation referenced in sql-evidence-v1.3.md; authored review-only template, not an imported dependency. Development-only Playwright 1.56.1 browser checks; no production package installation. Existing independent asset provenance and legal assessment limitations retained.

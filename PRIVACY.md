@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-Privacy information for The Support Toolbox v1.2.0-rc.1 release candidate, revised 4 December 2026. See the [website terms and privacy notice](legal/index.html).
+Privacy information for The Support Toolbox v1.3.0-rc.1 development release candidate, revised 4 December 2026. See the [website terms and privacy notice](legal/index.html).
 
 The Toolbox is a static browser application. Utility inputs, outputs, imported file contents and Connected Workbench payloads are designed to be processed locally in the browser, without application-managed transmission to a remote processing service or automatic persistence. No account is required by the application. No third-party runtime analytics library is included. This is an implementation description, not independent verification or a guarantee of confidentiality.
 
@@ -11,12 +11,14 @@ The Toolbox is a static browser application. Utility inputs, outputs, imported f
 | Offline-disabled preference | Browser localStorage, per origin. |
 | Focus, layout and discard protection | Session-only controls; no workbench recovery. |
 | Workspace backup | Explicit user export/import of preferences only; keep downloaded backups private. |
-| Static offline cache | Fixed 47 application assets, versioned and scope-isolated; not a runtime cache of user content. |
+| Static offline cache | Fixed 59 application assets, versioned and scope-isolated; not a runtime cache of user content. |
 | Clipboard and exports | Explicit user actions; the browser and operating system control subsequent handling. |
 
 Hosting on GitHub Pages or Cloudflare Pages involves ordinary web requests; those providers and network intermediaries may process access information such as IP addresses, timestamps and request metadata under their own policies. The project does not control their retention or browser-managed caching, history, text assistance, extensions, clipboard, downloaded files, device memory or backups. Do not include secrets in URLs or search fields. External links leave the application.
 
 Network investigation tools process authorised local HAR, selected packet exports and other supplied evidence. Minimised reports exclude selected identifiers and raw fields, but counts, timing data and other retained information may still be confidential. The Network Investigation Manager clears its session when left or reset; explicitly exported snapshots contain selected evidence and hypotheses, not private notes or target labels. Snapshots are not encrypted by the Toolbox and are not proof of authenticity. Copying, exporting, restoring or sharing a report is your responsibility. Browser and device retention limitations still apply. The external diagnostic directory contains fixed links to separate publisher sites. It does not execute commands or send diagnostic inputs to those providers. Following a link or using external software or a lookup service separately may disclose information to those providers; use approved software and authorised targets only.
+
+Advanced SQL uses ephemeral query definitions, binding metadata, pasted SQL, imported saved plans/schema snapshots, generated fictional datasets, comparison reports and scratchpad tabs. The simulator accepts structured definitions and seeded fictional generator settings, not arbitrary database records; supplied binding values are not independently verified as fictional. Avoid real records, secrets and sensitive identifiers. Explicit review bundles and scratchpad exports can contain sensitive SQL, values and notes. The application does not execute SQL, connect to a database, automatically save scratchpad work, or transmit this content. Copy, download and import are user actions; navigation/reset clears the mounted session, not device memory or exported files.
 
 Use Settings to clear recent history or disable recording, reset workspace preferences, export a preference backup or remove the offline cache. Reset retains the theme; removing the offline cache preserves workspace preferences. Clearing browser site data may erase both caches and preferences. These actions cannot guarantee secure erasure or remove copies elsewhere.
 

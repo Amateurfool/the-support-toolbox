@@ -4,7 +4,7 @@
 
 **Technical tools. One workspace.**
 
-A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 77 operational utilities across eight categories without a backend or third-party runtime libraries.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 101 operational utilities in the unpublished v1.3 candidate (77 in accepted production) across eight categories without a backend or third-party runtime libraries.
 
 ## Release status
 
@@ -12,6 +12,8 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
+
+**Development branch:** v1.3.0-rc.1 — Advanced SQL Workbench, verified candidate owner accepted for publication preparation; not published. See [candidate readiness](docs/release-readiness-v1.3.0-rc.1.md).
 
 ## What is included
 
@@ -26,7 +28,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
 | Security & Privacy | [Security guide](docs/security-guide.md) |
 
-Find utilities by search, category or Quick launch (96 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 26 explicitly confirmed routes; it does not run destination tools automatically. The integrated Help Centre has 77 utility guides, 23 topics and 40 glossary entries (140 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
+Find utilities by search, category or Quick launch (120 candidate commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 36 explicitly confirmed text routes and two structured simulator transfers in the candidate; it does not run destination tools automatically. The integrated Help Centre has 101 candidate utility guides, 23 topics and 40 glossary entries (164 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
 ## Getting started
 
@@ -39,7 +41,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 47 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 59 candidate application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 
@@ -53,7 +55,7 @@ Read the [About page](about/index.html) and [Terms, privacy & legal notices](leg
 
 Run `node --test tests/*.test.cjs` with Node.js 22 and `for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done` in a POSIX shell. GitHub Actions runs the same checks. The workstation branch also runs Playwright against Chrome; its development-only dependency is not loaded by the hosted application. Actual hosting/browser acceptance is separate.
 
-GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release preparation](docs/release-v1.1.1-rc.2.md).
+GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [candidate preparation](docs/release-readiness-v1.3.0-rc.1.md).
 
 ## Licence and credits
 
@@ -63,4 +65,6 @@ GNU General Public License version 3; see [LICENSE](LICENSE) and [NOTICE](NOTICE
 Project enquiries: [the-support-toolbox@amateur-fools.co.uk](mailto:the-support-toolbox@amateur-fools.co.uk). For vulnerability reports and privacy enquiries, follow the [security](SECURITY.md) and [privacy](PRIVACY.md) guidance; do not include sensitive data in initial messages.
 
 ## Responsible publication
-Recent history and offline access are opt-in. Users can object to persistent appearance/workspace preferences in Settings. See the [Responsible Publication Standard](docs/responsible-publication-standard.md), [storage and data audit](docs/data-handling-audit.md) and [risk register](docs/publication-risk-register.md). No legal compliance certification is implied.
+Recent history and offline access are opt-in. Users can object to persistent appearance/workspace preferences in Settings. SQL Query Simulator is a bounded structured model on synthetic data, not a database engine. No SQL is executed. It cannot validate correctness, safety, compatibility, permissions, plans, performance or production results. All SQL is for review and independent testing in an authorised environment.
+
+See the [Responsible Publication Standard](docs/responsible-publication-standard.md), [storage and data audit](docs/data-handling-audit.md) and [risk register](docs/publication-risk-register.md). No legal compliance certification is implied.

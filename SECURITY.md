@@ -4,6 +4,8 @@ The Support Toolbox is local-first and has not undergone independent security au
 
 Use synthetic or authorised non-sensitive data unless your organisation has approved the application. Never enter live credentials or access tokens. Review results before using generated SQL, shell commands, redacted data or security findings. Heuristics, password-strength estimates and unverified JWT decoding are not guarantees or authoritative validation.
 
+The SQL simulator models only a limited structured subset on synthetic fixtures; no SQL is executed and no result establishes safety, target compatibility, permissions, actual execution plans, performance or actual database results. The evidence parsers and lexical checks are bounded review aids, not proof of validity. Verify in an authorised test database.
+
 See [Privacy](PRIVACY.md) for storage, hosting and offline behaviour, and [security guide](docs/security-guide.md) for tool-specific limitations.
 
 ## Reporting a vulnerability
@@ -12,7 +14,7 @@ Do not submit customer data, credentials, confidential logs, exploit details or 
 
 ## Supported versions
 
-The published baseline is v1.1.0-rc.1. v1.1.1-rc.2 is a preparation candidate until separately approved. No long-term security maintenance commitment is implied. Check the repository for current release status.
+The accepted published baseline is v1.2.0-rc.1. v1.3.0-rc.1 is an unpublished development candidate until separately approved. No long-term security maintenance commitment is implied. Check the repository for current release status.
 
 ## Development safeguards
 

@@ -1,0 +1,28 @@
+# OT02 — sql.js alternative dependency assessment
+Owner requested assessment only; no integration, publication, fallback dependency adoption or custom compilation authorised.
+Candidate sql.js 1.17.0 (19 November 2026), upstream release https://github.com/sql-js/sql.js/releases/tag/v1.17.0; SQLite 3.54.1 per tagged Makefile and 1.16.0 release notes. Release asset sqljs-wasm.zip, 359337 bytes, published SHA256 45e6ab0b7232f12183303bfb312bc755d9ecbdb32295f9ffa93bc389f311d824 obtained from upstream GitHub release API. Static assessment only until mandatory screens pass. Tagged export manifest retained in tests/sql-sandbox/sqljs-v1.17.0-exports.json for evidence (list of C API names, source https://github.com/sql-js/sql.js/blob/v1.17.0/src/exported_functions.json). No required authorizer, progress handler, sqlite3_limit, sqlite3_stmt_readonly or sqlite3_db_config exports in tagged manifest. Do not rely on query_only, lexical filter or worker termination as replacement. Makefile specifies SQLITE_OMIT_LOAD_EXTENSION, but includes FTS3, math and legacy extension functions. Loader incoming wasmMemory/wasmBinary fields appear in upstream manifest; actual bounded-memory instantiation not demonstrated. Stock build uses memory growth; inspect actual archive. MIT wrapper licence candidate, SQLite public domain; full toolchain and bundled legacy extension licensing/provenance/advisory checks outstanding. No claims of complete security or actual runtime behaviour. Prior independent isolation probe remains capability evidence only. No dependency code execution until mandatory screens satisfied. A rejected static gate blocks proceeding to subsequent dynamic gates; not an assertion those gates have individually failed.
+
+## Completed acquisition/static evidence
+Run 47392999569 completed successfully as an inspection workflow, with decision BLOCKED. Download 359337 bytes, exact release SHA-256 matched. sql-wasm.js 63692 bytes SHA256 d6a9cc234ef1104c49d5c3756bc5c85e312213e9d072fdcdb4523089a51d0fcd; sql-wasm.wasm 688280 bytes SHA256 6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765. Artifact 15872355466 contains inventory only. Selected archive contains two runtime files and no separate licence/notice file. WASM memory defined internally, minimum 338 pages (21.125 MiB), maximum 32768 pages (2048 MiB), not shared. Unlike an imported memory declaration, this build cannot simply receive a smaller externally allocated memory without a changed build. No binary patching or monkeypatching proposed. The earlier 128 MiB conservative screening threshold is retained; both stock distributions exceed it. Missing required C API names confirmed in upstream tag's export manifest, not a dynamic interrogation of a running instance.
+## OT01 gate-by-gate disposition
+| Gate | Status |
+|---|---|
+| Pin exact upstream candidate and verify published archive digest | Pass |
+| Inventory and per-file hashes | Pass |
+| Full reproducible build, signed provenance/attestation, source ID/compile options at runtime | Partial; tag/config reviewed; remaining checks not demonstrated |
+| Licence, notices and GPL distribution compatibility | Partial; MIT wrapper and public-domain SQLite, release archive contains no separate licence; transitive notices and legal review outstanding |
+| Advisory/security review | Partial; same upstream SQLite version per tag, additional wrapper/extensions/toolchain not exhaustively reviewed |
+| 128 MiB maximum WASM memory | Fail static screen; internal 2 GiB ceiling |
+| Engine-level fail-closed authorizer/function/table allowlist | Fail static export screen |
+| Statement read-only validation and defensive configuration | Fail static export screen |
+| Engine runtime limits and progress interruption | Fail static export screen |
+| Trusted initialization then read-only query phase; no writable path, DDL, transactions, PRAGMA, external DB, import/export, host functions | Blocked; untested runtime |
+| Exactly one prepared statement with verified tail; binding and automatic reprepare controls | Partial prepare API present; required implementation untested |
+| Input 16 KiB, output 100 rows/256 KiB/64 columns, value 64 KiB, 4 MiB DB page budget | Blocked; untested runtime |
+| Deadline 1 s, 2 s watchdog, bounded initialization, queue/preparation/temp work and memory stress | Blocked; untested runtime; progress hook missing |
+| Synthetic-only positive/negative controls, denied functions/CTEs/writes, reset, interruption, unchanged fixture | Blocked; untested runtime |
+| Opaque-origin worker, CSP, no parent DOM, network, persistence, validated messages and disposal | Independent engine-free probe passed in Chrome at both simulated paths; actual sql.js runtime not tested |
+| Both hosts, MIME, offline cache and update, no CDN, privacy/attribution/risk/legal review | Blocked; not yet verified |
+| No runtime integration, publication or scope changes | Retained |
+| Independent security/legal/accessibility/wider-browser/real-device/installed-PWA limitations | Retained |
+Conclusion: reject stock sql.js distribution under current gates. It is not an approved substitute. Further dynamic testing cannot close missing mandatory interfaces or declared memory ceiling without a different build. A custom sql.js build would add wrapper/extension maintenance as well as compilation and review; a minimal restricted upstream SQLite build is preferable if owner authorises that alternative. Otherwise explicit sandbox deferral is required. No execution of archive code, no dependency committed to application, no change to main. Regression run 47392999743: 406/406 passed. No claim that every dynamic acceptance criterion has been exercised.
