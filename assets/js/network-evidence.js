@@ -31,6 +31,15 @@ function analyseHar(text){
  }
  return {schema:"toolbox-har-aggregate-v1",source:"Imported HAR",counts,timings:Object.fromEntries(phases.map(k=>[k,stats(values[k])])),limitations:["Timing values are reported by the capture, not measured by the Toolbox.","Missing or negative timings are excluded; absence of a cache or service-worker marker is not proof of a direct connection.","Counts are not a diagnosis; compare equivalent targets, devices and capture conditions."]};
 }
-const api=Object.freeze({analyseHar,MAX_CHARS,MAX_ENTRIES});
+// Comparisons are descriptive, not diagnosis. The caller must confirm comparable capture conditions.
+const difference=(a,b)=>a===null||b===null?null:Number((a-b).toFixed(3));
+function comparison(roles,confirmed){
+ const rate=(h,key)=>{const n=h? h.counts.total-h.counts.invalid:0;return n>0?Number((100*h.counts[key]/n).toFixed(2)):null};
+ const values=roles.map(r=>({observedSeconds:r.observedSeconds,validEntries:r.har?r.har.counts.total-r.har.counts.invalid:null,httpErrorPercent:rate(r.har,"httpError"),noStatusPercent:rate(r.har,"noStatus"),explicitTimeoutPercent:rate(r.har,"timeouts"),medianMs:Object.fromEntries(phases.map(p=>[p,r.har?.timings[p]?.medianMs??null]))}));
+ const a=values[0];
+ const deltas=confirmed===true?values.slice(1).map((b,i)=>({againstRole:i+1,affectedMinusOtherSeconds:difference(a.observedSeconds,b.observedSeconds),affectedMinusOtherMedianMs:Object.fromEntries(phases.map(p=>[p,difference(a.medianMs[p],b.medianMs[p])]))})):null;
+ return {confirmedComparable:confirmed===true,values,deltas,limitations:["Percentages use valid HTTP(S) HAR entries, not total site requests; markers can overlap.","Differences compare sample medians, not matched requests; timing phases may overlap. Positive differences mean higher affected values.","Comparability is an engineer observation, not verified by the Toolbox."]};
+}
+const api=Object.freeze({analyseHar,comparison,MAX_CHARS,MAX_ENTRIES});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.toolboxNetworkEvidence=api;
 })(typeof globalThis==="object"?globalThis:this);
