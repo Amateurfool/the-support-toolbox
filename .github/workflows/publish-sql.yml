@@ -1,0 +1,59 @@
+name: Publish and verify Advanced SQL Workbench prerelease
+on:
+  push:
+    branches: ['ops/publish-sql-v1.3.0-rc.1']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d26670047330feb03f64625ddefedf284b9e4e16
+      - name: Publish exact owner-approved merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(git rev-parse HEAD)" = "d26670047330feb03f64625ddefedf284b9e4e16"
+          test "$(git rev-parse HEAD^{tree})" = "2190bc2f3e4046b44533a1327d939a8ff38de62c"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "d26670047330feb03f64625ddefedf284b9e4e16"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/actions/runs/47414875288 --jq .conclusion)" = "success"
+          if ! gh release view v1.3.0-rc.1 >/dev/null 2>&1; then
+            gh release create v1.3.0-rc.1 --target d26670047330feb03f64625ddefedf284b9e4e16 --prerelease --title "Advanced SQL Workbench v1.3.0-rc.1" --notes "Owner-approved v1.3.0-rc.1 (8/8 final candidate acceptance and explicit publication approval); PR #24. 24 advanced SQL modes with seven original SQL utilities retained: 101 utilities, eight categories, 164 help entries, 120 quick commands, 36 text routes, two structured transfers and 59 cached application assets. SQL Server-first review-only templates, lexical review, saved Showplan and schema evidence, synthetic data and scratchpad. SQL Query Simulator uses a bounded structured model on fictional datasets; no SQL execution, actual database validation, performance or safety assurance. Warnings retained in interface and exports. No new database runtime, custom build, external processing or provider. 428/428 regression, 39/39 isolated SQL browser and 153/153 full isolated browser; prior live baseline 48/48 assets on both hosts. Prior privacy, offline consent, governance and documented independent assessment limitations retained. Actual database compatibility and independent legal, security, accessibility, provenance, wider-browser, installed-PWA and real-device performance assessments outstanding. GPL v3. Prerelease, not stable promotion. Live verification and formal owner acceptance separate."
+          fi
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.3.0-rc.1 --jq .sha)" = "d26670047330feb03f64625ddefedf284b9e4e16"
+          test "$(gh release view v1.3.0-rc.1 --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          gh release view v1.3.0-rc.1 --json tagName,isPrerelease,isDraft,url
+  verify:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: github-pages
+            url: https://amateurfool.github.io/the-support-toolbox/
+          - host: cloudflare-pages
+            url: https://the-support-toolbox.pages.dev/
+    env:
+      TOOLBOX_URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/live-sql-assets.cjs
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/live-sql-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-sql-${{ matrix.host }}
+          path: browser-evidence/
+          if-no-files-found: warn

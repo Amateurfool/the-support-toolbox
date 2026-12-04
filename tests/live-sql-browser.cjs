@@ -1,0 +1,294 @@
+"use strict";
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const root=path.resolve(__dirname,".."),out=path.join(root,"browser-evidence");
+fs.mkdirSync(out,{recursive:true});
+const results=[];
+// Poll evaluated values explicitly across the browser boundary; never rely on
+// an asynchronous predicate resolving truthy in an injected polling callback.
+async function until(label,read,accept,timeout=30000){
+ const deadline=Date.now()+timeout;let last;
+ do {last=await read();if(accept(last))return last;await new Promise(r=>setTimeout(r,100))}while(Date.now()<deadline);
+ throw Error(label+": "+JSON.stringify(last));
+}
+async function check(name,fn){try{await fn();results.push({name,pass:true});console.log("PASS "+name)}catch(e){results.push({name,pass:false,error:String(e)});console.error("FAIL "+name+": "+e.message)}}
+async function main(){
+ const target=new URL(process.env.TOOLBOX_URL);assert.equal(target.protocol,"https:");assert.ok(["https://amateurfool.github.io/the-support-toolbox/","https://the-support-toolbox.pages.dev/"].includes(target.href));const origin=target.origin;
+ const browser=await chromium.launch({channel:"chrome",headless:true});
+ try{
+ for(const [label,width,height] of [["desktop",1440,1000],["tablet",900,1024],["mobile",390,844],["narrow",320,800]]){
+  const context=await browser.newContext({viewport:{width,height},serviceWorkers:"block"}),page=await context.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  try{
+   await page.goto(target.href,{waitUntil:"load"});assert.match(await page.locator("footer").textContent(),/v1\.3\.0-rc\.1/);
+   for(const theme of ["dark","light"]){
+    if(theme==="light")await page.locator("#theme").click();
+    await check(label+" "+theme+" layout, mascot, cards and containment",async()=>{
+     const state=await page.evaluate(()=>{const im=document.querySelector(".workstation-art"),search=document.querySelector("#search"),copy=document.querySelector(".workstation-copy"),card=document.querySelector("#home-category-grid button"),r=x=>x.getBoundingClientRect(),over=document.documentElement.scrollWidth>innerWidth+1;return {theme:document.documentElement.dataset.theme,img:im.complete&&im.naturalWidth===903&&im.naturalHeight===348,over,search:r(search).width>0,copy:r(copy).width>0,card:r(card).width>0,cards:document.querySelectorAll("#home-category-grid button").length,order:innerWidth>1050?r(im).left>=r(copy).right-1:r(im).bottom<=r(search).top+1}});
+     assert.equal(state.theme,theme);assert.equal(state.img,true);assert.equal(state.over,false);assert.ok(state.search&&state.copy&&state.card&&state.order,JSON.stringify(state));assert.equal(state.cards,8);
+     assert.equal(await page.locator("#home-tool-count").textContent(),"101");
+     assert.equal(await page.locator("#home-category-count").textContent(),"8");
+     await page.screenshot({path:path.join(out,label+"-"+theme+".png"),fullPage:true,animations:"disabled"});
+    });
+   }
+   await check(label+" search, clear and keyboard focus",async()=>{
+    await page.keyboard.press("Control+k");assert.equal(await page.evaluate(()=>document.activeElement.id),"search");
+    await page.locator("#search").fill("timestamp converter");assert.equal(await page.locator("#tools article").count(),1);assert.equal(await page.locator("#home-intro").isVisible(),false);
+    await page.locator("#clear").click();assert.ok(await page.locator(".workstation-art").isVisible());assert.equal(await page.evaluate(()=>document.activeElement.id),"search");
+   });
+   await check(label+" no uncaught page errors",()=>assert.deepEqual(errors,[]));
+   if(width<=700)await check(label+" compact navigation opens and closes with keyboard",async()=>{const toggle=page.locator("#mobile-nav-toggle");assert.ok(await toggle.isVisible());assert.equal(await page.locator("#categories").isVisible(),false);await toggle.focus();await page.keyboard.press("Enter");assert.equal(await toggle.getAttribute("aria-expanded"),"true");assert.ok(await page.locator("#categories").isVisible());await page.keyboard.press("Space");assert.equal(await toggle.getAttribute("aria-expanded"),"false");assert.equal(await page.locator("#categories").isVisible(),false);});
+  }finally{await context.close()}
+ }
+ for(const scope of [target.pathname]){
+  const label=scope==="/"?"root":"subdirectory",context=await browser.newContext({viewport:{width:1440,height:1000}}),errors=[],external=[];
+  context.on("weberror",e=>errors.push(e.error().message));context.on("request",r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(target.href))external.push(r.url())});context.on("page",p=>p.on("dialog",d=>d.accept()));let page=await context.newPage();
+  try{
+   await page.goto(origin+scope,{waitUntil:"load"});
+   await check(label+" fresh cache and controlled reload",async()=>{
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
+    assert.equal(await page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration())),false);
+    assert.equal(await page.evaluate(async()=>(await caches.keys()).length),0);
+    await page.locator("#settings").click();assert.equal(await page.locator("#history-enabled").isChecked(),false);
+    await page.locator("#history-enabled").check();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
+    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    assert.match(await page.locator("#offline-status").textContent(),/59\/59/);
+   });
+   await check(label+" category cards match registry and open correct directory",async()=>{
+    const groups=await page.evaluate(()=>[...new Set(window.toolboxRegistry.map(t=>t.category))].map(name=>({name,count:window.toolboxRegistry.filter(t=>t.category===name&&t.status==="Available").length})));
+    for(const group of groups){
+     const card=page.locator("#home-category-grid button").filter({has:page.locator("span",{hasText:group.name})});
+     assert.equal(await card.count(),1);assert.equal(await card.locator("small").textContent(),group.count+" tools");
+     await card.click();assert.equal(await page.locator("#directory-title").textContent(),group.name);assert.equal(await page.locator("#tools article").count(),group.count);
+     await page.locator('#categories button[data-category="Home"]').click();
+    }
+   });
+   await check(label+" five homepage shortcuts and native dialogs",async()=>{
+    await page.locator("#home-action-quick").click();assert.ok(await page.locator("#quick-dialog").isVisible());await page.keyboard.press("Escape");
+    await page.locator("#home-action-help").click();assert.ok(await page.locator("#help-dialog").isVisible());await page.keyboard.press("Escape");
+    for(const [id,name] of [["all","All tools"],["favourites","Favourites"],["recent","Recent tools"]]){
+     await page.locator("#home-action-"+id).click();assert.equal(await page.locator("#directory-title").textContent(),name);await page.locator('#categories button[data-category="Home"]').click();
+    }
+   });
+   {
+    await page.locator("#home-action-all").click();
+    const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available").map(({id,name})=>({id,name})));
+    assert.equal(tools.length,101);
+    for(const t of tools){
+     await check("real browser mount/reset/back: "+t.name,async()=>{
+      await page.locator("#open-"+t.id).click();assert.ok(await page.locator("#preview").isVisible());assert.equal(await page.locator("#preview-title").textContent(),t.name);
+      const reset=page.locator("#sql-root").getByRole("button",{name:"Reset",exact:true});assert.equal(await reset.count(),1);await reset.click();await page.locator("#back").click();assert.equal(await page.locator("#tools article").count(),101);
+     });
+     if(await page.locator("#preview").isVisible())await page.locator("#back").click();
+    }
+    await page.locator('#categories button[data-category="Home"]').click();
+   }
+   await check(label+" offline structured SQL simulator warning and transfer",async()=>{
+    await context.setOffline(true);
+    try{
+     await page.locator("#search").fill("SQL Query Simulator");await page.locator("#open-sql-query-simulator").click();
+     const panel=page.locator("#sql-root");assert.ok(await panel.getByRole("region",{name:"Simulation limitations"}).first().isVisible());await panel.getByRole("button",{name:"Simulate query",exact:true}).click();
+     const r=JSON.parse(await panel.getByLabel("Simulation report (includes warnings)",{exact:true}).inputValue());assert.equal(r.synthetic,true);assert.match(r.warning,/No SQL is executed/);assert.deepEqual(r.rows,[[4,"Synthetic Delta",null]]);
+     await page.locator("#back").click();await page.locator("#search").fill("Advanced SQL Query Builder");await page.locator("#open-sql-advanced-query-builder").click();
+     await panel.getByLabel("Table or schema.table",{exact:true}).fill("Customers");await panel.getByLabel("Columns (comma separated)",{exact:true}).fill("ID,Name");
+     // Existing page-level dialog handler accepts the explicit transfer confirmation.
+     await panel.getByRole("button",{name:"Send structured query to simulator",exact:true}).click();
+     assert.equal(await page.locator("#preview-title").textContent(),"SQL Query Simulator");assert.equal(await panel.getByLabel("Simulation report (includes warnings)",{exact:true}).isVisible(),false);
+     await panel.getByRole("button",{name:"Simulate query",exact:true}).click();assert.equal(JSON.parse(await panel.getByLabel("Simulation report (includes warnings)",{exact:true}).inputValue()).rows.length,4);
+     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();assert.equal(await page.locator("#home-intro").isVisible(),true);
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" offline connectivity evidence import, aggregate privacy and reset",async()=>{
+    const count=external.length;
+    await context.setOffline(true);
+    try{
+     await page.locator("#search").fill("website connectivity workbench");
+     await page.locator("#open-website-connectivity-workbench").click();
+     const panel=page.locator("#sql-root"),select=panel.locator("select"),files=panel.locator('input[type="file"]'),time=panel.locator('input[type="number"]'),output=panel.locator("#connectivity-report");
+     await select.nth(0).selectOption("Loads slowly");await select.nth(1).selectOption("Loads normally");await time.nth(0).fill("12.5");
+     const har=JSON.stringify({log:{entries:[{request:{url:"https://secret.example/private?token=abc",headers:[{name:"Authorization",value:"SECRET"}]},response:{status:0},time:120,_error:"net::ERR_CONNECTION_TIMED_OUT"}]}});
+     await files.nth(0).setInputFiles({name:"synthetic.har",mimeType:"application/json",buffer:Buffer.from(har)});
+     await panel.getByText("Capture imported: 1 entries.",{exact:false}).waitFor();
+     await panel.locator("#connectivity-target").fill("PRIVATE TARGET");await panel.locator("#connectivity-notes").fill("PRIVATE NOTES");await panel.locator("#connectivity-provider-0").fill("PRIVATE PROVIDER");await panel.locator("#connectivity-windows-0").fill("ComputerName : PRIVATE WINDOWS\nRemotePort : 443\nTcpTestSucceeded : True\nPingSucceeded : False");await panel.locator("#connectivity-comparable").check();
+     const raw=await output.inputValue(),result=JSON.parse(raw);assert.equal(result.comparison.confirmedComparable,true);assert.ok(!raw.includes("PRIVATE TARGET")&&!raw.includes("PRIVATE NOTES")&&!raw.includes("PRIVATE PROVIDER"));assert.ok(await panel.locator("meter").count()>0);
+     assert.equal(result.roles[0].windows.tcpTestSucceeded,true);assert.equal(result.roles[0].windows.pingSucceeded,false);assert.ok(!raw.includes("PRIVATE WINDOWS"));assert.equal(result.roles[0].observedSeconds,12.5);assert.equal(result.roles[0].har.counts.timeouts,1);assert.equal(result.roles[1].outcome,"Loads normally");
+     assert.ok(!raw.includes("secret.example")&&!raw.includes("SECRET")&&!raw.includes("token=abc"));
+     await panel.getByRole("button",{name:"Reset",exact:true}).click();
+     assert.ok(JSON.parse(await output.inputValue()).roles.every(r=>r.har===null&&r.outcome==="Not checked"&&r.observedSeconds===null));
+     assert.equal(await panel.locator("#connectivity-windows-0").inputValue(),"");assert.equal(await panel.locator("#connectivity-target").inputValue(),"");assert.equal(await panel.locator("#connectivity-notes").inputValue(),"");assert.equal(await panel.locator("#connectivity-comparable").isChecked(),false);
+     await panel.getByRole("button",{name:"Load synthetic example"}).click();assert.equal(JSON.parse(await output.inputValue()).containsSyntheticExample,true);await panel.getByRole("button",{name:"Reset",exact:true}).click();
+     await page.locator("#back").click();await page.locator("#clear").click();assert.equal(external.length,count);
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" local DNS and domain example workflows offline",async()=>{
+    const before=external.length;await context.setOffline(true);
+    try{
+     for(const id of ["dns-resolver-comparison","email-dns-inspector","dns-delegation-inspector","domain-registration-evidence-inspector"]){
+      await page.locator("#search").fill(await page.evaluate(id=>window.toolboxRegistry.find(t=>t.id===id).name,id));
+      await page.locator("#open-"+id).click();const panel=page.locator("#sql-root");
+      await panel.getByRole("button",{name:"Load synthetic example"}).click();await panel.getByRole("button",{name:"Process",exact:true}).click();
+      const output=panel.locator("textarea").nth(1);await page.waitForFunction(()=>document.querySelectorAll("#sql-root textarea")[1]?.value.length>0);
+      const result=JSON.parse(await output.inputValue());assert.ok(result.source);assert.ok(result.limitations.length);
+      if(id==="dns-resolver-comparison"){
+       await panel.locator("textarea").nth(0).fill("Question: example.test IN A\nServer: resolver.test\nAddress: 192.0.2.53\nName: example.test\nAddress: 192.0.2.1\n=== RESOLVER B ===\nQuestion: example.test IN A\nName Type TTL Section IPAddress\n---- ---- --- ------- ---------\nexample.test A 60 Answer 192.0.2.1");
+       await panel.getByRole("button",{name:"Process",exact:true}).click();const native=JSON.parse(await output.inputValue());assert.equal(native.comparison.matchingSupportedRecords,1);assert.equal(native.comparison.sameReportedStatus,null);assert.ok(!(await output.inputValue()).includes("192.0.2.53"));
+      }
+      await panel.getByRole("button",{name:"Reset",exact:true}).click();assert.equal(await output.inputValue(),"");await page.locator("#back").click();
+     }
+     await page.locator("#clear").click();assert.equal(external.length,before);
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" advanced networking examples offline",async()=>{
+    const before=external.length;await context.setOffline(true);
+    try{
+     for(const id of ["ipv6-subnet-calculator","mtu-and-mss-calculator","http-cache-evidence-inspector","tls-certificate-evidence-inspector","network-latency-comparison"]) {
+      await page.locator("#search").fill(await page.evaluate(id=>window.toolboxRegistry.find(t=>t.id===id).name,id));
+      await page.locator("#open-"+id).click();const panel=page.locator("#sql-root");
+      await panel.getByRole("button",{name:"Load synthetic example"}).click();await panel.getByRole("button",{name:"Process",exact:true}).click();
+      const output=panel.locator("textarea").nth(1);await page.waitForFunction(()=>document.querySelectorAll("#sql-root textarea")[1]?.value.length>0);
+      const result=JSON.parse(await output.inputValue());assert.ok(result.source);assert.ok(result.limitations.length);
+      await panel.getByRole("button",{name:"Reset",exact:true}).click();assert.equal(await output.inputValue(),"");await page.locator("#back").click();
+     }
+     await page.locator("#clear").click();assert.equal(external.length,before);
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" local timeline and packet evidence workflows offline",async()=>{
+    const before=external.length;await context.setOffline(true);
+    try{
+     await page.locator("#search").fill("har timeline workbench");await page.locator("#open-har-timeline-workbench").click();const panel=page.locator("#sql-root");
+     await panel.getByRole("button",{name:"Load synthetic example"}).click();assert.equal(await panel.locator(".har-waterfall-row").count(),9);
+     await panel.locator("#har-comparable").check();let result=JSON.parse(await panel.locator("#har-timeline-report").inputValue());assert.equal(result.containsSyntheticExample,true);assert.equal(result.confirmedComparable,true);assert.ok(!JSON.stringify(result).includes("example.test"));
+     await panel.getByRole("button",{name:"Reset",exact:true}).click();assert.equal(await panel.locator(".har-waterfall-row").count(),0);
+     const raw=JSON.stringify({log:{entries:[{startedDateTime:"2026-01-01T00:00:00Z",time:10,request:{url:"https://secret.example/token"},response:{status:200},timings:{send:1,wait:8,receive:1}}]}});
+     await panel.locator('input[type=file]').nth(0).setInputFiles({name:"synthetic.har",mimeType:"application/json",buffer:Buffer.from(raw)});await panel.getByText("Capture imported: 1 entries.",{exact:true}).waitFor();assert.equal(await panel.locator(".har-waterfall-row").count(),1);assert.ok(!(await panel.locator("#har-timeline-report").inputValue()).includes("secret.example"));
+     await panel.getByRole("button",{name:"Reset",exact:true}).click();await page.locator("#back").click();
+     await page.locator("#search").fill("packet export evidence inspector");await page.locator("#open-packet-export-evidence-inspector").click();await panel.getByRole("button",{name:"Load synthetic example"}).click();await panel.getByRole("button",{name:"Process",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll("#sql-root textarea")[1]?.value.length>0);result=JSON.parse(await panel.locator("textarea").nth(1).inputValue());assert.equal(result.counts.tcpRows,4);assert.equal(result.counts.suspectedRetransmissionRows,1);await panel.getByRole("button",{name:"Reset",exact:true}).click();await page.locator("#back").click();await page.locator("#clear").click();assert.equal(external.length,before);
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" external directory offline and link isolation",async()=>{
+    const before=external.length;await context.setOffline(true);
+    try{
+     await page.locator("#search").fill("external diagnostic tools directory");await page.locator("#open-external-diagnostic-tools-directory").click();const panel=page.locator("#sql-root");
+     assert.equal(await panel.locator(".external-diagnostic-entry").count(),13);
+     await panel.locator("#external-diagnostic-category").selectOption("Browser evidence");assert.equal(await panel.locator(".external-diagnostic-entry").count(),2);
+     await panel.locator(".external-diagnostic-entry summary").first().click();
+     const links=await panel.locator("a").evaluateAll(a=>a.map(x=>({href:x.href,target:x.target,rel:x.rel,referrerPolicy:x.referrerPolicy})));
+     assert.ok(links.every(x=>x.href.startsWith("https://")&&x.target==="_blank"&&x.rel==="noopener noreferrer"&&x.referrerPolicy==="no-referrer"));
+     await panel.getByRole("button",{name:"Reset",exact:true}).click();assert.equal(await panel.locator(".external-diagnostic-entry").count(),13);
+     await page.locator("#back").click();await page.locator("#clear").click();assert.equal(external.length,before);
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" investigation manager offline transfer, review and snapshot restore",async()=>{
+    const before=external.length;await context.setOffline(true);
+    try{
+     await page.locator("#search").fill("website connectivity workbench");await page.locator("#open-website-connectivity-workbench").click();const panel=page.locator("#sql-root");
+     await panel.getByRole("button",{name:"Load synthetic example"}).click();
+     await page.locator("#connected-panel").getByRole("button",{name:"Send output to…"}).click();
+     await page.waitForFunction(()=>document.querySelector("#investigation-input")?.value.length>0);
+     assert.equal(await panel.locator("#investigation-output").inputValue(),"");
+     await panel.getByRole("button",{name:"Add imported evidence"}).click();await panel.locator("#investigation-target").fill("PRIVATE CASE");
+     await panel.locator("#investigation-notes").fill("PRIVATE NOTES");await panel.getByRole("button",{name:"Add manual observation"}).click();
+     await panel.locator("#investigation-refs").fill("1,2");await panel.getByRole("button",{name:"Update hypothesis"}).click();
+     const snapshot=await panel.locator("#investigation-output").inputValue();const data=JSON.parse(snapshot);assert.equal(data.evidence.length,2);assert.equal(data.evidence[0].synthetic,true);assert.deepEqual(data.hypotheses[0].evidenceNumbers,[1,2]);assert.ok(!snapshot.includes("PRIVATE"));
+     assert.equal(await panel.locator("#investigation-reviewed").isChecked(),false);await panel.locator("#investigation-reviewed").check();
+     await panel.getByRole("button",{name:"Reset",exact:true}).click();assert.equal(await panel.locator("#investigation-output").inputValue(),"");assert.equal(await panel.locator("#investigation-target").inputValue(),"");
+     await panel.locator("#investigation-input").fill(snapshot);await panel.getByRole("button",{name:"Restore snapshot"}).click();assert.deepEqual(JSON.parse(await panel.locator("#investigation-output").inputValue()),data);
+     await panel.locator("#investigation-input").fill(JSON.stringify({source:"Manually supplied TLS certificate evidence",nameObservation:"Matching DNS SAN shown",secondsUntilStatedExpiry:-60,subject:"PRIVATE TLS"}));await panel.getByRole("button",{name:"Add imported evidence"}).click();assert.equal(JSON.parse(await panel.locator("#investigation-output").inputValue()).evidence.length,3);const handover=await panel.locator("#investigation-handover").inputValue();assert.ok(handover.includes("TLS certificate evidence")&&!handover.includes("PRIVATE TLS"));assert.ok(handover.length<=50000);assert.equal(await panel.locator("#investigation-reviewed").isChecked(),false);
+     await panel.locator("#investigation-reviewed").check();await page.locator("#connected-panel").getByRole("button",{name:"Send output to…"}).click();
+     await page.waitForFunction(()=>document.querySelector("#preview-title").textContent==="Escalation and Handover Builder");
+     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();assert.equal(await page.locator("#home-action-all").isVisible(),true);assert.equal(external.length,before);
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" favourites, history, theme and offline reload",async()=>{
+    await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();
+    await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();
+    await page.locator('#categories button[data-category="Home"]').click();await page.locator("#theme").click();
+    await context.setOffline(true);await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"light");assert.ok(await page.locator(".workstation-art").evaluate(im=>im.complete&&im.naturalWidth===903));
+    await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
+    await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
+    await page.locator("#open-timestamp-converter").click();assert.ok(await page.locator("#sql-root").getByRole("button",{name:"Calculate",exact:true}).isVisible());
+    await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();await page.screenshot({path:path.join(out,label+"-offline.png"),fullPage:true});await context.setOffline(false);
+   });
+   await check(label+" legal and About pages offline, theme and workbench preservation",async()=>{
+    const source=page.locator("#search");await source.fill("timestamp converter");
+    await context.setOffline(true);
+    for(const [href,title] of [["about/","About The Support Toolbox"],["legal/","Terms, privacy & legal notices"]]){
+     const pop=context.waitForEvent("page");await page.locator('footer a[href="'+href+'"]').click();const info=await pop;
+     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.3\.0-rc\.1/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
+    }
+    assert.equal(await source.inputValue(),"timestamp converter");await context.setOffline(false);await page.locator("#clear").click();
+   });
+   await check(label+" device storage objection and history withdrawal",async()=>{
+    await page.locator("#settings").click();await page.locator("#history-enabled").uncheck();await page.locator("#remember-preferences").uncheck();
+    assert.equal(await page.evaluate(()=>localStorage.getItem("toolbox-workbench-v1")),null);assert.equal(await page.evaluate(()=>localStorage.getItem("toolbox-theme")),null);
+    await page.keyboard.press("Escape");await page.locator("#theme").click();assert.equal(await page.evaluate(()=>localStorage.getItem("toolbox-theme")),null);
+    await page.locator("#settings").click();await page.locator("#remember-preferences").check();await page.keyboard.press("Escape");
+    assert.ok(await page.evaluate(()=>localStorage.getItem("toolbox-workbench-v1")));
+   });
+   await check(label+" cross-tab history withdrawal prevents further recording",async()=>{
+    await page.locator("#settings").click();await page.locator("#history-enabled").check();await page.keyboard.press("Escape");
+    const other=await context.newPage();
+    try{await other.goto(origin+scope,{waitUntil:"load"});await other.locator("#settings").click();assert.equal(await other.locator("#history-enabled").isChecked(),true);await other.locator("#history-enabled").uncheck();await other.keyboard.press("Escape");
+     await page.locator("#home-action-all").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("toolbox-workbench-v1")).historyEnabled),false);
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("toolbox-workbench-v1")).recent.length),0);
+    }finally{await other.close()}
+   });
+   await check(label+" offline simulator report export retains caveats and raw SQL refused",async()=>{
+    await context.setOffline(true);
+    try{
+     await page.locator("#search").fill("SQL Query Simulator");await page.locator("#open-sql-query-simulator").click();const p=page.locator("#sql-root");
+     await p.getByRole("button",{name:"Simulate query",exact:true}).click();const d=page.waitForEvent("download");await p.getByRole("button",{name:"Export simulation report",exact:true}).click();const file=await d;const report=JSON.parse(fs.readFileSync(await file.path(),"utf8"));assert.equal(report.synthetic,true);assert.match(report.warning,/No SQL is executed/);assert.ok(report.model);assert.equal(report.rows.length,1);
+     await p.getByLabel("Structured query JSON",{exact:true}).fill("SELECT * FROM Customers");await p.getByRole("button",{name:"Simulate query",exact:true}).click();assert.match(await p.locator('[role="status"]').innerText(),/refused/);assert.equal(await p.getByLabel("Simulation report (includes warnings)",{exact:true}).isVisible(),false);assert.ok(await p.getByRole("region",{name:"Simulation limitations"}).first().isVisible());
+     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" offline structured schema comparison and review-only guidance",async()=>{
+    await context.setOffline(true);try{
+     await page.locator("#search").fill("SQL Schema Comparison");await page.locator("#open-sql-schema-comparison").click();const p=page.locator("#sql-root");
+     await p.getByRole("button",{name:"Load synthetic schema example",exact:true}).click();await p.getByRole("button",{name:"Process",exact:true}).click();
+     const r=JSON.parse(await p.getByLabel("Output",{exact:true}).inputValue());assert.equal(r.format,"structured-metadata-v2");assert.equal(r.counts.changed,1);assert.deepEqual(r.changed[0].changedFields,["dataType"]);assert.ok(await p.getByRole("heading",{name:"Migration review — not migration SQL"}).isVisible());
+     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" offline parameterised update bundle and preview",async()=>{
+    await context.setOffline(true);try{
+     await page.locator("#search").fill("SQL UPDATE Generator");await page.locator("#open-sql-update-generator").click();const p=page.locator("#sql-root");
+     await p.getByLabel("Table or schema.table",{exact:true}).fill("t");await p.getByRole("button",{name:"Add assignment",exact:true}).click();await p.getByLabel("Assignment name",{exact:true}).fill("status");await p.getByRole("button",{name:"Add condition",exact:true}).click();await p.getByLabel("Condition name",{exact:true}).fill("id");await p.getByRole("button",{name:"Process",exact:true}).click();
+     const d=page.waitForEvent("download");await p.getByRole("button",{name:"Export review bundle",exact:true}).click();const file=await d;const bundle=JSON.parse(fs.readFileSync(await file.path(),"utf8"));assert.equal(bundle.kind,"review-only-sql-template");assert.equal(bundle.parameters.length,2);assert.equal(bundle.previewParameters[0].originalOrdinal,2);assert.match(bundle.notice,/No execution/);
+     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
+    }finally{await context.setOffline(false)}
+   });
+   await check(label+" quick command and help inventories",async()=>{await page.locator("#home-action-quick").click();assert.equal(await page.locator("#quick-results button").count(),120);await page.keyboard.press("Escape");await page.locator("#home-action-help").click();assert.match(await page.locator("#help-count").textContent(),/164/);await page.keyboard.press("Escape")});
+   await check(label+" preference pin and collection",async()=>{await page.locator("#home-action-all").click();await page.locator("#pin-timestamp-converter").click();await page.locator('#categories button[data-category="Pinned tools"]').click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="My collections"]').click();await page.locator("#collection-name").fill("Synthetic acceptance");await page.getByRole("button",{name:"Create collection",exact:true}).click();assert.ok((await page.evaluate(()=>window.toolboxPreferences.get())).collections.some(g=>g.name==="Synthetic acceptance"));await page.locator('#categories button[data-category="Home"]').click()});
+   await check(label+" offline regex and connected workbench",async()=>{try{await context.setOffline(true);await page.locator("#search").fill("regular expression tester");await page.locator("#open-regular-expression-tester").click();await page.locator("#sql-root").getByRole("button",{name:/^Load (synthetic )?example$/i}).click();await page.locator("#sql-root").getByRole("button",{name:"Process",exact:true}).click();await page.waitForFunction(()=>Array.from(document.querySelectorAll("#sql-root textarea")).some(t=>t.readOnly&&t.value.includes("123")&&t.value.includes("456")),{},{timeout:10000});await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();await page.locator("#search").fill("sql query builder");await page.locator("#open-sql-query-builder").click();assert.ok(await page.locator("#connected-panel").isVisible());await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click()}finally{await context.setOffline(false)}});
+
+   await check(label+" history disabled persists without recording",async()=>{
+    await page.locator("#settings").click();assert.equal(await page.locator("#history-enabled").isChecked(),false);await page.keyboard.press("Escape");
+    await page.locator("#home-action-all").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("toolbox-workbench-v1")).recent.length),0);
+   });
+   await check(label+" offline cache removal preserves workspace and re-enable",async()=>{
+    const saved=await page.evaluate(()=>JSON.stringify(window.toolboxPreferences.get()));
+    await page.locator("#settings").click();await page.locator("#offline-remove").click();
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled",{},{timeout:15000});
+    assert.equal(await page.evaluate(()=>JSON.stringify(window.toolboxPreferences.get())),saved);
+    assert.equal(await page.evaluate(async()=>!(await caches.keys()).some(k=>k.startsWith("support-toolbox::"+new URL("./",location.href).href+"::"))),true);
+    await page.close();page=await context.newPage();
+    await page.goto(target.href,{waitUntil:"load"});assert.match(await page.locator("footer").textContent(),/v1\.3\.0-rc\.1/);assert.equal(await page.evaluate(()=>JSON.stringify(window.toolboxPreferences.get())),saved);
+    await page.locator("#settings").click();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});assert.match(await page.locator("#offline-status").textContent(),/59\/59/);
+    // Keep the replacement page open for the final disclosure and context-wide request/error checks.
+   });
+
+   await check(label+" security disclosure, no third-party requests or uncaught errors",async()=>{assert.match(await page.locator("#security-preview-notice").textContent(),/not an independently security-audited application/);assert.deepEqual(external,[]);assert.deepEqual(errors,[])});
+  }finally{await context.close()}
+ }
+
+
+ }finally{await browser.close()}
+}
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("LIVE BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===138?0:1});
