@@ -81,6 +81,23 @@ async function main(){
  await check("script mode local processing and lifecycle",async()=>{
   await mode("format");assert.equal(await f("SQL input").inputValue(),"");assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  });
+ await check("Showplan native XML parsing and operator hierarchy",async()=>{
+  await mode("plan");
+  const xml='<?xml version="1.0"?><ShowPlanXML xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan"><BatchSequence><Batch><Statements><StmtSimple StatementType="SELECT" StatementText="private-marker" StatementSubTreeCost="0.7"><QueryPlan><RelOp NodeId="0" PhysicalOp="Nested Loops" EstimateRows="10"><NestedLoops><RelOp NodeId="1" PhysicalOp="Index Seek" EstimateRows="1"><RunTimeInformation><RunTimeCountersPerThread ActualRows="4" ActualExecutions="2"/><RunTimeCountersPerThread ActualRows="6" ActualExecutions="3"/></RunTimeInformation><IndexScan><Object Table="[Bookings]"/></IndexScan></RelOp></NestedLoops></RelOp><MissingIndexes><MissingIndex Table="[Bookings]"/></MissingIndexes></QueryPlan></StmtSimple></Statements></Batch></BatchSequence></ShowPlanXML>';
+  await f("Showplan XML").fill(xml);await click("Process");const p=JSON.parse(await output());assert.equal(p.operators.length,2);assert.equal(p.operators[1].parentOperator,1);assert.equal(p.operators[1].actualRows,10);assert.equal(p.operators[1].actualExecutions,5);assert.equal(p.missingIndexes.length,1);assert.ok(!(await output()).includes("private-marker"));assert.ok(await page.getByRole("heading",{name:"Relational operators"}).isVisible());
+  await f("Import .sqlplan or XML").setInputFiles({name:"sample.sqlplan",mimeType:"application/xml",buffer:Buffer.from(xml)});await page.waitForFunction(()=>document.querySelector('#fixture [role="status"]').textContent==="File imported locally.");await click("Process");assert.equal(JSON.parse(await output()).operators.length,2);
+ });
+ await check("Showplan rejects malformed, foreign and unsafe XML",async()=>{
+  for(const xml of ['<ShowPlanXML/>','<broken','<!DOCTYPE x [<!ENTITY y SYSTEM "https://example.invalid/x">]><x/>','<?xml-stylesheet href="https://example.invalid/x"?><x/>']){await f("Showplan XML").fill(xml);await click("Process");assert.equal(await output(),"");assert.equal(await page.getByRole("heading",{name:"Relational operators"}).count(),0);}
+  assert.deepEqual(external,[]);
+ });
+ await check("schema comparison visual summary, local import and text-only evidence",async()=>{
+  await mode("schema");
+  const snapshot=definition=>JSON.stringify({version:1,objects:[{schema:"dbo",table:"t",kind:"column",name:"id",definition}]});
+  await f("First schema snapshot JSON").fill(snapshot("INT"));await f("Import second snapshot").setInputFiles({name:"second.json",mimeType:"application/json",buffer:Buffer.from(snapshot('<img src=x onerror=alert(1)>'))});await page.waitForFunction(()=>document.querySelector('#fixture [role="status"]').textContent==="File imported locally.");await click("Process");
+  assert.equal(JSON.parse(await output()).counts.changed,1);assert.ok(await page.getByRole("heading",{name:"Changed",exact:true}).isVisible());assert.equal(await page.locator("#fixture img").count(),0);await click("Reset");assert.equal(await output(),"");assert.equal(await page.getByRole("heading",{name:"Changed",exact:true}).count(),0);
+  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ });
  for(const width of [1440,390,320]){
   await page.setViewportSize({width,height:900});await mode("query");await click("Add join");await page.getByRole("button",{name:"Add condition",exact:true}).first().click();
   for(const theme of ["dark","light"]){

@@ -3,7 +3,7 @@
  const modes=Object.freeze({
   "query":"Advanced Query Builder","join":"JOIN Builder","where":"WHERE Builder","date":"Date Expression Builder",
   "format":"Advanced SQL Formatter","explain":"Query Explainer","safety":"Advanced Safety Checker","compare":"SQL Comparison","preview":"Modification Preview",
-  "insert":"SQL INSERT Generator","update":"SQL UPDATE Generator","in-list":"Parameterised IN List Generator","table":"Table Definition Builder","index":"Index Script Builder","procedure":"Stored Procedure Builder","transaction":"Transaction Builder","types":"SQL Data Type Reference","reference":"SQL Quick Reference and Snippets","convert":"SQL Dialect Converter"
+  "insert":"SQL INSERT Generator","update":"SQL UPDATE Generator","in-list":"Parameterised IN List Generator","table":"Table Definition Builder","index":"Index Script Builder","procedure":"Stored Procedure Builder","transaction":"Transaction Builder","types":"SQL Data Type Reference","reference":"SQL Quick Reference and Snippets","convert":"SQL Dialect Converter","plan":"SQL Server Execution Plan Viewer","schema":"SQL Schema Comparison"
  });
  const dialects=[["sqlserver","SQL Server / T-SQL"],["mysql","MySQL"],["postgres","PostgreSQL"],["sqlite","SQLite"]];
  const builderModes=new Set(["query","join","where","date"]);
@@ -12,7 +12,7 @@
  const operators=["=","<>","<",">","<=",">=","LIKE","NOT LIKE","IN","NOT IN","BETWEEN","NOT BETWEEN","IS NULL","IS NOT NULL"];
  function mount(host,mode,options={}){
   if(!Object.hasOwn(modes,mode))throw Error("Unknown SQL workbench mode");
-  const B=root.toolboxSQLBuilder,R=root.toolboxSQLReview,S=root.toolboxSQLScripts,F=root.toolboxSQLReference;
+  const B=root.toolboxSQLBuilder,R=root.toolboxSQLReview,S=root.toolboxSQLScripts,F=root.toolboxSQLReference,E=root.toolboxSQLEvidence;
   host.replaceChildren();let alive=true,revision=0,outputText="",parameterText="";
   const make=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
   const field=(parent,label,kind="input",choices=[],value="")=>{
@@ -35,10 +35,11 @@
   const params=field(outputPanel,"Parameter definitions (bind separately)","textarea");params.readOnly=true;params.closest("label").hidden=true;
   const preview=field(outputPanel,"Review-only SELECT preview","textarea");preview.readOnly=true;preview.closest("label").hidden=true;
   const previewParams=field(outputPanel,"Preview parameter mapping","textarea");previewParams.readOnly=true;previewParams.closest("label").hidden=true;
+  const reportPanel=make(host,"section");reportPanel.hidden=true;reportPanel.setAttribute("aria-label","Evidence summary");
   const status=make(host,"p");status.setAttribute("role","status");
   const actions=make(host,"div");actions.className="actions";
   let raw=null,read=()=>{},restore=()=>{},configMode=null,fields=[];
-  const invalidate=()=>{revision++;outputText=parameterText="";output.value=params.value=preview.value=previewParams.value="";params.closest("label").hidden=preview.closest("label").hidden=previewParams.closest("label").hidden=true;status.textContent=""};
+  const invalidate=()=>{revision++;outputText=parameterText="";output.value=params.value=preview.value=previewParams.value="";params.closest("label").hidden=preview.closest("label").hidden=previewParams.closest("label").hidden=true;status.textContent="";reportPanel.hidden=true;reportPanel.replaceChildren()};
   host.addEventListener("input",invalidate);host.addEventListener("change",invalidate);
   const group=(parent,legend)=>{const f=make(parent,"fieldset");make(f,"legend",legend);const g=make(f,"div");g.className="sql-controls";return g};
   const integer=(v,label,min,max)=>{if(!/^-?\d+$/.test(v))throw Error(label+" requires an integer");const n=Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+" outside supported range");return n};
@@ -95,7 +96,42 @@
    const addButton=button(box,"Add "+label.toLowerCase(),add);
    return {get(){return rows.map(r=>({name:r.name.value.trim(),type:r.type.value,...(r.type.value==="varchar"?{length:integer(r.length.value,"Length",1,4000)}:{}),...(r.type.value==="decimal"&&ddl?{precision:integer(r.precision.value,"Precision",1,38),scale:integer(r.scale.value,"Scale",0,38)}:{}),...(r.nullable?{nullable:r.nullable.value==="yes"}:{})}))},clear(){rows.splice(0).forEach(r=>r.line.remove())}};
   }
-  if(scriptModes.has(mode)){
+  function localImport(parent,label,target,max,accept){
+   const l=make(parent,"label",label),file=make(l,"input");file.type="file";file.accept=accept;file.setAttribute("aria-label",label);
+   file.addEventListener("change",async e=>{
+    e.stopPropagation();
+    const selected=file.files?.[0];file.value="";
+    if(!selected)return;
+    invalidate();const run=revision;
+    if(selected.size>max){status.textContent="File exceeds supported size.";return}
+    try{const value=await selected.text();if(!alive||run!==revision)return;if(value.length>max)throw Error("Input limit");target.value=value;invalidate();status.textContent="File imported locally.";target.focus()}
+    catch{if(alive&&run===revision)status.textContent="Unable to read supported file."}
+   });
+  }
+  function evidenceTable(title,headers,rows){
+   make(reportPanel,"h3",title);const wrap=make(reportPanel,"div");wrap.style.overflowX="auto";const table=make(wrap,"table");table.style.width="100%";table.style.tableLayout="fixed";
+   const head=make(table,"thead"),tr=make(head,"tr");
+   for(const label of headers){const th=make(tr,"th",label);th.scope="col";th.style.overflowWrap="anywhere"}
+   const body=make(table,"tbody");
+   for(const row of rows.slice(0,200)){const line=make(body,"tr");for(const value of row){const td=make(line,"td",value===null||value===undefined?"Not reported":String(value));td.style.overflowWrap="anywhere";td.style.verticalAlign="top"}}
+   if(rows.length>200)make(reportPanel,"p","First 200 entries displayed here; review the bounded report for remaining details.");
+  }
+  if(mode==="plan"||mode==="schema"){
+   dialect.value="sqlserver";dialect.closest("label").hidden=true;
+   if(mode==="plan"){
+    raw=field(inputPanel,"Showplan XML","textarea");raw.maxLength=E.MAX_XML;
+    localImport(inputPanel,"Import .sqlplan or XML",raw,E.MAX_XML,".sqlplan,.xml,text/xml,application/xml");
+    make(inputPanel,"p","Saved SQL Server Showplan XML only. Use authorised non-sensitive plans. Costs are not durations; actual row counters can represent totals.");
+    read=()=>({report:E.plan(raw.value),notice:"Review estimated and actual counters in context; no live query or tuning action is performed."});
+   }else{
+    raw=field(inputPanel,"First schema snapshot JSON","textarea");
+    const second=field(inputPanel,"Second schema snapshot JSON","textarea");
+    localImport(inputPanel,"Import first snapshot",raw,500000,".json,application/json");
+    localImport(inputPanel,"Import second snapshot",second,500000,".json,application/json");
+    make(inputPanel,"p","Version 1 structured snapshots only; exact definition-text differences, not semantic equivalence or migration scripts.");
+    read=()=>({report:E.compareSchemas(raw.value,second.value),notice:"Changes are relative to the second snapshot. Verify dependencies and definitions independently."});
+   }
+  }else if(scriptModes.has(mode)){
    inputPanel.hidden=true;
    if(["insert","update","table"].includes(mode)){
     const g=group(form,"Target table"),table=field(g,"Table or schema.table");
@@ -191,6 +227,8 @@
     if(outputText.length>1000000)throw Error("Output limit");
     output.value=outputText;params.value=parameterText;params.closest("label").hidden=!parameterText;
     if(r.preview){preview.value=r.preview;previewParams.value=JSON.stringify(r.previewParameters??[],null,2);preview.closest("label").hidden=previewParams.closest("label").hidden=false;}
+    if(mode==="plan"){const p=r.report;reportPanel.hidden=false;make(reportPanel,"p",p.statements.length+" statements, "+p.operators.length+" relational operators, "+p.warnings.length+" warning records, "+p.missingIndexes.length+" missing-index suggestions.");evidenceTable("Relational operators",["Operator","Parent","Physical operation","Estimated rows","Actual rows (total)","Reported executions"],p.operators.map(o=>[o.index,o.parentOperator,o.physical,o.estimatedRows,o.actualRows,o.actualExecutions]));}
+    if(mode==="schema"){const p=r.report;reportPanel.hidden=false;make(reportPanel,"p",Object.entries(p.counts).map(([k,v])=>k+": "+v).join(" · "));evidenceTable("Added",["Schema","Table","Object","Definition"],p.added.map(o=>[o.schema,o.table,o.kind+" "+o.name,o.definition]));evidenceTable("Removed",["Schema","Table","Object","Definition"],p.removed.map(o=>[o.schema,o.table,o.kind+" "+o.name,o.definition]));evidenceTable("Changed",["Table","Object","Before","After"],p.changed.map(o=>[o.before.table,o.before.kind+" "+o.before.name,o.before.definition,o.after.definition]));}
     status.textContent=r.notice||"Review results; lexical findings are not a safety assurance.";
    }catch{invalidate();status.textContent="Unable to process. Check required fields, supported syntax, dialect and limits."}
   });
