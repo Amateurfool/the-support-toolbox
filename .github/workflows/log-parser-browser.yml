@@ -1,7 +1,7 @@
 name: Log parser isolated browser checks
 on:
   push:
-    branches: ['development/log-analysis-v1.4']
+    branches: ['development/log-analysis-v1.4', 'development/windows-system-administration-v1.5']
   workflow_dispatch:
 permissions:
   contents: read
