@@ -1,9 +1,9 @@
 "use strict";
-if(typeof module==="undefined")importScripts("log-model.js","log-regex-runner.js","log-specialist.js","log-parser.js","log-analysis.js","log-correlation.js");
+if(typeof module==="undefined")importScripts("log-model.js","log-regex-runner.js","log-specialist.js","log-parser.js","log-analysis.js","log-correlation.js","log-evidence.js");
 (function(root){
-const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,P=typeof module!=="undefined"?require("./log-parser.js"):root.toolboxLogParser,L=M.LIMIT,A=typeof module!=="undefined"?require("./log-analysis.js"):root.toolboxLogAnalysis,C=typeof module!=="undefined"?require("./log-correlation.js"):root.toolboxLogCorrelation;
+const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,P=typeof module!=="undefined"?require("./log-parser.js"):root.toolboxLogParser,L=M.LIMIT,A=typeof module!=="undefined"?require("./log-analysis.js"):root.toolboxLogAnalysis,C=typeof module!=="undefined"?require("./log-correlation.js"):root.toolboxLogCorrelation,S=typeof module!=="undefined"?require("./log-specialist.js"):root.toolboxLogSpecialist,E=typeof module!=="undefined"?require("./log-evidence.js"):root.toolboxLogEvidence;
 function createSession(){
- let generation=null,revision=0,nextId=1,busy=null;const sources=new Map();
+ let generation=null,revision=0,nextId=1,busy=null;const sources=new Map();let evidence=E.create();
  const summary=()=>({sources:[...sources.values()].map(s=>({id:s.id,label:s.id,kind:s.kind,bytes:s.bytes,profile:s.opts.profile,encoding:s.opts.encoding,parseRevision:s.parseRevision,clockMs:s.clockMs,counts:s.counts})),bytes:[...sources.values()].reduce((n,s)=>n+s.bytes,0),events:[...sources.values()].reduce((n,s)=>n+s.events.length,0),limits:L});
  const validToken=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
  const errorCode=e=>typeof e?.code==="string"&&e.message===e.code&&/^[A-Z_]{1,64}$/.test(e.code)?e.code:"PROCESSING_FAILED";
@@ -20,7 +20,7 @@ function createSession(){
    if(op==="cancel"){if(busy&&a.requestId===busy.id){busy.cancel=true;return reply("result",{cancelRequested:true})}return reply("result",{cancelRequested:false})}
    if(busy)M.fail("BUSY");
    if(op==="status")return reply("result",summary());
-   if(op==="reset"){sources.clear();revision++;return reply("result",summary())}
+   if(op==="reset"){sources.clear();evidence=E.create();revision++;return reply("result",summary())}
    if(op==="remove"){if(!sources.delete(a.sourceId))M.fail("UNKNOWN_SOURCE");revision++;return reply("result",summary())}
    if(op==="setClock"){
     const s=sources.get(a.sourceId);if(!s)M.fail("UNKNOWN_SOURCE");
@@ -46,9 +46,13 @@ function createSession(){
     try{result=await P.inspect(blob,opts.encoding,()=>busy.cancel);if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}
     return reply("result",result);
    }
+   if(op==="bookmark"||op==="evidence"){const action=op==="bookmark"?{action:"bookmark",eventId:a.eventId}:a;const result=evidence.action(action,sources);if(action.action!=="view")revision++;return reply("result",result)}
+   if(op==="prepareExport"){if(a.kind==="snapshot")return reply("result",evidence.snapshot(sources));if(a.kind==="redaction")return reply("result",E.redact(a.text,a.options));M.fail("UNSUPPORTED_EXPORT")}
+   if(op==="restore"){if(a.confirmed!==true)M.fail("RESTORE_CONFIRMATION_REQUIRED");evidence.restore(a.text);revision++;return reply("result",evidence.view(sources))}
+   if(op==="generate"){return reply("result",E.generate(a.options))}
    if(op==="analyse"){
     busy={id:msg.requestId,cancel:false};let result;
-    try{result=await (C.modes.includes(a.mode)?C:A).analyse(sources,a.mode,a.options??{},()=>busy.cancel,(done,total)=>emit(reply("progress",{phase:"analyse",done,total})));if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}
+    try{result=await (C.modes.includes(a.mode)?C:S.modes.includes(a.mode)?S:A).analyse(sources,a.mode,a.options??{},()=>busy.cancel,(done,total)=>emit(reply("progress",{phase:"analyse",done,total})));if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}
     if(new TextEncoder().encode(JSON.stringify(result)).length>L.reply)M.fail("ANALYSIS_REPLY_LIMIT");
     return reply("result",result);
    }

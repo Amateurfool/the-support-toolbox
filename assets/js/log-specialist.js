@@ -34,5 +34,22 @@ function xml(raw){
  if(!tag[3]){if(stack.length>=50)M.fail("XML_COMPLEXITY");stack.push({name,namespace,text:""})}pos=at+tag[0].length;
  }if(stack.length||current||!rootSeen)M.fail("MALFORMED_XML");return out;
 }
-const api=Object.freeze({profiles,line,journal,xml});if(typeof module!=="undefined")module.exports=api;else root.toolboxLogSpecialist=api;
+async function analyse(sources,mode,o={},check,progress){
+ const groups={"web":["apache-access","nginx-access","apache-error","nginx-error","iis-w3c"],"windows":["windows-xml","csv"],"syslog":["syslog-5424","syslog-3164"],"sql-log":["sql-error"],"structured":["jsonl","json-array","csv","tsv","delimited","journal-json","journal-text","regex"]};
+ if(!M.own(groups,mode))M.fail("UNSUPPORTED_ANALYSIS");
+ const ids=o.sourceIds??[...sources.keys()].filter(id=>groups[mode].includes(sources.get(id).opts.profile));
+ if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.length>M.LIMIT.sources||ids.some(id=>!sources.has(id)||!groups[mode].includes(sources.get(id).opts.profile)))M.fail("INVALID_SOURCE_SCOPE");
+ const fields=mode==="web"?["status","method","path"]:mode==="windows"?["code","component","level","channel"]:mode==="syslog"?["facility","priority","component"]:mode==="sql-log"?["code","sqlSeverity","state","component"]:["severity","component","code"];
+ const maps=Object.fromEntries(fields.map(k=>[k,new Map()])),coverage={recognised:0,partial:0,unparsed:0,malformed:0},missing=Object.fromEntries(fields.map(k=>[k,0]));let total=0,units=0,knownDuration=0,meanMs=0;
+ for(const id of ids){const s=sources.get(id);for(const e of s.events){if(check?.())M.fail("CANCELLED");if(++total%256===0){progress?.(total,ids.reduce((n,k)=>n+sources.get(k).events.length,0));await new Promise(r=>setTimeout(r,0))}
+ coverage[e.parseStatus]++;if(e.duration){knownDuration++;meanMs+=(e.duration.milliseconds-meanMs)/knownDuration}
+ for(const k of fields){const v=k==="severity"?e.severity.normalised:e.details?.[k]??e[k];if(typeof v!=="string"){missing[k]++;continue}const map=maps[k];if(!map.has(v)&&(map.size>=10000||(units+=v.length)>2000000))M.fail("SPECIALIST_GROUP_LIMIT");map.set(v,(map.get(v)||0)+1)}
+ }}
+ const rows=[];for(const k of fields)for(const [value,count] of [...maps[k]].sort((a,b)=>b[1]-a[1]))rows.push({field:k,value,count});
+ const start=o.start??0,size=o.size??50;if(!Number.isSafeInteger(start)||start<0||start>50000||!Number.isSafeInteger(size)||size<1||size>200)M.fail("INVALID_PAGE");
+ const out=[];let bytes=0,i=start;for(;i<rows.length&&out.length<size;i++){const n=new TextEncoder().encode(JSON.stringify(rows[i])).length;if(bytes+n>196608)break;out.push(rows[i]);bytes+=n}
+ return {mode,sourceIds:ids,total,coverage,missing,knownDuration,meanMs:knownDuration?meanMs:null,rows:out,totalRows:rows.length,next:i<rows.length?i:null,caveat:"Selected profile fields only. Unknown, malformed and missing data remain explicit; no vendor compatibility or root-cause guarantee."}
+}
+const modes=Object.freeze(["web","windows","syslog","sql-log","structured"]);
+const api=Object.freeze({profiles,line,journal,xml,analyse,modes});if(typeof module!=="undefined")module.exports=api;else root.toolboxLogSpecialist=api;
 })(globalThis);
