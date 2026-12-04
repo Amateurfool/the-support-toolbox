@@ -70,7 +70,7 @@ function nativeResolver(s){
    if(/^\s*Server:/i.test(l)){serverCount++;answer=null;continuation=false;continue}
    if(/^\s*Non-authoritative answer:\s*$/i.test(l)){continuation=false;continue}
    const m=l.match(/^\s*Name:\s*(\S+)\s*$/i);if(m){answer=name(m[1]);answerCount++;continuation=false;if(answer!==question.owner)malformed++;continue}
-   const addr=l.match(/^\s*Addresses?:\s*(\S+)\s*$/i);
+   const addr=l.match(/^\s*Address(?:es)?:\s*(\S+)\s*$/i);
    const candidate=addr?.[1]||(continuation?l.match(/^\s+(\S+)\s*$/)?.[1]:null);
    if(candidate){
     // Resolver address is not a returned answer.
