@@ -41,5 +41,12 @@ const directory=Object.freeze([
 ["Autoruns","autoruns/","Inspect startup configuration","Can disable or remove entries; no modification actions based on Toolbox findings. No ARN import."],
 ["RAMMap","rammap","Inspect memory allocation","May expose process/memory details and offers memory-altering operations; no native snapshot import."]
 ].map(([name,url,purpose,risks])=>Object.freeze({name,source:base+"sysinternals/downloads/"+url,purpose,platform:"Windows; check publisher requirements",installation:"External Microsoft tool; no bundled executable or auto-launch",access:"Use organisational approval and permitted access; some features may require privileges",risks,reviewed:"2026-12-04"})));
-g.WindowsCommands=Object.freeze({reference,build,inspect,directory});
+const builtIn=Object.freeze([
+["Task Manager","troubleshoot/windows-server/support-tools/support-tools-task-manager","Inspect process and resource observations","Can end processes, change startup and create sensitive dumps; no native dump import."],
+["Resource Monitor","windows/win32/perfctrs/about-performance-counters","Inspect resource observations","Can expose user and process data; no live integration."],
+["Performance Monitor","troubleshoot/windows-server/support-tools/troubleshoot-issues-performance-monitor/","Inspect recorded performance evidence","Collection can consume resources and disclose system data; no BLG/ETL import."],
+["Event Viewer","windows-server/administration/server-manager/view-and-configure-performance-event-and-service-data","Inspect event evidence","Logs may contain sensitive data; use existing Log Analysis selected export profiles; no EVTX."],
+["Computer Management","troubleshoot/windows-client/performance/windows-based-computer-freeze-troubleshooting","Review system administration context","Administrative consoles can modify services, disks, accounts and tasks; reference only."]
+].map(([name,url,purpose,risks])=>Object.freeze({name,source:base+url,purpose,platform:"Windows; features vary by edition",installation:"Built-in Windows reference; no automatic launch",access:"Authorised access only; no elevation advice",risks,reviewed:"2026-12-04"})));
+g.WindowsCommands=Object.freeze({reference,build,inspect,directory:Object.freeze([...builtIn,...directory])});
 })(globalThis);

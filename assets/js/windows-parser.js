@@ -34,6 +34,26 @@ const m=/^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/.exec(
 const result=val(0);ws();if(i!==s.length||!Array.isArray(result)||result.some(x=>x===null||Array.isArray(x)||typeof x!=="object"))fail("JSON_RECORD_ARRAY");return {headers:[...new Set(result.flatMap(Object.keys))],rows:result.map((values,index)=>({locator:{index},status:"recognised",values}))};
 }
 function systeminfo(s){checkText(s);const fields=Object.create(null),locations=Object.create(null);let unknown=0;const names=new Set(["OS Name","OS Version","System Type","System Boot Time","Total Physical Memory","Available Physical Memory","System Manufacturer","System Model"]);s.split(/\r\n|\r|\n/).forEach((line,i)=>{if(!line.trim())return;const m=/^([^:]+):\s*(.*)$/.exec(line);if(!m||!names.has(m[1].trim())){unknown++;return;}const k=m[1].trim();if(own(fields,k))fail("DUPLICATE_FIELD");fields[k]=m[2];locations[k]=i+1;});if(!Object.keys(fields).length)fail("UNSUPPORTED_PROFILE");return {headers:Object.keys(fields),rows:[{locator:{startLine:1,endLine:s.split(/\r\n|\r|\n/).length},status:unknown?"partial":"recognised",values:fields,locations}],unknownLines:unknown};}
-function parse(s,format,delimiter){if(format==="csv")return csv(s,delimiter);if(format==="json")return json(s);if(format==="systeminfo-list")return systeminfo(s);fail("UNSUPPORTED_PROFILE");}
-g.WindowsParser=Object.freeze({decode,checkText,csv,json,systeminfo,parse});
+
+function taskXML(s){
+checkText(s);if(M.bytes(s)>L.document)fail("DOCUMENT_LIMIT");
+s=s.replace(/^\uFEFF/,"");const declaration=/^<\?xml\s+version\s*=\s*["']1\.0["'](?:\s+encoding\s*=\s*["'](?:UTF-8|UTF-16|UTF-16LE|UTF-16BE)["'])?(?:\s+standalone\s*=\s*["'](?:yes|no)["'])?\s*\?>/i.exec(s);
+if(declaration)s=s.slice(declaration[0].length);
+if(/<!|<\?/.test(s))fail("UNSUPPORTED_XML");
+const namespace="http://schemas.microsoft.com/windows/2004/02/mit/task";
+let i=0,rootSeen=false,closed=false,nodes=0;const stack=[],selected=Object.create(null),commands=[];
+const entities=v=>{if(/&(?!(?:amp|lt|gt|apos|quot);)/.test(v))fail("UNSUPPORTED_XML_ENTITY");return v.replace(/&(amp|lt|gt|apos|quot);/g,(_,x)=>({amp:"&",lt:"<",gt:">",apos:"'",quot:'"'}[x]));};
+const finish=node=>{const path=[...stack.map(x=>x.name),node.name].join("/");if(["Task/RegistrationInfo/URI","Task/Settings/Enabled","Task/Actions/Exec/Command"].includes(path)){if(node.children)fail("UNSUPPORTED_XML_STRUCTURE");const v=entities(node.text).trim();if(path.endsWith("/Command")){if(commands.length>=64)fail("XML_LIMIT");commands.push(v);}else{if(own(selected,path))fail("DUPLICATE_FIELD");selected[path]=v;}}};
+while(i<s.length){if(s[i]!=="<"){const end=s.indexOf("<",i),j=end<0?s.length:end;const t=s.slice(i,j);if(stack.length){const top=stack.at(-1);if(top.text.length+t.length>L.field)fail("FIELD_LIMIT");top.text+=t;entities(t);}else if(t.trim())fail("XML_SYNTAX");i=j;continue;}
+const j=s.indexOf(">",i+1);if(j<0||j-i>L.field)fail("XML_SYNTAX");const tag=s.slice(i+1,j);i=j+1;
+if(tag.startsWith("/")){const close=/^\/([A-Za-z_][\w.-]*)\s*$/.exec(tag);if(!close||!stack.length||stack.at(-1).name!==close[1])fail("XML_SYNTAX");const n=stack.pop();finish(n);if(!stack.length)closed=true;continue;}
+const start=/^([A-Za-z_][\w.-]*)([\s\S]*)$/.exec(tag);if(!start||closed||++nodes>20000||stack.length>=L.depth)fail("XML_LIMIT");let tail=start[2],selfClose=/\/\s*$/.test(tail);if(selfClose)tail=tail.replace(/\/\s*$/,"");const attrs=Object.create(null);while(tail.trim()){const a=/^\s+([A-Za-z_][\w.-]*)\s*=\s*("([^"]*)"|'([^']*)')/.exec(tail);if(!a||own(attrs,a[1])||Object.keys(attrs).length>=32)fail("UNSUPPORTED_XML_ATTRIBUTE");attrs[a[1]]=entities(a[3]??a[4]);tail=tail.slice(a[0].length);}
+if(!stack.length){if(rootSeen||start[1]!=="Task"||attrs.xmlns!==namespace)fail("UNSUPPORTED_XML_NAMESPACE");rootSeen=true;}else{if(own(attrs,"xmlns"))fail("UNSUPPORTED_XML_NAMESPACE");stack.at(-1).children++;}
+const node={name:start[1],text:"",children:0};if(selfClose){finish(node);if(!stack.length)closed=true;}else stack.push(node);
+}
+if(!rootSeen||!closed||stack.length)fail("XML_SYNTAX");
+const enabled=selected["Task/Settings/Enabled"];const values={name:selected["Task/RegistrationInfo/URI"],kind:"Scheduled task definition",status:enabled==="true"||enabled==="1"?"Configured enabled":enabled==="false"||enabled==="0"?"Configured disabled":undefined,action:commands.length?commands.join(" | "):undefined};return {headers:Object.keys(values),rows:[{locator:{path:"/Task"},status:"partial",values}],unknownLines:0};
+}
+function parse(s,format,delimiter){if(format==="task-xml")return taskXML(s);if(format==="csv")return csv(s,delimiter);if(format==="json")return json(s);if(format==="systeminfo-list")return systeminfo(s);fail("UNSUPPORTED_PROFILE");}
+g.WindowsParser=Object.freeze({decode,checkText,csv,json,systeminfo,taskXML,parse});
 })(globalThis);

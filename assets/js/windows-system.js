@@ -15,7 +15,7 @@ const keys=defs[kind],mapped=Object.keys(mapping);if(!mapped.length||mapped.some
 if(new Set(mapped.map(k=>mapping[k])).size!==mapped.length)fail("AMBIGUOUS_MAPPING");
 return parsed.rows.map((r,i)=>{const fields=Object.create(null);for(const k of keys){const v=own(mapping,k)&&own(r.values,mapping[k])?r.values[mapping[k]]:undefined;
 if(k==="boot"||k==="time")fields[k]=instant(v);
-else if(["totalMemory","availableMemory"].includes(k))fields[k]=measure(v,units[k],["B","KiB","MiB","GiB"]);
+else if(["totalMemory","availableMemory"].includes(k)){const m=typeof v==="string"?/^(\d{1,3}(?:,\d{3})+|\d+) MB$/.exec(v.trim()):null;fields[k]=m&&r.locations?{...measure(m[1].replace(/,/g,""),"MB",["MB"]),raw:v}:measure(v,units[k],["B","KiB","MiB","GiB","MB","GB"]);}
 else if(["cpuPercent","memoryPercent"].includes(k))fields[k]=measure(v,units[k],["%"],100);
 else if(["capacityBytes","memoryBytes","cores"].includes(k))fields[k]=unsigned(v);
 else fields[k]=field(v);}
