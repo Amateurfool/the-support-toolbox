@@ -182,7 +182,7 @@ async function main(){
      await panel.locator("#investigation-input").fill(snapshot);await panel.getByRole("button",{name:"Restore snapshot"}).click();assert.deepEqual(JSON.parse(await panel.locator("#investigation-output").inputValue()),data);
      await panel.locator("#investigation-reviewed").check();await page.locator("#connected-panel").getByRole("button",{name:"Send output to…"}).click();
      await page.waitForFunction(()=>document.querySelector("#preview-title").textContent==="Escalation and Handover Builder");
-     await page.locator("#back").click();await page.locator("#clear").click();assert.equal(external.length,before);
+     await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();assert.equal(await page.locator("#home-action-all").isVisible(),true);assert.equal(external.length,before);
     }finally{await context.setOffline(false)}
    });
    await check(label+" favourites, history, theme and offline reload",async()=>{
@@ -202,7 +202,7 @@ async function main(){
     await context.setOffline(true);
     for(const [href,title] of [["about/","About The Support Toolbox"],["legal/","Terms, privacy & legal notices"]]){
      const pop=context.waitForEvent("page");await page.locator('footer a[href="'+href+'"]').click();const info=await pop;
-     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.2\.0-dev\.7/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
+     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.2\.0-dev\.8/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
     }
     assert.equal(await source.inputValue(),"timestamp converter");await context.setOffline(false);await page.locator("#clear").click();
    });
@@ -249,13 +249,13 @@ async function main(){
     assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
     assert.equal(await page.locator(".workstation-art").count(),1);
     const prefix="support-toolbox::"+origin+scope+"::";
-    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.2.0-dev.7";
+    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.2.0-dev.8";
     const installed=await page.evaluate(async ({oldCache,newCache,scopeURL})=>{
      const names=await caches.keys();
      const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
      return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
     },{oldCache,newCache,scopeURL:origin+scope});
-    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Development Preview v1\.2\.0-dev\.7/);
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Development Preview v1\.2\.0-dev\.8/);
     await page.close();
     // Wait for normal activation with NO controlled pages. Opening another page
     // during the transition can attach it to the previous worker.
@@ -275,13 +275,13 @@ async function main(){
     assert.ok(activated,"Normal activation not confirmed with all pages closed: "+JSON.stringify(last));
     page=await context.newPage();
     await page.goto(origin+scope,{waitUntil:"load"});
-    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.7/);
+    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.8/);
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
     await page.locator("#settings").click();assert.equal(await page.locator("#history-enabled").isChecked(),false);await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.7/);
+    assert.match(await page.locator("footer").textContent(),/v1\.2\.0-dev\.8/);
     assert.match(await page.locator("#offline-status").textContent(),/47\/47/);
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
