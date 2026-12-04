@@ -54,3 +54,6 @@ Owner agreed release-scope deferrals and feature freeze after dev.10 324/324 aut
 
 ## Stage 9 technical gate complete
 Exact candidate commit 0a93ee662d736a71d043d5b6a83fcc2b54907e9c: 325/325 automated and 127/127 isolated browser checks, actual TShark 4.2.2 CSV/JSON pass. Both accepted-baseline offline upgrade cases passed after harness correction; no application cache change. Owner review and explicit publication approval remain separate gates; see [release readiness](release-readiness-v1.2.0-rc.1.md).
+
+## OT01 accepted — 4 December 2026
+Owner confirmed 9/9 candidate acceptance items and authorised publication preparation only. Stage 9 technical and owner review complete; final preparation-commit CI required. Production baseline stays v1.1.1-rc.2. OT02 explicit publication approval required before any release or deployment. See [publication plan](publication-plan-v1.2.0-rc.1.md).
