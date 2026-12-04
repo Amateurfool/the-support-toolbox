@@ -1,0 +1,17 @@
+"use strict";
+(function(g){
+const L=Object.freeze({source:2*1024*1024,total:8*1024*1024,sources:8,records:20000,field:65536,columns:128,document:1024*1024,depth:32,page:200,pageBytes:256*1024,report:512*1024,script:128*1024,nodes:1000,edges:5000,watchdog:10000});
+const fail=code=>{throw Object.assign(new Error(code),{code});};
+const own=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
+const text=(v,max=L.field)=>{if(typeof v!=="string"||v.length>max)fail("INVALID_TEXT");return v;};
+const bytes=v=>{text(v,L.source);return new TextEncoder().encode(v).length;};
+const bounded=(v,max)=>{if(!Number.isSafeInteger(v)||v<0||v>max)fail("INVALID_LIMIT");return v;};
+const state=(status,value=null)=>({status,value});
+function field(v){if(v===undefined||v===null||v==="")return state("missing");if(typeof v==="string"){if(v.length>L.field)return state("malformed");if(/^(unknown|n\/a|not available)$/i.test(v.trim()))return state("unknown");return state("known",v);}if(typeof v==="number"&&Number.isFinite(v)&&(!Number.isInteger(v)||Number.isSafeInteger(v)))return state("known",String(v));if(typeof v==="boolean")return state("known",String(v));return state("malformed");}
+function unsigned(v){const f=field(v);if(f.status!=="known")return f;if(!/^\d{1,40}$/.test(f.value))return state("malformed");return state("known",BigInt(f.value).toString());}
+function measure(v,unit,allowed,max=Infinity){const f=field(v);if(f.status!=="known")return f;if(!allowed.includes(unit))return state("ambiguous");if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(f.value))return state("malformed");const n=Number(f.value);return Number.isFinite(n)&&n>=0&&n<=max?{status:"known",value:n,unit}:state("malformed");}
+function instant(v){const f=field(v);if(f.status!=="known")return f;const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(?:\.(\d{1,3}))?(Z|[+-]\d\d:\d\d)$/.exec(f.value);if(!m)return state("ambiguous");const [,y,mo,d,h,mi,s,frac,z]=m;const dt=new Date(0);dt.setUTCFullYear(+y,+mo-1,+d);dt.setUTCHours(+h,+mi,+s,+(frac||"").padEnd(3,"0"));if(dt.getUTCFullYear()!==+y||dt.getUTCMonth()!==+mo-1||dt.getUTCDate()!==+d||dt.getUTCHours()!==+h||dt.getUTCMinutes()!==+mi||dt.getUTCSeconds()!==+s)return state("malformed");let offset=0;if(z!=="Z"){const zh=+z.slice(1,3),zm=+z.slice(4);if(zh>14||zm>59||(zh===14&&zm!==0)||z==="-00:00")return state("ambiguous");offset=(zh*60+zm)*(z[0]==="-"?-1:1);}return {status:"known",value:dt.getTime()-offset*60000,raw:f.value};}
+function stats(items){const a=items.filter(x=>x?.status==="known"&&typeof x.value==="number").map(x=>x.value);if(!a.length)return {count:0,unavailable:items.length,min:null,max:null,mean:null};let min=Infinity,max=-Infinity,mean=0;for(let i=0;i<a.length;i++){min=Math.min(min,a[i]);max=Math.max(max,a[i]);mean+=(a[i]-mean)/(i+1);}return {count:a.length,unavailable:items.length-a.length,min,max,mean};}
+function page(records,index=0,size=L.page){bounded(index,L.records);bounded(size,L.page);if(size===0)fail("INVALID_LIMIT");let out=[],used=2;for(let i=index;i<records.length&&out.length<size;i++){const b=new TextEncoder().encode(JSON.stringify(records[i])).length+1;if(used+b>L.pageBytes){if(!out.length)fail("ROW_TOO_LARGE");break;}out.push(records[i]);used+=b;}return {total:records.length,rows:out,next:index+out.length<records.length?index+out.length:null};}
+g.WindowsModel=Object.freeze({L,fail,own,text,bytes,bounded,state,field,unsigned,measure,instant,stats,page});
+})(globalThis);
