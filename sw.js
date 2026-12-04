@@ -4,16 +4,6 @@ const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
 const ASSETS=Object.freeze([
-  "assets/js/windows-model.js",
-  "assets/js/windows-parser.js",
-  "assets/js/windows-system.js",
-  "assets/js/windows-admin.js",
-  "assets/js/windows-registry.js",
-  "assets/js/windows-commands.js",
-  "assets/js/windows-workflows.js",
-  "assets/js/windows-evidence.js",
-  "assets/js/windows-worker.js",
-  "assets/js/windows-ui.js",
   "index.html",
   "about/index.html",
   "legal/index.html",
@@ -82,7 +72,17 @@ const ASSETS=Object.freeze([
   "assets/js/regex-worker.js",
   "assets/js/offline-ui.js",
   "assets/images/branding/icon-192.png",
-  "assets/images/branding/icon-512.png"
+  "assets/images/branding/icon-512.png",
+  "assets/js/windows-model.js",
+  "assets/js/windows-parser.js",
+  "assets/js/windows-system.js",
+  "assets/js/windows-admin.js",
+  "assets/js/windows-registry.js",
+  "assets/js/windows-commands.js",
+  "assets/js/windows-workflows.js",
+  "assets/js/windows-evidence.js",
+  "assets/js/windows-worker.js",
+  "assets/js/windows-ui.js"
 ]);
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
 const homeURL=new URL("index.html",SCOPE).href;
