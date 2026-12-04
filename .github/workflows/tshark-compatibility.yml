@@ -1,0 +1,24 @@
+name: TShark saved-fixture compatibility
+on:
+  push:
+    branches: [development/v1.2-networking-workbench]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  saved-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install runner-only distribution package without capture privileges
+        run: |
+          echo "wireshark-common wireshark-common/install-setuid boolean false" | sudo debconf-set-selections
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tshark
+          tshark --version
+      - name: Generate and read synthetic saved capture only
+        run: node tests/tshark-fixture-compatibility.cjs

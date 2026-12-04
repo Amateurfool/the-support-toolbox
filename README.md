@@ -4,9 +4,11 @@
 
 **Technical tools. One workspace.**
 
-A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 63 operational utilities across eight categories without a backend or third-party runtime libraries.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 77 operational utilities in the v1.2.0-rc.1 candidate across eight categories without a backend or third-party runtime libraries.
 
 ## Release status
+
+**Unpublished candidate on development branch:** v1.2.0-rc.1 Networking, DNS & Domain Workbench — local evidence tools and Class C references; no active diagnostics. See [release readiness](docs/release-readiness-v1.2.0-rc.1.md), [development plan](docs/networking-workbench-v1.2.md) and [safety standard](docs/safe-diagnostic-operation-standard.md).
 
 **v1.1.1-rc.2 — Responsible Publication** is the accepted production application baseline, published and formally accepted on 4 December 2026. It remains a prerelease; the separate stable v1.0.0 release decision and independent assessment limitations remain outstanding. See [release closure](docs/release-closure-v1.1.1-rc.2.md), [development roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md).
 
@@ -26,7 +28,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
 | Security & Privacy | [Security guide](docs/security-guide.md) |
 
-Find utilities by search, category or Quick launch (82 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 15 explicitly confirmed routes; it does not run destination tools automatically. The integrated Help Centre has 63 utility guides, 23 topics and 40 glossary entries (126 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
+Find utilities by search, category or Quick launch (96 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 26 explicitly confirmed routes; it does not run destination tools automatically. The integrated Help Centre has 77 utility guides, 23 topics and 40 glossary entries (140 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
 ## Getting started
 
@@ -39,7 +41,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 38 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 47 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 

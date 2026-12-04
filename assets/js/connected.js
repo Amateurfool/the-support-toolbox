@@ -1,6 +1,18 @@
 "use strict";
 (function(root){
 const routes=Object.freeze({
+ "dns-resolver-comparison":["network-investigation-manager"],
+ "email-dns-inspector":["network-investigation-manager"],
+ "dns-delegation-inspector":["network-investigation-manager"],
+ "domain-registration-evidence-inspector":["network-investigation-manager"],
+ "tls-certificate-evidence-inspector":["network-investigation-manager"],
+ "http-cache-evidence-inspector":["network-investigation-manager"],
+
+ "website-connectivity-workbench":["network-investigation-manager"],
+ "har-timeline-workbench":["network-investigation-manager"],
+ "packet-export-evidence-inspector":["network-investigation-manager"],
+ "network-latency-comparison":["network-investigation-manager"],
+ "network-investigation-manager":["escalation-and-handover-builder"],
  "sql-query-builder":["sql-formatter","sql-safety-checker"],
  "sql-formatter":["sql-safety-checker"],
  "list-and-data-cleaner":["sql-in-clause-generator","data-redaction-tool"],
@@ -15,8 +27,8 @@ const routes=Object.freeze({
  "data-anonymisation-tool":["escalation-and-handover-builder"]
 });
 for(const v of Object.values(routes))Object.freeze(v);
-const limits=Object.freeze({"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
-const fields=Object.freeze({"escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
+const limits=Object.freeze({"network-investigation-manager":200000,"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
+const fields=Object.freeze({"network-investigation-manager":"Reviewed evidence JSON (manual addition)","escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
 function destinations(source){return Object.hasOwn(routes,source)?routes[source]:[]}
 function validate(source,destination,value){
  if(!destinations(source).includes(destination)||!Object.hasOwn(limits,destination))throw Error("Unsupported transfer.");

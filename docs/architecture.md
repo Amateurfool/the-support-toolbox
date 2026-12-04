@@ -16,3 +16,6 @@ The v1.1 homepage uses real HTML/CSS, local decorative artwork, registry-backed 
 
 ## Responsible Publication v1.1.1-rc.2
 Theme/workspace persistence can be refused through Settings. A local objection flag prevents reads/writes of those preferences; old saved copies are removed on refusal. History starts off, legacy IDs are dormant, and explicit confirmation is stored with workspace preferences. Offline registration is explicit; permission/refusal is stored locally. The 38-asset allowlist and normal service worker lifecycle remain intact. See data-handling-audit.md for storage scope and residual risks.
+
+## v1.2 development extension
+77 utilities, 140 help entries, 26 explicit routes and 47 fixed cached assets. New diagnostic modules have no remote processing backend or automatic network requests. Investigation evidence stays in the mounted controller; explicit minimised JSON snapshots can be restored after schema projection. Private notes are excluded. Static external reference links do not carry diagnostic payloads. Existing storage consent and cache isolation remain unchanged. See [stage 8 review](networking-governance-review-v1.2.md).

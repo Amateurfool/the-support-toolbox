@@ -21,3 +21,7 @@ test("input boundary",()=>assert.throws(()=>n.logs("x".repeat(500001)),/Input li
 test("Windows nslookup skips resolver address and recognises answers",()=>{const x=n.dns("Server: resolver.example.test\nAddress: 192.0.2.53\n\nName: example.test\nAddresses: 2001:db8::2\n          192.0.2.1");assert.equal(x.recognised,2);assert.deepEqual(x.records.map(r=>r.type),["AAAA","A"]);assert.ok(x.records.every(r=>r.name==="example.test"))});
 test("blank header input returns no rows",()=>assert.equal(n.headers("\n\n").headers.length,0));
 test("URL parser never requests a resource",()=>{const x=n.url("https://example.test/a?token=abc");assert.equal(x.parameterCount,1);assert.equal(x.path,"/a")});
+
+test("original ping analyser distinguishes Linux byte-count replies from route hops",()=>{const r=n.pingTrace("64 bytes from 192.0.2.1: icmp_seq=1 ttl=64 time=0.45 ms\n 1  10 ms 11 ms 12 ms router");assert.equal(r.replyCount,1);assert.equal(r.replySamples[0].ms,0.45);assert.equal(r.hops.length,1);assert.equal(r.hops[0].hop,1)});
+
+test("DNS inspector recognises singular nslookup Address and excludes resolver",()=>{const r=n.dns("Server: resolver.example.test\nAddress: 192.0.2.53\n\nName: example.test\nAddress: 192.0.2.1");assert.equal(r.recognised,1);assert.equal(r.records[0].value,"192.0.2.1");assert.equal(r.records[0].type,"A")});

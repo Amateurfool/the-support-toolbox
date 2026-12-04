@@ -21,7 +21,7 @@ window.toolboxHelpTopics=Object.freeze([
   {
     "title": "Networking",
     "section": "Category guides",
-    "body": "Five tools analyse supplied addresses, URLs, port references and pasted DNS records. No network probes, live DNS or ownership lookups. Input limit 500,000 UTF-16 code units. Run example commands separately only on authorised systems."
+    "body": "Local addressing, DNS/domain, HTTP/TLS, latency, HAR and selected packet evidence tools; integrated investigation and external reference directory. No live probes, DNS requests or ownership lookups. Limits vary by utility. Use authorised minimised evidence, review snapshots and run external examples separately only when approved."
   },
   {
     "title": "Diagnostics",
@@ -71,7 +71,7 @@ window.toolboxHelpTopics=Object.freeze([
   {
     "title": "All connected routes",
     "section": "Workflow guides",
-    "body": "SQL Query Builder → SQL Formatter / SQL Safety Checker; SQL Formatter → SQL Safety Checker; List and Data Cleaner → SQL IN Clause Generator / Data Redaction Tool; CSV Viewer → Data Format Converter / Data Redaction Tool; Data Format Converter, JSON Formatter and Validator, Log Analyser, System Information Analyser, HTTP Header Analyser and DNS Record Inspector → Data Redaction Tool; Data Redaction Tool and Data Anonymisation Tool → Escalation and Handover Builder. Only these 15 routes are supported. Limits: 50,000 escalation, 100,000 redaction, 500,000 SQL, 1,000,000 converter code units."
+    "body": "SQL Query Builder → SQL Formatter / SQL Safety Checker; SQL Formatter → SQL Safety Checker; List and Data Cleaner → SQL IN Clause Generator / Data Redaction Tool; CSV Viewer → Data Format Converter / Data Redaction Tool; Data Format Converter, JSON Formatter and Validator, Log Analyser, System Information Analyser, HTTP Header Analyser and DNS Record Inspector → Data Redaction Tool; Data Redaction Tool and Data Anonymisation Tool → Escalation and Handover Builder. Website Connectivity Workbench, HAR Timeline Workbench, Packet Export Evidence Inspector and Network Latency Comparison → Network Investigation Manager; Network Investigation Manager → Escalation and Handover Builder after explicit review of compact handover and full snapshot. DNS Resolver Comparison, Email DNS Inspector, DNS Delegation Inspector, Domain Registration Evidence Inspector, TLS Certificate Evidence Inspector and HTTP Cache Evidence Inspector → Network Investigation Manager. Only these 26 routes are supported. Limits: 50,000 escalation, 100,000 redaction, 200,000 investigation, 500,000 SQL, 1,000,000 converter code units. Investigation transfers populate a review field, never add evidence automatically."
   },
   {
     "title": "Personal Workspace",
