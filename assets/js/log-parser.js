@@ -8,7 +8,7 @@ async function decode(blob,encoding,check,progress){
  const first=new Uint8Array(await blob.slice(0,3).arrayBuffer());
  if((first[0]===255&&first[1]===254&&encoding!=="utf-16le")||(first[0]===254&&first[1]===255&&encoding!=="utf-16be")||(first[0]===239&&first[1]===187&&first[2]===191&&encoding!=="utf-8"))M.fail("ENCODING_MISMATCH");
  const decoder=new TextDecoder(encoding,{fatal:true}),parts=[];
- try{for(let pos=0;pos<blob.size;pos+=L.chunk){cancelled(check);const b=await blob.slice(pos,pos+L.chunk).arrayBuffer();cancelled(check);const s=decoder.decode(b,{stream:true});if(s.includes("\0"))M.fail("INVALID_TEXT");parts.push(s);progress?.(Math.min(pos+L.chunk,blob.size),blob.size);await yieldTask()}parts.push(decoder.decode())}catch(e){if(e.code)throw e;M.fail("INVALID_ENCODING")}
+ try{for(let pos=0;pos<blob.size;pos+=L.chunk){cancelled(check);const b=await blob.slice(pos,pos+L.chunk).arrayBuffer();cancelled(check);const s=decoder.decode(b,{stream:true});if(s.includes("\0"))M.fail("INVALID_TEXT");parts.push(s);progress?.(Math.min(pos+L.chunk,blob.size),blob.size);await yieldTask()}parts.push(decoder.decode())}catch(e){if(e instanceof Error&&e.message===e.code)throw e;M.fail("INVALID_ENCODING")}
  cancelled(check);return parts.join("");
 }
 function *lines(raw){let start=0,no=1;while(start<raw.length){let end=raw.indexOf("\n",start);if(end<0)end=raw.length;let contentEnd=end;if(raw[contentEnd-1]==="\r")contentEnd--;const value=raw.slice(start,contentEnd);if(value.length>L.line)M.fail("LINE_LIMIT");if(value.includes("\r"))M.fail("UNSUPPORTED_LINE_ENDING");yield {value,start,end:end<raw.length?end+1:end,line:no++};start=end<raw.length?end+1:end}}
@@ -66,6 +66,25 @@ async function parse(raw,source,opts,check,remaining=L.events){
  cancelled(check);return {events,counts};
 }
 async function read(blob,source,opts,check,progress,remaining){if(opts.profile==="json-array"&&blob.size>L.document)M.fail("DOCUMENT_LIMIT");const raw=await decode(blob,opts.encoding,check,progress);const result=await parse(raw,source,opts,check,remaining);return {raw,...result}}
-const api=Object.freeze({decode,parse,read,jsonReader,csv,application});
+async function inspect(blob,encoding,check){
+ if(!(blob instanceof Blob)||blob.size>L.file)M.fail("FILE_LIMIT");
+ if(!["utf-8","utf-16le","utf-16be"].includes(encoding))M.fail("UNSUPPORTED_ENCODING");
+ const size=Math.min(blob.size,262144),bytes=new Uint8Array(await blob.slice(0,size).arrayBuffer());
+ cancelled(check);
+ if((bytes[0]===255&&bytes[1]===254&&encoding!=="utf-16le")||(bytes[0]===254&&bytes[1]===255&&encoding!=="utf-16be")||(bytes[0]===239&&bytes[1]===187&&bytes[2]===191&&encoding!=="utf-8"))M.fail("ENCODING_MISMATCH");
+ let sample;try{sample=new TextDecoder(encoding,{fatal:true}).decode(bytes,{stream:size<blob.size})}catch{M.fail("INVALID_ENCODING")}
+ if(sample.includes("\0"))M.fail("INVALID_TEXT");
+ if(size<blob.size)sample=sample.slice(0,sample.lastIndexOf("\n")+1);
+ let physical=0,nonblank=0,applicationLines=0,jsonObjects=0,commaLines=0,tabLines=0;
+ for(const l of lines(sample)){if(physical>=200)break;physical++;if(!l.value.trim())continue;nonblank++;if(application(l.value).status==="recognised")applicationLines++;try{if(jsonReader(l.value).type==="object")jsonObjects++}catch{}if(l.value.includes(","))commaLines++;if(l.value.includes("\t"))tabLines++}
+ const candidates=[{profile:"plain",matched:nonblank,reason:"TEXT_LINES"}];
+ if(applicationLines)candidates.push({profile:"application-text",matched:applicationLines,reason:"TIMESTAMP_PREFIX"});
+ if(jsonObjects)candidates.push({profile:"jsonl",matched:jsonObjects,reason:"JSON_OBJECT_LINES"});
+ if(commaLines)candidates.push({profile:"csv",matched:commaLines,reason:"COMMA_PRESENT_NOT_VALIDATED"});
+ if(tabLines)candidates.push({profile:"tsv",matched:tabLines,reason:"TAB_PRESENT_NOT_VALIDATED"});
+ if(sample.trimStart().startsWith("["))candidates.push({profile:"json-array",matched:null,reason:"ARRAY_PREFIX_NOT_VALIDATED"});
+ return {sampleBytes:size,physicalLines:physical,nonblank,candidates,sampleLimited:size<blob.size||physical>=200,requiresSelection:true};
+}
+const api=Object.freeze({decode,parse,read,jsonReader,csv,application,inspect});
 if(typeof module!=="undefined")module.exports=api;else root.toolboxLogParser=api;
 })(globalThis);

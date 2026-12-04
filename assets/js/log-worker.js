@@ -4,9 +4,10 @@ if(typeof module==="undefined")importScripts("log-model.js","log-parser.js");
 const M=typeof module!=="undefined"?require("./log-model.js"):root.toolboxLogModel,P=typeof module!=="undefined"?require("./log-parser.js"):root.toolboxLogParser,L=M.LIMIT;
 function createSession(){
  let generation=null,revision=0,nextId=1,busy=null;const sources=new Map();
- const summary=()=>({sources:[...sources.values()].map(s=>({id:s.id,label:s.id,kind:s.kind,bytes:s.bytes,profile:s.opts.profile,encoding:s.opts.encoding,parseRevision:s.parseRevision,counts:s.counts})),bytes:[...sources.values()].reduce((n,s)=>n+s.bytes,0),events:[...sources.values()].reduce((n,s)=>n+s.events.length,0),limits:L});
+ const summary=()=>({sources:[...sources.values()].map(s=>({id:s.id,label:s.id,kind:s.kind,bytes:s.bytes,profile:s.opts.profile,encoding:s.opts.encoding,parseRevision:s.parseRevision,clockMs:s.clockMs,counts:s.counts})),bytes:[...sources.values()].reduce((n,s)=>n+s.bytes,0),events:[...sources.values()].reduce((n,s)=>n+s.events.length,0),limits:L});
  const validToken=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
- const errorCode=e=>typeof e?.code==="string"&&/^[A-Z_]{1,64}$/.test(e.code)?e.code:"PROCESSING_FAILED";
+ const errorCode=e=>typeof e?.code==="string"&&e.message===e.code&&/^[A-Z_]{1,64}$/.test(e.code)?e.code:"PROCESSING_FAILED";
+ const timeOf=(s,e)=>e.time.epochMs===null?null:e.time.epochMs+s.clockMs;
  async function handle(msg,emit=()=>{}){
   const r={v:1,generation:typeof msg?.generation==="string"?msg.generation.slice(0,80):null,requestId:typeof msg?.requestId==="string"?msg.requestId.slice(0,80):null};
   const reply=(type,payload)=>({...r,revision,type,payload});
@@ -21,23 +22,52 @@ function createSession(){
    if(op==="status")return reply("result",summary());
    if(op==="reset"){sources.clear();revision++;return reply("result",summary())}
    if(op==="remove"){if(!sources.delete(a.sourceId))M.fail("UNKNOWN_SOURCE");revision++;return reply("result",summary())}
+   if(op==="setClock"){
+    const s=sources.get(a.sourceId);if(!s)M.fail("UNKNOWN_SOURCE");
+    if(!Number.isSafeInteger(a.clockMs)||Math.abs(a.clockMs)>86400000)M.fail("INVALID_CLOCK_CORRECTION");
+    if(s.events.some(e=>e.time.epochMs!==null&&Math.abs(e.time.epochMs+a.clockMs)>8640000000000000))M.fail("CLOCK_RANGE");
+    s.clockMs=a.clockMs;revision++;return reply("result",summary());
+   }
+   if(op==="reparse"){
+    const s=sources.get(a.sourceId);if(!s)M.fail("UNKNOWN_SOURCE");
+    if(a.confirmed!==true)M.fail("REPARSE_CONFIRMATION_REQUIRED");
+    const opts=M.options(a.options);if(opts.encoding!==s.opts.encoding)M.fail("REIMPORT_FOR_ENCODING");
+    if(opts.profile==="json-array"&&s.bytes>L.document)M.fail("DOCUMENT_LIMIT");
+    const staged={id:s.id,kind:s.kind,parseRevision:s.parseRevision+1};
+    busy={id:msg.requestId,cancel:false};let result;
+    try{result=await P.parse(s.raw,staged,opts,()=>busy.cancel,L.events-summary().events+s.events.length);if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}
+    if(result.events.some(e=>e.time.epochMs!==null&&Math.abs(e.time.epochMs+s.clockMs)>8640000000000000))M.fail("CLOCK_RANGE");
+    sources.set(s.id,{...s,...staged,opts,...result});revision++;return reply("result",summary());
+   }
+   if(op==="inspect"){
+    const opts=M.options({profile:"plain",encoding:a.encoding??"utf-8"});let blob=a.blob;
+    if(a.text!==undefined){if(blob!==undefined)M.fail("INVALID_SOURCE");M.text(a.text,L.file);if(opts.encoding!=="utf-8")M.fail("PASTE_UTF8_ONLY");blob=new Blob([a.text])}
+    busy={id:msg.requestId,cancel:false};let result;
+    try{result=await P.inspect(blob,opts.encoding,()=>busy.cancel);if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}
+    return reply("result",result);
+   }
    if(op==="page"){
     const size=a.size??L.page,start=a.start??0,query=a.query??"";
     if(!Number.isSafeInteger(size)||size<1||size>L.page||!Number.isSafeInteger(start)||start<0||start>L.events||typeof query!=="string"||query.length>512)M.fail("INVALID_PAGE");
     if(a.severity!==undefined&&!M.levels.includes(a.severity))M.fail("INVALID_SEVERITY");
     if(a.sourceId!==undefined&&!sources.has(a.sourceId))M.fail("UNKNOWN_SOURCE");
-    let count=0,used=0,rows=[],next=null,closed=false;const q=query.toLowerCase();
-    for(const s of sources.values()){if(a.sourceId!==undefined&&s.id!==a.sourceId)continue;for(const e of s.events){if(a.severity!==undefined&&e.severity.normalised!==a.severity)continue;if(q&&!s.raw.slice(e.rawStart,e.rawEnd).toLowerCase().includes(q))continue;const index=count++;if(index<start||closed)continue;const item={id:e.id,sourceId:e.sourceId,time:e.time,severity:e.severity,parseStatus:e.parseStatus,message:e.message,issues:e.issues,startLine:e.startLine,endLine:e.endLine};const bytes=new TextEncoder().encode(JSON.stringify(item)).length+1;if(rows.length>=size||used+bytes>L.reply-2048){next=index;closed=true;continue}rows.push(item);used+=bytes}}
-    return reply("result",{rows,count,next});
+    const sort=a.sort??"source",timeMode=a.timeMode??"all";if(!["source","time-asc","time-desc"].includes(sort)||!["all","known","unknown"].includes(timeMode))M.fail("INVALID_FILTER");
+    for(const k of ["fromMs","toMs"])if(a[k]!==undefined&&(!Number.isSafeInteger(a[k])||Math.abs(a[k])>8640000000000000))M.fail("INVALID_FILTER");
+    if(a.fromMs!==undefined&&a.toMs!==undefined&&a.fromMs>a.toMs)M.fail("INVALID_FILTER");
+    const q=query.toLowerCase(),matches=[];let used=0,rows=[],next=null;
+    for(const s of sources.values()){if(a.sourceId!==undefined&&s.id!==a.sourceId)continue;for(const e of s.events){const t=timeOf(s,e);if(a.severity!==undefined&&e.severity.normalised!==a.severity)continue;if(timeMode==="known"&&t===null||timeMode==="unknown"&&t!==null)continue;if(a.fromMs!==undefined&&(t===null||t<a.fromMs)||a.toMs!==undefined&&(t===null||t>a.toMs))continue;if(q&&!s.raw.slice(e.rawStart,e.rawEnd).toLowerCase().includes(q))continue;matches.push({s,e,t})}}
+    if(sort!=="source"){const sign=sort==="time-asc"?1:-1;matches.sort((x,y)=>x.t===null?(y.t===null?0:1):y.t===null?-1:sign*(x.t-y.t||x.e.time.subMsNs-y.e.time.subMsNs))}
+    for(let i=start;i<matches.length;i++){const {s,e,t}=matches[i],item={id:e.id,sourceId:e.sourceId,time:e.time,correctedEpochMs:t,clockMs:s.clockMs,severity:e.severity,parseStatus:e.parseStatus,message:e.message,issues:e.issues,startLine:e.startLine,endLine:e.endLine};const bytes=new TextEncoder().encode(JSON.stringify(item)).length+1;if(rows.length>=size||used+bytes>L.reply-2048){next=i;break}rows.push(item);used+=bytes}
+    return reply("result",{rows,count:matches.length,next});
    }
-   if(op==="detail"){if(typeof a.eventId!=="string"||a.eventId.length>80)M.fail("INVALID_EVENT");const s=sources.get(a.eventId.split(":")[0]),e=s?.events.find(x=>x.id===a.eventId);if(!e)M.fail("UNKNOWN_EVENT");return reply("result",{event:e,raw:s.raw.slice(e.rawStart,e.rawEnd)})}
+   if(op==="detail"){if(typeof a.eventId!=="string"||a.eventId.length>80)M.fail("INVALID_EVENT");const s=sources.get(a.eventId.split(":")[0]),e=s?.events.find(x=>x.id===a.eventId);if(!e)M.fail("UNKNOWN_EVENT");const raw=s.raw.slice(e.rawStart,e.rawEnd),offset=a.offset??0;if(!Number.isSafeInteger(offset)||offset<0||offset>raw.length)M.fail("INVALID_OFFSET");let end=Math.min(raw.length,offset+65536);if(end<raw.length&&/[\uD800-\uDBFF]/.test(raw[end-1]))end--;return reply("result",{event:e,correctedEpochMs:timeOf(s,e),clockMs:s.clockMs,raw:raw.slice(offset,end),nextOffset:end<raw.length?end:null,rawLength:raw.length})}
    if(op!=="import")M.fail("UNSUPPORTED_OPERATION");
    if(sources.size>=L.sources)M.fail("SOURCE_LIMIT");const opts=M.options(a.options);
    let blob=a.blob;if(a.text!==undefined){if(blob!==undefined)M.fail("INVALID_SOURCE");M.text(a.text,L.file);if(opts.encoding!=="utf-8")M.fail("PASTE_UTF8_ONLY");blob=new Blob([a.text])}
    if(!(blob instanceof Blob)||blob.size>L.file)M.fail("FILE_LIMIT");
    const current=summary();if(current.bytes+blob.size>L.total)M.fail("TOTAL_LIMIT");
    const kind=a.kind??"imported";if(!["imported","synthetic"].includes(kind))M.fail("INVALID_KIND");
-   const source={id:"S"+nextId,parseRevision:1,kind,bytes:blob.size,opts};
+   const source={id:"S"+nextId,parseRevision:1,kind,bytes:blob.size,opts,clockMs:0};
    busy={id:msg.requestId,cancel:false};let result;
    try{result=await P.read(blob,source,opts,()=>busy.cancel,(done,total)=>emit(reply("progress",{phase:"decode",done,total})),L.events-current.events);if(busy.cancel)M.fail("CANCELLED")}finally{busy=null}
    sources.set(source.id,{...source,...result});nextId++;revision++;return reply("result",summary());
