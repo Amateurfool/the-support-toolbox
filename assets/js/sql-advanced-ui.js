@@ -2,15 +2,17 @@
 (function(root){
  const modes=Object.freeze({
   "query":"Advanced Query Builder","join":"JOIN Builder","where":"WHERE Builder","date":"Date Expression Builder",
-  "format":"Advanced SQL Formatter","explain":"Query Explainer","safety":"Advanced Safety Checker","compare":"SQL Comparison","preview":"Modification Preview"
+  "format":"Advanced SQL Formatter","explain":"Query Explainer","safety":"Advanced Safety Checker","compare":"SQL Comparison","preview":"Modification Preview",
+  "insert":"SQL INSERT Generator","update":"SQL UPDATE Generator","in-list":"Parameterised IN List Generator","table":"Table Definition Builder","index":"Index Script Builder","procedure":"Stored Procedure Builder","transaction":"Transaction Builder","types":"SQL Data Type Reference","reference":"SQL Quick Reference and Snippets","convert":"SQL Dialect Converter"
  });
  const dialects=[["sqlserver","SQL Server / T-SQL"],["mysql","MySQL"],["postgres","PostgreSQL"],["sqlite","SQLite"]];
  const builderModes=new Set(["query","join","where","date"]);
+ const scriptModes=new Set(["insert","update","in-list","table","index","procedure","transaction","types","reference","convert"]);
  const types=["text","integer","decimal","boolean","date","datetime","guid","binary"];
  const operators=["=","<>","<",">","<=",">=","LIKE","NOT LIKE","IN","NOT IN","BETWEEN","NOT BETWEEN","IS NULL","IS NOT NULL"];
  function mount(host,mode,options={}){
   if(!Object.hasOwn(modes,mode))throw Error("Unknown SQL workbench mode");
-  const B=root.toolboxSQLBuilder,R=root.toolboxSQLReview;
+  const B=root.toolboxSQLBuilder,R=root.toolboxSQLReview,S=root.toolboxSQLScripts,F=root.toolboxSQLReference;
   host.replaceChildren();let alive=true,revision=0,outputText="",parameterText="";
   const make=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
   const field=(parent,label,kind="input",choices=[],value="")=>{
@@ -31,10 +33,12 @@
   const inputPanel=make(panel,"div"),outputPanel=make(panel,"div");
   const output=field(outputPanel,"Output","textarea");output.readOnly=true;
   const params=field(outputPanel,"Parameter definitions (bind separately)","textarea");params.readOnly=true;params.closest("label").hidden=true;
+  const preview=field(outputPanel,"Review-only SELECT preview","textarea");preview.readOnly=true;preview.closest("label").hidden=true;
+  const previewParams=field(outputPanel,"Preview parameter mapping","textarea");previewParams.readOnly=true;previewParams.closest("label").hidden=true;
   const status=make(host,"p");status.setAttribute("role","status");
   const actions=make(host,"div");actions.className="actions";
   let raw=null,read=()=>{},restore=()=>{},configMode=null,fields=[];
-  const invalidate=()=>{revision++;outputText=parameterText="";output.value=params.value="";params.closest("label").hidden=true;status.textContent=""};
+  const invalidate=()=>{revision++;outputText=parameterText="";output.value=params.value=preview.value=previewParams.value="";params.closest("label").hidden=preview.closest("label").hidden=previewParams.closest("label").hidden=true;status.textContent=""};
   host.addEventListener("input",invalidate);host.addEventListener("change",invalidate);
   const group=(parent,legend)=>{const f=make(parent,"fieldset");make(f,"legend",legend);const g=make(f,"div");g.className="sql-controls";return g};
   const integer=(v,label,min,max)=>{if(!/^-?\d+$/.test(v))throw Error(label+" requires an integer");const n=Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+" outside supported range");return n};
@@ -76,7 +80,65 @@
     return rows.map(r=>({type:r.type.value,table:{name:r.name.value.trim(),...(r.alias.value.trim()?{alias:r.alias.value.trim()}:{})},...(r.type.value==="CROSS"?{}:{on:[{left:r.left.value.trim(),right:r.right.value.trim()}]})}));
    },clear(){rows.splice(0).forEach(r=>r.line.remove())}};
   }
-  if(builderModes.has(mode)){
+  function typedRows(parent,label,kind,max=20){
+   const box=make(parent,"fieldset");make(box,"legend",label);const list=make(box,"div"),rows=[];
+   const ddl=kind==="ddl"||kind==="procedure",options=ddl?["integer","bigint","decimal","boolean","text","varchar","date","datetime","guid","binary"]:types;
+   function add(){
+    if(rows.length>=max){status.textContent="Row limit reached.";return}
+    const line=make(list,"fieldset");make(line,"legend",label+" entry");const g=make(line,"div");g.className="sql-controls";
+    const name=field(g,label+" name"),type=field(g,label+" type","select",options);
+    const length=ddl?field(g,"Text length","input",[],"100"):null,precision=ddl?field(g,"Decimal precision","input",[],"18"):null,scale=ddl?field(g,"Decimal scale","input",[],"2"):null;
+    const nullable=kind==="ddl"?field(g,"Nullable","select",[["no","No"],["yes","Yes"]]):null;
+    const row={line,name,type,length,precision,scale,nullable};rows.push(row);
+    button(line,"Remove "+label.toLowerCase(),()=>{rows.splice(rows.indexOf(row),1);line.remove();invalidate();addButton.focus()});invalidate();name.focus();
+   }
+   const addButton=button(box,"Add "+label.toLowerCase(),add);
+   return {get(){return rows.map(r=>({name:r.name.value.trim(),type:r.type.value,...(r.type.value==="varchar"?{length:integer(r.length.value,"Length",1,4000)}:{}),...(r.type.value==="decimal"&&ddl?{precision:integer(r.precision.value,"Precision",1,38),scale:integer(r.scale.value,"Scale",0,38)}:{}),...(r.nullable?{nullable:r.nullable.value==="yes"}:{})}))},clear(){rows.splice(0).forEach(r=>r.line.remove())}};
+  }
+  if(scriptModes.has(mode)){
+   inputPanel.hidden=true;
+   if(["insert","update","table"].includes(mode)){
+    const g=group(form,"Target table"),table=field(g,"Table or schema.table");
+    if(mode==="insert"){
+     const cols=typedRows(form,"Column","parameter",50),count=field(g,"Number of rows","input",[],"1");
+     read=()=>S.insert({table:table.value.trim(),columns:cols.get(),rows:integer(count.value,"Rows",1,100)},dialect.value);restore=()=>{cols.clear();count.value="1"};
+    }else if(mode==="update"){
+     const sets=typedRows(form,"Assignment","parameter"),keys=typedRows(form,"Condition","parameter");
+     make(form,"p","Equality conditions are required and joined with AND. Preview uses independently numbered parameters.");
+     read=()=>S.update({table:table.value.trim(),assignments:sets.get(),conditions:keys.get()},dialect.value);restore=()=>{sets.clear();keys.clear()};
+    }else{
+     const cols=typedRows(form,"Column","ddl",50),pk=field(g,"Primary key columns (comma separated)");
+     read=()=>S.tableDefinition({table:table.value.trim(),columns:cols.get(),primaryKey:split(pk.value)},dialect.value);restore=()=>cols.clear();
+    }
+   }else if(mode==="in-list"){
+    const g=group(form,"Parameter list"),column=field(g,"Column (optional)"),operator=field(g,"List operator","select",["IN","NOT IN"]),type=field(g,"Value type","select",types),count=field(g,"Value count","input",[],"3");
+    read=()=>S.inList({...(column.value.trim()?{column:column.value.trim()}:{}),operator:operator.value,type:type.value,count:integer(count.value,"Count",1,200)},dialect.value);restore=()=>{count.value="3"};
+   }else if(mode==="index"){
+    const g=group(form,"Index definition"),table=field(g,"Table or schema.table"),name=field(g,"Index name"),asc=field(g,"Ascending keys (comma separated)"),desc=field(g,"Descending keys (comma separated)"),include=field(g,"Included columns (comma separated)"),unique=field(g,"Unique index","select",[["no","No"],["yes","Yes"]]);
+    read=()=>S.indexScript({table:table.value.trim(),name:name.value.trim(),keys:[...split(asc.value).map(column=>({column,direction:"ASC"})),...split(desc.value).map(column=>({column,direction:"DESC"}))],include:split(include.value),unique:unique.value==="yes"},dialect.value);
+   }else if(mode==="procedure"){
+    dialect.value="sqlserver";dialect.disabled=true;
+    const g=group(form,"Procedure template"),name=field(g,"Procedure name"),p=typedRows(form,"Parameter","procedure");
+    read=()=>S.procedure({name:name.value.trim(),parameters:p.get()},dialect.value);restore=()=>p.clear();
+   }else if(mode==="transaction"){
+    const g=group(form,"Transaction template"),end=field(g,"Transaction ending","select",[["rollback","ROLLBACK"],["commit","COMMIT"]]),handling=field(g,"T-SQL TRY/CATCH","select",[["no","No"],["yes","Yes"]]);
+    read=()=>S.transaction({kind:end.value,errorHandling:handling.value==="yes"},dialect.value);
+   }else if(mode==="types"||mode==="reference"){
+    const g=group(form,"Reference search"),query=field(g,"Search reference");query.maxLength=200;
+    if(mode==="types")dialect.closest("label").hidden=true;
+    read=()=>({report:mode==="types"?F.dataTypes(query.value):F.reference(query.value,dialect.value),notice:"Review database version, compatibility and reference limitations."});
+   }else{
+    const target=field(controls,"Target dialect","select",dialects,"postgres"),kind=field(controls,"Conversion mode","select",[["structured","Structured SELECT JSON"],["timestamp","Current timestamp expression"]]);
+    const config=field(form,"Conversion input","textarea");
+    make(form,"p","Limited structured regeneration or isolated timestamp correspondence only. Arbitrary SQL translation is not supported.");
+    read=()=>{
+     if(kind.value==="timestamp")return F.convertTimestamp(config.value,dialect.value,target.value);
+     if(config.value.length>100000)throw Error("Configuration limit");
+     const result=F.convertStructured(JSON.parse(config.value),dialect.value,target.value);
+     return {sql:result.target,parameters:result.targetParameters,notice:result.notice};
+    };restore=()=>{target.value="postgres"};
+   }
+  }else if(builderModes.has(mode)){
    inputPanel.hidden=true;
    if(mode==="query"){
     configMode=field(controls,"Construction mode","select",[["visual","Visual fields"],["structured","Advanced structured JSON"]]);
@@ -128,6 +190,7 @@
     parameterText=r.parameters?.length?JSON.stringify(r.parameters,null,2):"";
     if(outputText.length>1000000)throw Error("Output limit");
     output.value=outputText;params.value=parameterText;params.closest("label").hidden=!parameterText;
+    if(r.preview){preview.value=r.preview;previewParams.value=JSON.stringify(r.previewParameters??[],null,2);preview.closest("label").hidden=previewParams.closest("label").hidden=false;}
     status.textContent=r.notice||"Review results; lexical findings are not a safety assurance.";
    }catch{invalidate();status.textContent="Unable to process. Check required fields, supported syntax, dialect and limits."}
   });

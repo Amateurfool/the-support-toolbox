@@ -58,6 +58,29 @@ async function main(){
  await check("session-only controller lifecycle and local processing",async()=>{
   await mode("safety");await f("SQL input").fill("SELECT 'private-test-marker'");await click("Process");await mode("format");assert.equal(await f("SQL input").inputValue(),"");assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  });
+ await check("INSERT visual template and metadata",async()=>{
+  await mode("insert");await f("Table or schema.table").fill("dbo.Bookings");await click("Add column");await f("Column name").fill("ID");await f("Column type").selectOption("integer");await f("Number of rows").fill("2");await click("Process");assert.equal(await output(),"INSERT INTO [dbo].[Bookings] ([ID])\nVALUES (@p1),\n       (@p2);");assert.equal(JSON.parse(await f("Parameter definitions (bind separately)").inputValue()).length,2);
+ });
+ await check("UPDATE requires filter and separate preview mapping",async()=>{
+  await mode("update");await f("Table or schema.table").fill("t");await click("Add assignment");await f("Assignment name").fill("status");await click("Process");assert.equal(await output(),"");await click("Add condition");await f("Condition name").fill("id");await f("Condition type").selectOption("integer");await click("Process");assert.match(await output(),/WHERE \[id\] = @p2/);assert.match(await f("Review-only SELECT preview").inputValue(),/WHERE \[id\] = @p1/);assert.equal(JSON.parse(await f("Preview parameter mapping").inputValue())[0].originalOrdinal,2);await f("Condition name").fill("tenant");assert.equal(await f("Review-only SELECT preview").isVisible(),false);
+ });
+ await check("IN list, table and index builders",async()=>{
+  await mode("in-list");await f("Database dialect").selectOption("postgres");await f("Column (optional)").fill("id");await click("Process");assert.equal(await output(),'"id" IN ($1, $2, $3)');
+  await mode("table");await f("Table or schema.table").fill("t");await click("Add column");await f("Column name").fill("id");await f("Primary key columns (comma separated)").fill("id");await click("Process");assert.match(await output(),/PRIMARY KEY \(\[id\]\)/);
+  await mode("index");await f("Table or schema.table").fill("t");await f("Index name").fill("ix_t");await f("Ascending keys (comma separated)").fill("id");await click("Process");assert.match(await output(),/CREATE INDEX \[ix_t\] ON \[t\] \(\[id\] ASC\)/);
+ });
+ await check("procedure and rollback defaults",async()=>{
+  await mode("procedure");await f("Procedure name").fill("dbo.p");await click("Add parameter");await f("Parameter name").fill("id");await click("Process");assert.match(await output(),/@id INT/);assert.equal(await f("Database dialect").isDisabled(),true);
+  await mode("transaction");await click("Process");assert.match(await output(),/ROLLBACK;$/);await f("Transaction ending").selectOption("commit");await click("Process");assert.match(await output(),/COMMIT;$/);
+ });
+ await check("type, reference and conversion modes",async()=>{
+  await mode("types");await f("Search reference").fill("decimal");await click("Process");assert.ok(JSON.parse(await output()).some(x=>x.name==="decimal"));
+  await mode("reference");await f("Search reference").fill("duplicates");await click("Process");assert.ok(JSON.parse(await output()).some(x=>x.name==="Find duplicates"));
+  await mode("convert");await f("Conversion mode").selectOption("timestamp");await f("Conversion input").fill("GETDATE()");await click("Process");assert.equal(await output(),"CURRENT_TIMESTAMP");await f("Conversion input").fill("SELECT GETDATE()");await click("Process");assert.equal(await output(),"");
+ });
+ await check("script mode local processing and lifecycle",async()=>{
+  await mode("format");assert.equal(await f("SQL input").inputValue(),"");assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ });
  for(const width of [1440,390,320]){
   await page.setViewportSize({width,height:900});await mode("query");await click("Add join");await page.getByRole("button",{name:"Add condition",exact:true}).first().click();
   for(const theme of ["dark","light"]){
