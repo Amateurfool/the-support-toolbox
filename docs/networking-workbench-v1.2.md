@@ -8,7 +8,7 @@ Accepted immutable application: 1925723b6de5951a6d4359fbe2a7d45a235c6a58 (v1.1.1
 4. Advanced browser-based networking utilities — local foundation implemented; further native evidence formats pending.
 5. HAR and diagnostic evidence analysis — local timeline and selected-field packet export foundation implemented; validation against representative external exports pending.
 6. External Diagnostic Tools Directory — documentation-reviewed Class C reference entries implemented; runtime suitability and release review pending.
-7. Integrated investigation and reporting — pending.
+7. Integrated investigation and reporting — minimised session manager implemented; final verification pending.
 8. Security, governance, documentation and integration — pending.
 9. Quality assurance and release preparation — pending.
 10. Publication and final acceptance — blocked pending explicit approval.
@@ -36,3 +36,6 @@ Previous stage verified 291/291 automated and 115/115 isolated Chrome checks (47
 
 ## Development increment 6 — external reference directory
 Previous stage verified 298/298 automated and 119/119 isolated Chrome checks (47365838595, 47365838532). v1.2.0-dev.6 adds External Diagnostic Tools Directory: 13 reference entries, 76 registered utilities, 139 help entries, 95 quick commands, 45 fixed cached assets. See [documented suitability review](external-diagnostic-tools-review.md). Filter by activity; references readable offline; external links fixed HTTPS, new tab, no referrer, no diagnostic inputs. Informational examples only, no execution. No live capture, scripts, native components or new Class B provider. Runtime/version compatibility still pending; no independent certification or employer approval. No publication.
+
+## Development increment 7 — integrated investigation
+Previous stage verified 303/303 automated and 122/122 isolated Chrome checks (47366721646, 47366721635). v1.2.0-dev.7 introduces Network Investigation Manager: 77 utilities, 140 help entries, 96 quick commands, 47 cached assets, 20 curated connected routes. Four supported structured report sources projected to allowlisted numeric and enum metrics; manual evidence classification and relative observation time; fixed hypothesis categories and evidence-number references. Explicit report review before copy/export or transfer to escalation builder. Local snapshot can be restored manually after validation; ordinary navigation clears the manager, with no hidden session store or background transfers. Private context and notes excluded from snapshot and report, therefore not recoverable after navigation/reset. Existing transfer contract clears source and does not process automatically. Larger reports may exceed the existing 50,000-character escalation transfer limit. Evidence is unauthenticated and hypothesis status is engineer assigned; no verified diagnosis. No active diagnostics or publication.
