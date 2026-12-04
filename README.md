@@ -8,12 +8,12 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-**v1.4.0-rc.1 — Log Analysis Workbench** is published as a prerelease and verified on both hosts on 4 December 2026. Owner production browser verification passed 24/24; formal release closure remains pending. The accepted rollback baseline remains [v1.3.0-rc.1](docs/release-closure-v1.3.0-rc.1.md). See [publication verification](docs/release-readiness-v1.4.0-rc.1.md), [development roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [SQL safety standard](docs/sql-safe-operation-standard.md). Separate stable release decision and independent assessment limitations remain outstanding.
+**v1.4.0-rc.1 — Log Analysis Workbench** is published as a prerelease and verified on both hosts on 4 December 2026. Owner production browser verification passed 24/24; formally accepted and closed on 4 December 2026. The accepted rollback baseline remains [v1.3.0-rc.1](docs/release-closure-v1.3.0-rc.1.md). See [release closure](docs/release-closure-v1.4.0-rc.1.md), [development roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [SQL safety standard](docs/sql-safe-operation-standard.md). Separate stable release decision and independent assessment limitations remain outstanding.
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Release:** [v1.4.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.4.0-rc.1). Both hosts verified; owner production browser checks passed 24/24; formal closure pending.
+**Release:** [v1.4.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.4.0-rc.1). Both hosts verified; owner production browser checks passed 24/24; release formally accepted and closed. Next priority: v1.5 Windows & System Administration Workbench, subject to separate scope approval.
 
 ## What is included
 
