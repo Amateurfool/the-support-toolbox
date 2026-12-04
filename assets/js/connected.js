@@ -1,6 +1,13 @@
 "use strict";
 (function(root){
 const routes=Object.freeze({
+ "dns-resolver-comparison":["network-investigation-manager"],
+ "email-dns-inspector":["network-investigation-manager"],
+ "dns-delegation-inspector":["network-investigation-manager"],
+ "domain-registration-evidence-inspector":["network-investigation-manager"],
+ "tls-certificate-evidence-inspector":["network-investigation-manager"],
+ "http-cache-evidence-inspector":["network-investigation-manager"],
+
  "website-connectivity-workbench":["network-investigation-manager"],
  "har-timeline-workbench":["network-investigation-manager"],
  "packet-export-evidence-inspector":["network-investigation-manager"],

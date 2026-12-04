@@ -28,7 +28,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
 | Security & Privacy | [Security guide](docs/security-guide.md) |
 
-Find utilities by search, category or Quick launch (96 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 20 explicitly confirmed routes; it does not run destination tools automatically. The integrated Help Centre has 77 utility guides, 23 topics and 40 glossary entries (140 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
+Find utilities by search, category or Quick launch (96 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 26 explicitly confirmed routes; it does not run destination tools automatically. The integrated Help Centre has 77 utility guides, 23 topics and 40 glossary entries (140 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
 ## Getting started
 

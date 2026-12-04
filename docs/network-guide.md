@@ -35,6 +35,6 @@ Reference material for interpreting results: IANA service name and port number r
 | HAR Timeline Workbench | Three local captures; first 200 timed rows per capture, aggregate overlap across supported intervals; request overlap is not TCP concurrency. |
 | Packet Export Evidence Inspector | Selected-field CSV/JSON, 1 million text characters and 10,000 rows; no pcap or live capture. Retransmission markers are not a packet-loss measurement. |
 | External Diagnostic Tools Directory | 13 reviewed publisher references; external actions subject to authorisation, never executed by Toolbox. |
-| Network Investigation Manager | Four structured report shapes and manual classifications; 30 items; 200,000 text characters, reviewed local snapshot/export, no private context recovery. |
+| Network Investigation Manager | Ten structured report shapes and manual classifications; 30 items; 200,000 text characters, reviewed local snapshot/export, no private context recovery. |
 
 Limits differ by utility; consult contextual instructions. All diagnostic processing is Class A; directory guidance Class C. Class B is disabled; Class D excluded. See [Safe Diagnostic Operation Standard](safe-diagnostic-operation-standard.md) and [external tool review](external-diagnostic-tools-review.md).

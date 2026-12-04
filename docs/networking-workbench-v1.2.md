@@ -42,3 +42,6 @@ Previous stage verified 303/303 automated and 122/122 isolated Chrome checks (47
 
 ## Development increment 8 — consolidation (first pass)
 Correct original Linux ping classification; reject malformed HAR response arrays and out-of-range status values; reject impossible calendar dates for timeline evidence; clarify unauthenticated synthetic provenance. Update public/repository privacy, about, help, network and connected guides. Review accepted governance scope separately without modifying historical approvals. See [stage 8 review](networking-governance-review-v1.2.md). Remaining release gates and runtime testing pending. No publication.
+
+## Consolidation continuation
+Stage 8 corrected baseline 312/312 automated and 125/125 Chrome. Six additional investigation adapters and connected routes: DNS resolver, email DNS, delegation, RDAP, TLS, HTTP cache. 26 routes; 77 tools, 140 help entries, 96 commands, 47 assets unchanged. Full minimised snapshot and bounded compact handover reviewed separately in one confirmation, no new storage or egress. Boundary and compatibility verification pending.

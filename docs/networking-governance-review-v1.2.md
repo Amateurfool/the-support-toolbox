@@ -17,3 +17,6 @@ Representative Wireshark/TShark selected-field export compatibility; broader DNS
 
 ## Browser regression isolation correction
 Stage 7 final automated 308/308 (47368171999); browser 119/125 (47368172037). New manager workflow passed both hosting paths, but left Service Desk selected; homepage-only subsequent tests timed out and dependent theme checks failed. Restore Home explicitly at test teardown and assert the expected visible control; do not weaken any original assertions. Final Stage 8 regression required. Preview marker advanced to v1.2.0-dev.8; 47 fixed assets unchanged.
+
+## Stage 8 continuation
+Prior corrected regression verified 312/312 automated and 125/125 Chrome (47369067445, 47369067243). Added six aggregate report adapters and six explicit routes, 26 routes total. DNS, registration and TLS identifiers and absolute dates omitted. Compact handover contains selected metrics for every evidence item, explicitly omits full detail, remains distinct from restorable snapshot, preserves review gate and 50,000-character escalation bound. Existing snapshot schema retained. Added maximum-input and actual-export compatibility testing; confirm workflow results before release. No Class B, native runtime components or new application providers.
