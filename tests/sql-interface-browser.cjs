@@ -87,6 +87,10 @@ async function main(){
   await f("Showplan XML").fill(xml);await click("Process");const p=JSON.parse(await output());assert.equal(p.operators.length,2);assert.equal(p.operators[1].parentOperator,1);assert.equal(p.operators[1].actualRows,10);assert.equal(p.operators[1].actualExecutions,5);assert.equal(p.missingIndexes.length,1);assert.ok(!(await output()).includes("private-marker"));assert.ok(await page.getByRole("heading",{name:"Relational operators"}).isVisible());
   await f("Import .sqlplan or XML").setInputFiles({name:"sample.sqlplan",mimeType:"application/xml",buffer:Buffer.from(xml)});await page.waitForFunction(()=>document.querySelector('#fixture [role="status"]').textContent==="File imported locally.");await click("Process");assert.equal(JSON.parse(await output()).operators.length,2);
  });
+ await check("Showplan local import supports UTF-16 BOM",async()=>{
+  await mode("plan");const xml='<?xml version="1.0" encoding="utf-16"?><ShowPlanXML xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan"><RelOp NodeId="0" PhysicalOp="Index Seek" EstimateRows="1"/></ShowPlanXML>';
+  await f("Import .sqlplan or XML").setInputFiles({name:"utf16.sqlplan",mimeType:"application/xml",buffer:Buffer.concat([Buffer.from([255,254]),Buffer.from(xml,"utf16le")])});await page.waitForFunction(()=>document.querySelector('#fixture [role="status"]').textContent==="File imported locally.");await click("Process");assert.equal(JSON.parse(await output()).operators.length,1);
+ });
  await check("Showplan rejects malformed, foreign and unsafe XML",async()=>{
   for(const xml of ['<ShowPlanXML/>','<broken','<!DOCTYPE x [<!ENTITY y SYSTEM "https://example.invalid/x">]><x/>','<?xml-stylesheet href="https://example.invalid/x"?><x/>']){await f("Showplan XML").fill(xml);await click("Process");assert.equal(await output(),"");assert.equal(await page.getByRole("heading",{name:"Relational operators"}).count(),0);}
   assert.deepEqual(external,[]);

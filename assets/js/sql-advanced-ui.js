@@ -40,7 +40,7 @@
   const actions=make(host,"div");actions.className="actions";
   let raw=null,read=()=>{},restore=()=>{},configMode=null,fields=[];
   const invalidate=()=>{revision++;outputText=parameterText="";output.value=params.value=preview.value=previewParams.value="";params.closest("label").hidden=preview.closest("label").hidden=previewParams.closest("label").hidden=true;status.textContent="";reportPanel.hidden=true;reportPanel.replaceChildren()};
-  host.addEventListener("input",invalidate);host.addEventListener("change",invalidate);
+  host.addEventListener("input",invalidate);const onChange=e=>{if(e.target.tagName==="SELECT")invalidate()};host.addEventListener("change",onChange);
   const group=(parent,legend)=>{const f=make(parent,"fieldset");make(f,"legend",legend);const g=make(f,"div");g.className="sql-controls";return g};
   const integer=(v,label,min,max)=>{if(!/^-?\d+$/.test(v))throw Error(label+" requires an integer");const n=Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+" outside supported range");return n};
   const split=v=>v.split(",").map(x=>x.trim()).filter(Boolean);
@@ -104,7 +104,15 @@
     if(!selected)return;
     invalidate();const run=revision;
     if(selected.size>max){status.textContent="File exceeds supported size.";return}
-    try{const value=await selected.text();if(!alive||run!==revision)return;if(value.length>max)throw Error("Input limit");target.value=value;invalidate();status.textContent="File imported locally.";target.focus()}
+    try{
+      const bytes=new Uint8Array(await selected.arrayBuffer());if(!alive||run!==revision)return;
+      let encoding="utf-8";
+      if(bytes[0]===255&&bytes[1]===254)encoding="utf-16le";
+      else if(bytes[0]===254&&bytes[1]===255)encoding="utf-16be";
+      const value=new TextDecoder(encoding,{fatal:true}).decode(bytes);
+      if(value.length>max||value.includes("\0"))throw Error("Input limit or unsupported encoding");
+      target.value=value;target.focus();invalidate();status.textContent="File imported locally.";
+     }
     catch{if(alive&&run===revision)status.textContent="Unable to read supported file."}
    });
   }
@@ -247,7 +255,7 @@
    for(const e of host.querySelectorAll("input,textarea,select")){if(e.tagName==="SELECT")e.selectedIndex=0;else e.value=""}
    restore();invalidate();dialect.focus();
   });
-  function destroy(){if(!alive)return;alive=false;invalidate();host.removeEventListener("input",invalidate);host.removeEventListener("change",invalidate);for(const e of host.querySelectorAll("input,textarea"))e.value="";host.replaceChildren();}
+  function destroy(){if(!alive)return;alive=false;invalidate();host.removeEventListener("input",invalidate);host.removeEventListener("change",onChange);for(const e of host.querySelectorAll("input,textarea"))e.value="";host.replaceChildren();}
   return Object.freeze({readOutput:()=>alive?outputText:"",readParameters:()=>alive?parameterText:"",acceptInput(value){if(!alive||!raw||typeof value!=="string"||!value.trim()||value.length>500000||raw.value)throw Error("Destination input unavailable");raw.value=value;invalidate();raw.focus()},destroy});
  }
  root.toolboxSQLAdvancedUI=Object.freeze({mount,modes});
