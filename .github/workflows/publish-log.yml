@@ -1,0 +1,61 @@
+name: Publish and verify Log Analysis Workbench prerelease
+on:
+  push:
+    branches: ['ops/publish-log-v1.4.0-rc.1']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 433c5ddb24c88d0329695b4215bc8811b6797866
+      - name: Publish exact owner-approved merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(git rev-parse HEAD)" = "433c5ddb24c88d0329695b4215bc8811b6797866"
+          test "$(git rev-parse HEAD^{tree})" = "4ee9ccae75eacb8fdf5d555a8ee2b63330d1763a"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "433c5ddb24c88d0329695b4215bc8811b6797866"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/actions/runs/47438810742 --jq .conclusion)" = "success"
+          if ! gh release view v1.4.0-rc.1 >/dev/null 2>&1; then
+            gh release create v1.4.0-rc.1 --target 433c5ddb24c88d0329695b4215bc8811b6797866 --prerelease --title "Log Analysis Workbench v1.4.0-rc.1" --notes "Owner-approved OT05 (8/8) and OT06; PR #25. Nineteen additional Diagnostics modes, 120 utilities, eight categories, 183 help entries, 139 commands, 40 reviewed text routes, two retained structured SQL transfers, 69 cached assets and 48 advisories. Local temporary log session, selected parsing profiles, descriptive analysis, evidence review, selected redaction and fictional generator. Initial envelope 5 MiB/source, 15 MiB combined, five sources, 30,000 events; lower regex limits, extended capacity unverified. No native EVTX or archives, universal compatibility, root-cause or forensic guarantee, complete redaction or secure erasure. Existing privacy safeguards, offline consent, governance, maintenance and SQL simulator warnings retained; no SQL execution. 711/711 combined candidate checks, baseline 60/60 assets per host. Independent assessments and provider evidence limitations retained. GPL v3. Prerelease, not stable promotion. Live verification and formal owner acceptance separate."
+          fi
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.4.0-rc.1 --jq .sha)" = "433c5ddb24c88d0329695b4215bc8811b6797866"
+          test "$(gh release view v1.4.0-rc.1 --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          gh release view v1.4.0-rc.1 --json tagName,isPrerelease,isDraft,url
+  verify:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: github-pages
+            url: https://amateurfool.github.io/the-support-toolbox/
+          - host: cloudflare-pages
+            url: https://the-support-toolbox.pages.dev/
+    env:
+      TOOLBOX_URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/live-log-assets.cjs
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/live-log-legacy-browser.cjs
+      - run: node tests/live-log-ui-browser.cjs
+      - run: node tests/live-log-worker-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-log-${{ matrix.host }}
+          path: browser-evidence/
+          if-no-files-found: warn
