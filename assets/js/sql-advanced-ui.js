@@ -14,7 +14,9 @@
   host.replaceChildren();let alive=true,revision=0,outputText="",parameterText="";
   const make=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
   const field=(parent,label,kind="input",choices=[],value="")=>{
-   const l=make(parent,"label",label),e=make(l,kind);
+   const l=make(parent,"label"),caption=make(l,"span",label),e=make(l,kind);
+   // Name the control from the caption only, not the nested option labels.
+   e.setAttribute("aria-label",label);
    if(kind==="select"){for(const v of choices){const o=make(e,"option",Array.isArray(v)?v[1]:v);o.value=Array.isArray(v)?v[0]:v;}}
    else{e.autocomplete="off";e.spellcheck=false;e.setAttribute("autocapitalize","off");if(kind==="input")e.maxLength=384;else e.maxLength=500000;}
    if(value!=="")e.value=value;

@@ -15,7 +15,7 @@ async function main(){
  try{
  const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:"block"}),page=await context.newPage(),errors=[],external=[];
  page.on("pageerror",e=>errors.push(e.message));page.on("request",r=>{if(!r.url().startsWith(origin+"/"))external.push(r.url())});
- await page.goto(origin+originPath);const mode=id=>page.locator("#mode").selectOption(id),f=(label)=>page.getByLabel(label,{exact:true}),click=name=>page.getByRole("button",{name,exact:true}).click(),output=()=>f("Output").inputValue();
+ await page.goto(origin+originPath);page.setDefaultTimeout(5000);const mode=id=>page.locator("#mode").selectOption(id),f=(label)=>page.getByLabel(label,{exact:true}),click=name=>page.getByRole("button",{name,exact:true}).click(),output=()=>f("Output").inputValue();
  await check("visual SELECT fields, parameter separation and stale output invalidation",async()=>{
   await f("Table or schema.table").fill("dbo.Bookings");await f("Alias (optional)").fill("b");await f("Columns (comma separated)").fill("b.ID,b.Status");
   await page.getByRole("button",{name:"Add condition",exact:true}).first().click();await f("Column").fill("b.ID");await f("Parameter type").selectOption("integer");
