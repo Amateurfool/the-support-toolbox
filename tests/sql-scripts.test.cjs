@@ -11,8 +11,9 @@ test("secondary INSERT dialect parameter conventions",()=>{
 test("UPDATE requires conditions and separates preview bindings",()=>{
  const r=s.update({table:"dbo.t",assignments:[col("status","text")],conditions:[col("id"),col("tenant")]});
  assert.equal(r.sql,"UPDATE [dbo].[t]\nSET [status] = @p1\nWHERE [id] = @p2 AND [tenant] = @p3;");
- assert.equal(r.preview,"SELECT *\nFROM [dbo].[t]\nWHERE [id] = @p2 AND [tenant] = @p3;");
- assert.deepEqual(r.previewParameters.map(x=>x.ordinal),[2,3]);
+ assert.equal(r.preview,"SELECT *\nFROM [dbo].[t]\nWHERE [id] = @p1 AND [tenant] = @p2;");
+ assert.deepEqual(r.previewParameters.map(x=>x.ordinal),[1,2]);
+ assert.deepEqual(r.previewParameters.map(x=>x.originalOrdinal),[2,3]);
  assert.throws(()=>s.update({table:"t",assignments:[col("id")],conditions:[]}));
 });
 test("IN generator bounds count and rejects operator injection",()=>{
@@ -51,4 +52,14 @@ test("procedure is a bounded SQL Server template with no interpolated body",()=>
  assert.doesNotMatch(r.sql,/DROP TABLE/);
  assert.throws(()=>s.procedure({name:"p"},"postgres"));
  assert.throws(()=>s.procedure({name:"p",parameters:[{name:"x; DROP",type:"integer"}]}));
+});
+
+test("independent preview numbering for all parameter styles",()=>{
+ const c={table:"t",assignments:[col("a"),col("b")],conditions:[col("id"),col("tenant")]};
+ for(const [d,first,original] of [["sqlserver","@p1","@p3"],["mysql","?","?"],["postgres","$1","$3"],["sqlite","?1","?3"]]){
+  const r=s.update(c,d);assert.equal(r.previewParameters[0].placeholder,first);
+  assert.equal(r.previewParameters[0].originalPlaceholder,original);
+  assert.deepEqual(r.previewParameters.map(x=>x.originalOrdinal),[3,4]);
+  assert.ok(r.preview.includes(first));
+ }
 });

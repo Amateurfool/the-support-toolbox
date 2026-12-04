@@ -43,7 +43,10 @@
   const assignments=sets.map(x=>x.id+" = "+ctx.param(x.type,"SET / "+x.name));
   const filters=keys.map(x=>x.id+" = "+ctx.param(x.type,"WHERE / "+x.name));
   const where=filters.join(" AND ");
-  return ctx.result("UPDATE "+table+"\nSET "+assignments.join(",\n    ")+"\nWHERE "+where+";",{preview:"SELECT *\nFROM "+table+"\nWHERE "+where+";",previewParameters:ctx.parameters.slice(sets.length),notice:notice+" WHERE is required but does not guarantee a restricted target. Preview placeholders refer to the original statement; for positional clients bind only preview values in preview order."});
+  const previewCtx=context(d);
+  const previewWhere=keys.map(x=>x.id+" = "+previewCtx.param(x.type,"WHERE / "+x.name)).join(" AND ");
+  const previewParameters=previewCtx.parameters.map((x,i)=>({...x,originalOrdinal:sets.length+i+1,originalPlaceholder:ctx.parameters[sets.length+i].placeholder}));
+  return ctx.result("UPDATE "+table+"\nSET "+assignments.join(",\n    ")+"\nWHERE "+where+";",{preview:"SELECT *\nFROM "+table+"\nWHERE "+previewWhere+";",previewParameters,notice:notice+" WHERE is required but does not guarantee a restricted target. Bind the preview's independently numbered parameters using the original WHERE values, not the SET values."});
  }
  function inList(config,d="sqlserver"){
   const c=object(config),ctx=context(d),p=ctx.p,count=int(c.count,1,200,"list count");
