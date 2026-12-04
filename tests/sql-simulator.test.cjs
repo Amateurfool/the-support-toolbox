@@ -29,3 +29,15 @@ test("unsupported clauses, LIKE, ambiguous identifiers, mixed bindings and unkno
  assert.throws(()=>S.simulate({...q,where:pred("c.ID","=")},"rental",[]));
 });
 test("fixture snapshots are copies and input is not mutated",()=>{const a=S.dataset("rental");a.Customers.rows[0][1]="changed";const before=JSON.stringify(q);assert.equal(S.simulate(q,"rental").rows[0][1],"Synthetic Amber");assert.equal(JSON.stringify(q),before);assert.throws(()=>S.dataset("constructor"));});
+
+test("reject unsupported aggregate and mismatched bindings even when filters yield no rows",()=>{
+ const base={from:{name:"Bookings"},columns:["ID"],where:{kind:"group",operator:"AND",items:[pred("ID","="),pred("Status","=","integer")]}};
+ assert.throws(()=>S.simulate(base,"rental",[999,1]),/Mixed comparison types/);
+ assert.throws(()=>S.simulate({from:{name:"Bookings"},columns:[{column:"Status",aggregate:"SUM",alias:"n"}],where:pred("ID","=")},"rental",[999]),/Numeric aggregate/);
+ assert.throws(()=>S.simulate({...q,joins:[{...q.joins[0],on:[{left:"c.Name",right:"b.CustomerID"}]}]},"rental"),/Mixed comparison types/);
+});
+test("ordering explicitly models NULL placement without pretending target dialect behaviour",()=>{
+ const r=S.simulate({from:{name:"Bookings"},columns:["ID","Amount"],orderBy:[{column:"Amount",direction:"ASC"}]},"rental");
+ assert.deepEqual(r.rows,[[104,null],[102,80],[101,125],[103,210]]);
+ assert.match(r.model,/NULL sorts first/);
+});

@@ -33,22 +33,24 @@
  function simulate(config,fixtureName,values=[]){
   keys(config,["dialect","from","columns","distinct","joins","where","groupBy","having","orderBy","limit","offset"]);
   if(config.distinct!==undefined&&typeof config.distinct!=="boolean")fail("Invalid DISTINCT");
-  const d=dataset(fixtureName),aliases=new Map(),stages=[],params=[];let work=0,bindings=0;
+  const d=dataset(fixtureName),aliases=new Map(),columnTypes=new Map(),stages=[],params=[];let work=0,bindings=0;
   const tick=(n=1)=>{work+=n;if(work>limits.work)fail("Simulation work limit exceeded")};
   function table(t){keys(t,["name","alias"]);const name=id(t.name),alias=id(t.alias??name);if(!own(d,name)||aliases.has(alias))fail("Unknown table or duplicate alias");
-   const def=d[name];aliases.set(alias,def.columns);return {name,alias,def};}
+   const def=d[name];aliases.set(alias,def.columns);for(let i=0;i<def.columns.length;i++){const kinds=new Set(def.rows.map(row=>row[i]).filter(v=>v!==null).map(v=>typeof v));if(kinds.size!==1)fail("Unknown or mixed fixture column type");columnTypes.set(alias+"."+def.columns[i],kinds.values().next().value)}return {name,alias,def};}
   function resolve(s){
    if(typeof s!=="string")fail("Invalid column");const p=s.split(".");if(p.length>2)fail("Unsupported column qualification");p.forEach(id);
    const matches=Array.from(aliases).filter(([a,c])=>(p.length===1||p[0]===a)&&c.includes(p.at(-1)));
    if(matches.length!==1)fail("Unknown or ambiguous column");return matches[0][0]+"."+p.at(-1);
   }
+  function kind(key,agg){const t=columnTypes.get(key);if(agg==="COUNT")return "number";if(["SUM","AVG"].includes(agg)&&t!=="number")fail("Numeric aggregate required");if(["MIN","MAX"].includes(agg)&&t==="boolean")fail("Boolean aggregate unsupported");if(!t)fail("Unknown column type");return t}
+  function compatible(left,right,op){if(left!==right)fail("Mixed comparison types");if(left==="boolean"&&!['=','<>','IN','NOT IN'].includes(op))fail("Boolean ordering unsupported")}
   function record(t,row){const r=Object.create(null);for(let i=0;i<t.def.columns.length;i++)r[t.alias+"."+t.def.columns[i]]=row?row[i]:null;return r}
   const base=table(config.from),joins=[];
   for(const j of arr(config.joins,limits.joins)){
    keys(j,["type","table","on"]);if(!["INNER","LEFT"].includes(j.type))fail("Only INNER and LEFT joins supported");
    const prior=new Set(aliases.keys()),t=table(j.table),pairs=arr(j.on,5,true).map(p=>{keys(p,["left","right"]);const l=resolve(p.left),r=resolve(p.right);
     if(!((prior.has(l.split(".")[0])&&r.startsWith(t.alias+"."))||(prior.has(r.split(".")[0])&&l.startsWith(t.alias+"."))))fail("Join must link existing and new table");
-    return [l,r]});
+    compatible(kind(l),kind(r),"=");return [l,r]});
    joins.push({type:j.type,t,pairs});
   }
   const columns=arr(config.columns,limits.columns,true).flatMap(c=>{
@@ -62,6 +64,7 @@
   if(columns.length>limits.columns||new Set(columns.map(c=>c.label)).size!==columns.length)fail("Projection limit or duplicate output labels");
   const group=arr(config.groupBy,10).map(resolve);
   if(new Set(group).size!==group.length)fail("Duplicate grouping column");
+  for(const c of columns)c.type=kind(c.key,c.agg);
   const grouped=group.length>0||columns.some(c=>c.agg);
   if(grouped&&columns.some(c=>!c.agg&&!group.includes(c.key)))fail("Nonaggregate projection must be grouped");
   if(config.having!==undefined&&!group.length)fail("HAVING requires grouping");
@@ -86,12 +89,14 @@
     const children=arr(c.items,20,true).map(x=>compile(x,depth+1,having));return (r,g)=>children.reduce((v,f)=>(c.operator==="AND"?and:or)(v,f(r,g)),c.operator==="AND");
    }
    if(c?.kind==="column-comparison"){
-    keys(c,["kind","operator","left","right"]);const l=resolve(c.left),r=resolve(c.right);if(!["=","<>","<",">","<=",">="].includes(c.operator)||having)fail("Unsupported column comparison");return row=>{tick();return compare(row[l],row[r],c.operator)};
+    keys(c,["kind","operator","left","right"]);const l=resolve(c.left),r=resolve(c.right);if(!["=","<>","<",">","<=",">="].includes(c.operator)||having)fail("Unsupported column comparison");compatible(kind(l),kind(r),c.operator);return row=>{tick();return compare(row[l],row[r],c.operator)};
    }
    keys(c,["kind","column","operator","type","count","aggregate"]);if(c.kind!=="predicate")fail("Unsupported condition kind");
    const agg=c.aggregate;if(agg!==undefined&&(!having||!["COUNT","SUM","AVG","MIN","MAX"].includes(agg)))fail("Unsupported condition aggregate");
    const k=c.column==="*"&&agg==="COUNT"?"*":resolve(c.column);if(having&&!agg&&!group.includes(k))fail("HAVING column must be grouped");
-   const get=(r,g)=>agg?aggregate(g,k,agg):r[k],op=c.operator;
+   const get=(r,g)=>agg?aggregate(g,k,agg):r[k],op=c.operator,t=kind(k,agg);
+   if(c.count!==undefined&&!['IN','NOT IN'].includes(op))fail("Unexpected count field");
+   if(!['IS NULL','IS NOT NULL'].includes(op)){const bt={integer:'number',decimal:'number',text:'string',boolean:'boolean'}[c.type];if(!bt)fail("Unsupported binding type");compatible(t,bt,op)}
    if(op==="IS NULL"||op==="IS NOT NULL")return (r,g)=>{tick();return (get(r,g)===null)===(op==="IS NULL")};
    if(op==="IN"||op==="NOT IN"){if(!Number.isInteger(c.count)||c.count<1||c.count>50)fail("Invalid IN count");const v=Array.from({length:c.count},()=>bind(c.type));return (r,g)=>{tick(v.length);const x=get(r,g),m=v.reduce((a,b)=>or(a,eq(x,b)),false);return op==="NOT IN"?neg(m):m}};
    if(op==="BETWEEN"||op==="NOT BETWEEN"){const a=bind(c.type),b=bind(c.type);return (r,g)=>{tick();const x=get(r,g),m=and(compare(x,a,">="),compare(x,b,"<="));return op==="NOT BETWEEN"?neg(m):m}};
@@ -100,7 +105,7 @@
   }
   const where=config.where===undefined?null:compile(config.where),having=config.having===undefined?null:compile(config.having,0,true);
   if(bindings!==values.length)fail("Binding count mismatch");
-  const ordering=arr(config.orderBy,10).map(o=>{keys(o,["column","direction"]);if(!["ASC","DESC"].includes(o.direction))fail("Invalid sort direction");const matches=columns.map((c,i)=>({c,i})).filter(x=>x.c.label===o.column);if(matches.length!==1)fail("Sort must refer to an explicit output label");return {i:matches[0].i,dir:o.direction==="ASC"?1:-1}});
+  const ordering=arr(config.orderBy,10).map(o=>{keys(o,["column","direction"]);if(!["ASC","DESC"].includes(o.direction))fail("Invalid sort direction");const matches=columns.map((c,i)=>({c,i})).filter(x=>x.c.label===o.column);if(matches.length!==1)fail("Sort must refer to an explicit output label");if(matches[0].c.type==="boolean")fail("Boolean ordering unsupported");return {i:matches[0].i,dir:o.direction==="ASC"?1:-1}});
   if(config.offset!==undefined&&!ordering.length)fail("Offset requires order");
   const generated=B.select(config);
   if(generated.parameters.length!==params.length||generated.parameters.some((p,i)=>p.type!==params[i].type))fail("Generated SQL binding mismatch");
