@@ -1,4 +1,5 @@
 "use strict";
+const candidateHeaders=require("./quality-hardening-headers.cjs");
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,".."),allow=new Set(["/assets/js/log-model.js","/assets/js/log-parser.js","/assets/js/log-worker.js","/assets/js/log-analysis.js","/assets/js/log-regex-runner.js","/assets/js/log-regex-worker.js","/assets/js/log-correlation.js","/assets/js/log-specialist.js","/assets/js/log-evidence.js"]),requests=[],external=[],errors=[];
 const server=http.createServer((req,res)=>{
@@ -6,7 +7,7 @@ const server=http.createServer((req,res)=>{
  if(req.method!=="GET"){res.writeHead(405).end();return}
  if(req.url==="/"){res.writeHead(200,{"Content-Type":"text/html","Cache-Control":"no-store"}).end("<!doctype html><html lang=en><meta charset=utf-8><title>Isolated log worker checks</title><body><h1>Isolated test</h1></body></html>");return}
  if(!allow.has(req.url)){res.writeHead(404).end();return}
- res.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store"});fs.createReadStream(path.join(root,req.url)).pipe(res);
+ res.writeHead(200,{...candidateHeaders(req.url),"Content-Type":"text/javascript","Cache-Control":"no-store"});fs.createReadStream(path.join(root,req.url)).pipe(res);
 });
 let count=0;
 async function main(){

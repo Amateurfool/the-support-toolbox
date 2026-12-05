@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.7.0-rc.1";
+const VERSION="1.7.1-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -73,6 +73,7 @@ const ASSETS=Object.freeze([
   "assets/js/offline-ui.js",
   "assets/images/branding/icon-192.png",
   "assets/images/branding/icon-512.png",
+  "assets/images/branding/icon-maskable-512.png",
   "assets/js/windows-model.js",
   "assets/js/windows-parser.js",
   "assets/js/windows-system.js",
@@ -145,7 +146,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Advanced Data Investigation Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Security, Accessibility and Quality Hardening Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }
