@@ -1,5 +1,12 @@
 # Changelog
 
+
+## v1.7.2-rc.1 — The Lighter Side of Support (development only)
+
+- Branded responsive 404 with 24 locally selected jokes and no immediate repeat on request; static joke and labelled home links without JS.
+- Exact 404 CSP hashes updated without weakening directives; existing workstation imagery and native accessible controls.
+- Coordinated release and cache identifiers; unchanged 106-asset inventory, no new dependency or data handling. Production remains v1.7.1-rc.1, publication not authorised.
+
 ## 0.1.1 — Foundation corrections
 - Skip link, clear search, searchable descriptions, stable utility IDs and early theme loading.
 - Styled error page with host-aware navigation.
@@ -245,3 +252,5 @@ Owner explicitly accepted Advanced Data Investigation Workbench v1.7.0-rc.1 as t
 
 ## v1.7.1-rc.1 — Published, verified and accepted (5 December 2026)
 OT03 publication and both host verification complete, OT04 owner 24/24, OT05 closure accepted. 1,926/1,926 counted checks. Previous rollback v1.7.0-rc.1. No stable promotion. See [closure](docs/release-closure-v1.7.1-rc.1.md). Next planned v1.7.2 humorous 404 enhancement, separate approval.
+
+OT02 final candidate acceptance recorded 5 December 2026 (1,016/1,016 checks). Publication preparation only; v1.7.1-rc.1 remains production, OT03 required.
