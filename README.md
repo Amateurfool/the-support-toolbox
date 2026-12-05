@@ -8,12 +8,12 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-**v1.5.0-rc.1 — Windows & System Administration Workbench** published 5 December 2026 and automated live verification passed on both hosts. Owner production browser verification passed 24/24 on 5 December 2026; formal release closure remains pending. Last formally accepted baseline and rollback: [v1.4.0-rc.1](docs/release-closure-v1.4.0-rc.1.md). See [release readiness](docs/release-readiness-v1.5.0-rc.1.md), [roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [Windows safety standard](docs/windows-safe-operation-standard.md). Separate stable release decision and independent assessments remain outstanding.
+**v1.5.0-rc.1 — Windows & System Administration Workbench** published 5 December 2026 and automated live verification passed on both hosts. Owner production browser verification passed 24/24 and formal acceptance and closure completed under OT07 on 5 December 2026. Accepted production baseline v1.5.0-rc.1; rollback: [v1.4.0-rc.1](docs/release-closure-v1.4.0-rc.1.md). See [release closure](docs/release-closure-v1.5.0-rc.1.md), [release readiness](docs/release-readiness-v1.5.0-rc.1.md), [roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [Windows safety standard](docs/windows-safe-operation-standard.md). Separate stable release decision and independent assessments remain outstanding.
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Release:** [v1.5.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.5.0-rc.1). 762/762 candidate checks and 267/267 automated live checks per host; 27 added Windows modes, 147 utilities and nine categories. Owner live browser confirmation passed 12/12 on each host; no outstanding checks or reported issues. Formal closure pending.
+**Release:** [v1.5.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.5.0-rc.1). 762/762 candidate checks and 267/267 automated live checks per host; 27 added Windows modes, 147 utilities and nine categories. Owner live browser confirmation passed 12/12 on each host; no outstanding checks or reported issues. Formally accepted and closed. Next priority v1.6 API & Integration Workbench, subject to separate scope approval.
 
 ## What is included
 
@@ -29,7 +29,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
 | Security & Privacy | [Security guide](docs/security-guide.md) |
 
-Find utilities by search, category or Quick launch (139 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 40 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 120 utility guides, 23 topics and 40 glossary entries (183 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
+Find utilities by search, category or Quick launch (167 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 43 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 147 utility guides, 24 topics and 40 glossary entries (211 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
 ## Getting started
 
@@ -42,7 +42,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 69 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 79 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 
@@ -56,7 +56,7 @@ Read the [About page](about/index.html) and [Terms, privacy & legal notices](leg
 
 Run `node --test tests/*.test.cjs` with Node.js 22 and `for file in sw.js assets/js/*.js; do node --check "$file" || exit 1; done` in a POSIX shell. GitHub Actions runs the same checks. The workstation branch also runs Playwright against Chrome; its development-only dependency is not loaded by the hosted application. Actual hosting/browser acceptance is separate.
 
-GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release closure](docs/release-closure-v1.3.0-rc.1.md).
+GitHub Pages uses main at the repository root. Cloudflare Pages uses main, no framework or build command, and the repository root. Keep production deployment, version tags and GitHub Releases behind explicit owner approval. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [testing](docs/testing.md) and [release closure](docs/release-closure-v1.5.0-rc.1.md).
 
 ## Licence and credits
 

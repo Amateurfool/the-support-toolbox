@@ -183,3 +183,7 @@ OT04 and OT05 accepted; published 5 December 2026 at 07:42:24 GMT. Merge/tag 26a
 ### OT06 owner browser verification — 5 December 2026
 
 GitHub Pages 12/12 and Cloudflare Pages 12/12 passed; none outstanding, no issues. Combined candidate, automated live and owner verification 1320/1320, not unique cases or independent certification. OT07 formal acceptance pending; v1.4 remains last formally accepted baseline and rollback. No stable promotion.
+
+### OT07 formal acceptance and closure — 5 December 2026
+
+Accepted production baseline v1.5.0-rc.1, application 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117. 1320/1320 combined candidate, automated live and owner checks, no reported issues. Prior accepted v1.4.0-rc.1 retained as rollback. All safeguards, limitations, accepted deferrals and independent assessment qualifications retained. See [formal closure](docs/release-closure-v1.5.0-rc.1.md). Next v1.6 API & Integration Workbench, separate scope approval required. No stable promotion.
