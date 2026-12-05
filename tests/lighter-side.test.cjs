@@ -1,0 +1,13 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const html=fs.readFileSync(path.join(__dirname,"..","404.html"),"utf8"),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+function fixture(host,random){
+ const elements=Object.fromEntries(["home","fallback","brand","workstation","joke","another"].map(id=>[id,{hidden:id!=="fallback",addEventListener(type,fn){assert.equal(type,"click");this.click=fn}}]));
+ const icon={},context={location:{hostname:host},document:{getElementById:id=>elements[id],createElement:()=>icon,head:{append(){}}},Math:Object.assign(Object.create(Math),{random})};
+ vm.runInNewContext(js,context);return {elements,icon};
+}
+for(const [host,base] of [["amateurfool.github.io","/the-support-toolbox/"],["the-support-toolbox.pages.dev","/"]]){
+ test(host+" 404 navigation and local assets",()=>{const {elements:e,icon}=fixture(host,()=>0);assert.equal(e.home.href,base);assert.equal(e.home.hidden,false);assert.equal(e.fallback.hidden,true);assert.equal(e.brand.src,base+"assets/images/branding/logo.webp");assert.equal(e.workstation.src,base+"assets/images/branding/workstation.webp");assert.equal(icon.href,base+"assets/images/branding/icon-32.png");assert.equal(e.another.hidden,false)});
+}
+test("all 24 initial selections are unique and no immediate repeat at either boundary",()=>{const values=new Set();for(let i=0;i<24;i++){const {elements:e}=fixture("the-support-toolbox.pages.dev",()=> (i+.5)/24);values.add(e.joke.textContent);const first=e.joke.textContent;e.another.click();assert.notEqual(e.joke.textContent,first)}assert.equal(values.size,24);for(const random of [()=>0,()=>.999999]){const {elements:e}=fixture("the-support-toolbox.pages.dev",random);for(let i=0;i<100;i++){const previous=e.joke.textContent;e.another.click();assert.notEqual(e.joke.textContent,previous)}}});
+test("static fallback and accessible progressive enhancement",()=>{assert.match(html,/<h1[^>]*>404/);assert.match(html,/id="joke" role="status" aria-live="polite" aria-atomic="true">[^<]+/);assert.match(html,/<button type="button" id="another" hidden>/);assert.match(html,/id="fallback">/);assert.match(html,/no-referrer/);assert.match(html,/connect-src 'none'/);assert.match(html,/@media \(forced-colors: active\)/);assert.match(html,/@media \(prefers-reduced-motion: reduce\)/);assert.match(html,/:focus-visible/);assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|innerHTML|outerHTML|eval)\b|location\.(?:href|search|pathname|hash)/)});
