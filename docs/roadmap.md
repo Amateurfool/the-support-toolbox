@@ -18,7 +18,7 @@ Updated 5 December 2026: Support Case Workbench v1.8.0-rc.1 published, verified 
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
 | v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
-| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | Programme approved under OT01; stage commencement not authorised |
+| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | OT01 programme approved; v1.9.0 review commenced under OT02; subsequent stages not authorised |
 | v2.0 | Integrated Support Environment | Planned; pending formal v1.9 completion |
 
 ## Future maintenance requirements
@@ -199,3 +199,7 @@ Preserve accepted v1.8.0-rc.1 production baseline and v1.7.2-rc.1 rollback; all 
 All utilities/workbenches reviewed; earlier requirements reconciled; end-to-end workflows assessed; security audit and privacy/compliance review completed and documented; accessibility/usability reviewed; functional accuracy cross-checked where practicable; performance/offline functionality verified; documentation reconciled; no unresolved critical or unacceptable high-risk findings; all remaining deferrals explicitly accepted; full regression completed; both production hosts verified; final owner acceptance and v2.0 readiness assessment completed. Every finding requires an agreed disposition. Internal checks and owner acceptance are not independent certification. Do not commence v2.0 development until v1.9 formally completed and accepted, then separately approve v2.0 scope.
 
 Next gate: separate owner authorisation to commence v1.9.0 review. No audit findings, deferred-register completeness, implementation or verification results claimed at this checkpoint.
+
+## OT02 — v1.9.0 review commencement and continuation, 5 December 2026
+
+Owner explicitly authorised comprehensive development review only, preserving all binding requirements. Documentation-only planning branch `planning/v1.9-consolidation-assurance`. Review records: [comprehensive assessment and requirements reconciliation](v1.9.0-comprehensive-development-review.md), [application inventory](v1.9.0-application-inventory.md), [Audit Findings Register](audit-findings-register-v1.9.md), [Deferred Additions Register](deferred-additions-register-v1.9.md). Source registry inventory and historical ID continuity complete across all 31 release PR snapshots, 201 IDs, 10 categories; secondary inventory reconciled. Original nine QA references traced, one partially; governance risk families cross-reconciled. 25 central entries and 50 deferred/superseded/excluded/conditional or historical entries recorded, not 25 defects or 50 new commitments. Review remains in progress; completeness of historical decision and individual requirement trace not asserted. Routine review may continue without further owner decision. No subsequent stage, implementation, production publication, stable release promotion, dependency acquisition or material deviation authorised. Accepted v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged. FD01 remains deferred. Earlier OT01 commencement-pending text is historical and superseded.
