@@ -1,6 +1,6 @@
 # Development Roadmap v1.1
 
-Updated 5 December 2026: Windows & System Administration Workbench v1.5.0-rc.1 published, verified and formally accepted under OT07. v1.6 API & Integration Workbench is in isolated development following OT01–OT03. No publication authorised.
+Updated 5 December 2026: API & Integration Workbench v1.6.0-rc.1 published under OT05; automated verification passed 354/354 per host. OT06 and OT07 pending. Last formally accepted baseline remains v1.5.0-rc.1.
 
 ## Current production baseline
 **Windows & System Administration Workbench v1.5.0-rc.1 — published, verified and formally accepted 5 December 2026.** Immutable application commit `26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117`. Both hosts passed automated and owner checks. See [release closure](release-closure-v1.5.0-rc.1.md). Accepted rollback baseline: [Log Analysis Workbench v1.4.0-rc.1](release-closure-v1.4.0-rc.1.md), application commit `433c5ddb24c88d0329695b4215bc8811b6797866`. Separate stable v1.0.0 decision remains outstanding; no certification or stable promotion implied.
@@ -13,7 +13,7 @@ Updated 5 December 2026: Windows & System Administration Workbench v1.5.0-rc.1 p
 | v1.3 | Advanced SQL Workbench | Complete — v1.3.0-rc.1, published and accepted |
 | v1.4 | Log Analysis Workbench | Complete — v1.4.0-rc.1, published and accepted |
 | v1.5 | Windows & System Administration | Complete — v1.5.0-rc.1, published, verified and accepted |
-| v1.6 | API & Integration Workbench | Unpublished candidate — 861/861 checks; OT04 accepted; OT05 pending |
+| v1.6 | API & Integration Workbench | Published v1.6.0-rc.1 — automated verification passed; OT06/OT07 pending |
 | v1.7 | Advanced Data Investigation | Planned |
 | v1.8 | Support Case Workbench | Planned |
 | v1.9 | Reserved | Unallocated |
@@ -43,3 +43,5 @@ OT01–OT03 accepted; implementation integrated on `development/v1.6-api-integra
 Stage 13: exact application/test candidate 6669b6cf47563f61165ca680ed02ffff401814d9, 861/861, seven workflows passed. [Release readiness](release-readiness-v1.6.0-rc.1.md). OT04 required; no publication or preparation approval yet. Production unchanged.
 
 OT04 accepted 8/8 on 5 December 2026. Seven documentation-only CI workflows passed. Stage 14 preparation only; [publication plan](publication-plan-v1.6.0-rc.1.md). Production remains v1.5.0-rc.1, rollback for v1.6. No publication authorised.
+
+OT05 completed 5 December 2026. Both hosts deployed v1.6.0-rc.1, 354/354 automated live checks each. OT06/OT07 pending. See [publication and verification](publication-plan-v1.6.0-rc.1.md). No v1.7 development or stable promotion authorised.
