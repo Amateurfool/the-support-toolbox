@@ -49,13 +49,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/live-windows-assets.cjs
+      - name: Compare actual host against exact immutable v1.6 merge (not ops harness base)
+        run: |
+          git fetch --no-tags --depth=1 origin 5296c58d9a3bcde692b2628cd78746b24cfac64d
+          test "$(git rev-parse FETCH_HEAD^{tree})" = "465192647afcd462fd6c5c4c3853e2648a0d773f"
+          mkdir -p "$RUNNER_TEMP/expected-release"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/expected-release"
+          cp tests/live-windows-assets.cjs "$RUNNER_TEMP/expected-release/"
+          cd "$RUNNER_TEMP/expected-release"
+          grep -F 'const VERSION="1.6.0-rc.1"' sw.js
+          node live-windows-assets.cjs
       - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
       - run: node tests/live-windows-legacy-browser.cjs
       - run: node tests/live-log-ui-browser.cjs
       - run: node tests/live-log-worker-browser.cjs
       - run: node tests/live-windows-integrated-browser.cjs
       - run: node tests/live-api-integrated-browser.cjs
+      - run: node tests/live-api-worker-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
