@@ -1,0 +1,51 @@
+name: v1.7.1 actual hosted log worker instrumentation
+on:
+  push:
+    branches: ['operations/v1.7.1-readonly-preflight']
+    paths: ['.github/workflows/v171-log-instrumentation.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
+    env:
+      BASE_URL: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 33a1d9e49bb899648b283c42feaccf9f938c8f83
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Rerun hosted log worker with active browser request recorder
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('tests/log-parser-browser.cjs').read_text()
+          s=s.replace('const origin="http://127.0.0.1:"+server.address().port','const origin=new URL(process.env.BASE_URL).origin,scope=new URL(process.env.BASE_URL).pathname')
+          s=s.replace('await page.goto(origin+"/");','await page.goto(origin+scope);')
+          s=s.replace('new Worker("/assets/js/log-worker.js")','new Worker(new URL("assets/js/log-worker.js",document.baseURI))')
+          s=s.replace('if(!r.url().startsWith(origin+"/"))external.push(r.url())','if(!r.url().startsWith(origin+scope))external.push(r.url());const u=new URL(r.url());requests.push({method:r.method(),url:"/"+u.pathname.slice(scope.length)+u.search,body:r.postData()})')
+          anchor=' await page.evaluate(()=>{\n  window.w='
+          assert anchor in s
+          insert=''' const baseline=await page.evaluate(async()=>({local:localStorage.length,session:sessionStorage.length,dbs:typeof indexedDB.databases==="function"?(await indexedDB.databases()).length:null,caches:(await caches.keys()).length}));
+          requests.length=0;
+          await context.route("**/__log-recorder-control*",route=>route.fulfill({status:200,contentType:"text/plain",body:"fictional"}));
+          const control=await context.newPage();try{await control.goto(origin+scope+"__log-recorder-control");await control.evaluate(()=>fetch("?positive=1"));assert.ok(requests.some(r=>r.method==="GET"&&r.url==="/__log-recorder-control?positive=1"),"Request recorder must observe positive control")}finally{await control.close()}
+          
+          console.log("PASS hosted browser request recorder positive control");count++;requests.length=0;
+          '''
+          s=s.replace(anchor,insert+anchor)
+          s=s.replace('assert.deepEqual(state,{local:0,session:0,dbs:0,caches:0})','assert.deepEqual(state,baseline);assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("private-fixture-marker")||JSON.stringify(sessionStorage).includes("private-fixture-marker")),false);assert.ok(requests.every(r=>!r.body&&!r.url.includes("private-fixture-marker")))')
+          s=s.replace('console.log("LOG WORKER BROWSER "+count+"/"+count+" passed");','console.log("HOSTED LOG WORKER "+count+"/"+count+" passed");assert.equal(count,15);')
+          assert 'requests.push({method:r.method()' in s and 'assert.equal(count,15)' in s
+          Path('tests/hosted-log-instrumentation.cjs').write_text(s)
+          PY
+          node tests/hosted-log-instrumentation.cjs
