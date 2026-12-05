@@ -592,6 +592,7 @@ window.toolboxHelpData=Object.freeze({...window.toolboxHelpData,...{
     "result": "Review-only curated query example.",
     "limits": "Examples are not verified for your schema or database version."
   }
+  ,"support-case-workbench": {"steps":"Create a temporary case; use the twelve views to record minimised findings, actions and drafts. Optionally enable the encrypted local workspace and explicitly save the case. Review exact reports and packages before sharing.","example":"Fictional case INC-001: intermittent reporting error","result":"Case timeline, guided checks, reviewed reports and optional local encrypted records.","limits":"No external ticket system, automatic diagnosis, raw attachments or cloud sync. Temporary mode clears on exit. Encrypted storage requires a unique passphrase; no recovery. JSON packages are plaintext; use authorised non-sensitive data. Storage and independent security limitations apply."}
 }});
 
 window.toolboxHelpData=Object.freeze({...window.toolboxHelpData,...{
