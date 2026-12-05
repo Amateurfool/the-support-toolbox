@@ -19,3 +19,6 @@ Three new application feature topics cover keyboard shortcuts, Quick launch/focu
 
 ## v0.9.8 quality audit
 Inventory remains 63 utility guides, 23 topics and 40 glossary entries. Updated CSV/response expansion and Unicode limits; clarified discard-protection exclusions. Reviewed examples and limitations against source; automated coverage and selected examples are checked, but an exhaustive browser replay of all documentation remains an acceptance task.
+
+## v1.6 development preview
+173 utility guides, 25 topics and 40 glossary entries (238 searchable entries), ten categories, 46 allowlisted text routes and two structured routes. Added 26 API guides and category overview; contextual advisories explain restricted profiles, fictional Windows templates and no live execution. Existing JWT guide unchanged. All-routes topic includes three reviewed manager text destinations. Historical inventories remain version-specific.

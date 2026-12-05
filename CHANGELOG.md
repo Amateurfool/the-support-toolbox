@@ -187,3 +187,7 @@ GitHub Pages 12/12 and Cloudflare Pages 12/12 passed; none outstanding, no issue
 ### OT07 formal acceptance and closure — 5 December 2026
 
 Accepted production baseline v1.5.0-rc.1, application 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117. 1320/1320 combined candidate, automated live and owner checks, no reported issues. Prior accepted v1.4.0-rc.1 retained as rollback. All safeguards, limitations, accepted deferrals and independent assessment qualifications retained. See [formal closure](docs/release-closure-v1.5.0-rc.1.md). Next v1.6 API & Integration Workbench, separate scope approval required. No stable promotion.
+
+## v1.6.0-rc.1 — API & Integration Workbench (development only)
+
+OT01–OT03 accepted 5 December 2026. Added 26 local modes across request construction, response investigation, restricted schema/contract inspection, references and synthetic investigation; existing JWT Inspector reused. 173 utilities, ten categories, 238 help entries, 194 commands, 46 text and two structured routes, 101 advisories, 91 fixed cache assets. Shared ephemeral worker session, exact output review and minimised snapshot projection. No live API request, credential use, delivery, execution, full schema conformance or definitive compatibility claims. Windows command templates remain fictional pending native verification. Initial regression discrepancies corrected; exact-commit browser checks and governance/release review pending. No publication or production changes.

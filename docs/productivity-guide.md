@@ -14,3 +14,6 @@ In Settings, enable Confirm before discarding changed workbench data. The option
 
 ## Consistency and privacy
 Shared text workbenches now refuse empty copy/export and ignore stale clipboard feedback after changing/closing a session. Existing specialized controls and intentional export exclusions remain; this release does not introduce uniform file export for passwords or other restricted outputs. Existing preference backup schema, utility engines and Connected Workbench policies are unchanged. No query, workbench content, clipboard data or dirty flag is persisted. No external processing. Offline snapshot is 35 assets and includes productivity.js plus all help content. Maintenance canonical URL handling, redirect rejection, diagnostics and update lifecycle remain intact. Browser acceptance and independent security testing remain required.
+
+## v1.6 development preview
+194 Quick Launch commands and ten categories. API mode selection retains shared imported evidence and notes while discarding uncommitted fields/output after confirmation. Exiting/resetting/terminating the mounted session discards evidence; exact review required before copy/download/transfer. No new preference schema. Commands have no automatic execution or executable download.
