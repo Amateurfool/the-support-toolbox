@@ -16,7 +16,7 @@ function decodeSource(input,encoding="utf-8"){
  scalarText(text,limits.decodedUnits);return {text,encoding,bom,byteLength:input.byteLength};
 }
 function checkText(text){
- scalarText(text,limits.decodedUnits);
+ bytes(text,limits.sourceBytes);
  let line=0;for(let i=0;i<text.length;i++){if(text[i]==="\r"||text[i]==="\n")line=0;else if(++line>limits.fieldUnits)fail("LINE_LIMIT")}
 }
 function columns(names){
@@ -65,13 +65,13 @@ function jsonRecords(text){
  return records(n.value,n.value.map((_,i)=>({path:[i]})),"json-records-v1");
 }
 function ndjson(text){
- checkText(text);const nodes=[],locations=[];let start=0,line=1;
- function add(end){const s=text.slice(start,end);if(!s.trim())fail("EMPTY_NDJSON_RECORD");if(nodes.length>=limits.rows)fail("ROW_LIMIT");nodes.push(m.parseJSON(s));locations.push({lineStart:line,lineEnd:line});}
+ checkText(text);const nodes=[],locations=[];let start=0,line=1,count=0;
+ function visit(n){if(++count>limits.nodes)fail("JSON_COMPLEXITY_LIMIT");if(n.kind==="array")n.value.forEach(visit);else if(n.kind==="object")for(const k of n.keys||Object.keys(n.value))visit(n.value[k]);}
+ function add(end){const s=text.slice(start,end);if(!s.trim())fail("EMPTY_NDJSON_RECORD");if(nodes.length>=limits.rows)fail("ROW_LIMIT");const n=m.parseJSON(s);visit(n);nodes.push(n);locations.push({lineStart:line,lineEnd:line});}
  for(let i=0;i<text.length;i++){if(text[i]==="\r"||text[i]==="\n"){add(i);if(text[i]==="\r"&&text[i+1]==="\n")i++;start=i+1;line++}}
  if(start<text.length)add(text.length);if(!nodes.length)fail("EMPTY_DATASET");
  // Total syntax complexity across records is independently bounded.
- let count=0;function visit(n){if(++count>limits.nodes)fail("JSON_COMPLEXITY_LIMIT");if(n.kind==="array")n.value.forEach(visit);else if(n.kind==="object")for(const k of n.keys||Object.keys(n.value))visit(n.value[k]);}
- nodes.forEach(visit);return records(nodes,locations,"ndjson-records-v1");
+ return records(nodes,locations,"ndjson-records-v1");
 }
 function plain(text){
  checkText(text);const rows=[];let start=0,line=1;
@@ -86,7 +86,6 @@ function xmlStructure(text){
  visit(tree);return {profile:"restricted-xml-structure-v1",elements,names:[...names].map(([k,count])=>({name:JSON.parse(k),count})),limitations:["Selected inert XML profile; 1 MiB input limit; no tabular flattening."]};
 }
 function parse(text,profile,options={}){
- const byteLength=bytes(text,limits.sourceBytes);
  if(profile==="delimited")return delimited(text,options);
  if(profile==="json")return jsonRecords(text);
  if(profile==="ndjson")return ndjson(text);
