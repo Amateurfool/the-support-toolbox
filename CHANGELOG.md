@@ -175,3 +175,7 @@ Final acceptance: OT06 7/7, OT07 8/8, OT08 publication, OT09 owner browser revie
 ## v1.5.0-rc.1 — unpublished candidate
 
 Final privacy guard prevents environment values as comparison identity. Candidate exact commit `4ff9a529a7ff0b432d429a0e00107b852d342060`: 762/762 automated checks; owner acceptance and separate publication approval outstanding. No live verification or production change. See [readiness](docs/release-readiness-v1.5.0-rc.1.md).
+
+## v1.5.0-rc.1 — publication
+
+OT04 and OT05 accepted; published 5 December 2026 at 07:42:24 GMT. Merge/tag 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117. Exact application 762/762 candidate, 267/267 automated live checks per host, 1296/1296 combined, not unique or independent certification. Owner browser review and formal closure pending; v1.4.0-rc.1 remains accepted rollback. See [readiness](docs/release-readiness-v1.5.0-rc.1.md). No stable promotion; all accepted safeguards and limitations retained.

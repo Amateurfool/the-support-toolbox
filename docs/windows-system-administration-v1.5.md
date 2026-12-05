@@ -100,3 +100,7 @@ Development preview 045276720272ddd3c8325b8b7fb958fa3d3fe51a: regression 516/516
 ## OT04 — Owner acceptance, 5 December 2026
 
 All eight confirmations received including explicit deferrals; Stage 13 accepted and closed. Stage 14 preparation authorised only. Frozen application/test commit unchanged; 762/762 original checks and six successful repeat workflows on the reviewed documentation checkpoint. See [readiness](release-readiness-v1.5.0-rc.1.md) and [publication plan](publication-plan-v1.5.0-rc.1.md). No production change. OT05 publication approval required.
+
+## OT05 — Publication complete; automated live verification passed
+
+5 December 2026: immutable prerelease v1.5.0-rc.1 published at 07:42:24 GMT, merge 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117. Candidate 762/762; both hosts 267/267; combined 1296/1296, not unique cases. See [release readiness](release-readiness-v1.5.0-rc.1.md). OT06 owner live browser verification and OT07 formal closure pending; accepted rollback remains v1.4.0-rc.1. No stable promotion or next-stage approval.

@@ -4,16 +4,16 @@
 
 **Technical tools. One workspace.**
 
-A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 120 utilities across eight categories without a backend or third-party runtime libraries.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 147 utilities across nine categories without a backend or third-party runtime libraries.
 
 ## Release status
 
-**v1.4.0-rc.1 — Log Analysis Workbench** is published as a prerelease and verified on both hosts on 4 December 2026. Owner production browser verification passed 24/24; formally accepted and closed on 4 December 2026. The accepted rollback baseline remains [v1.3.0-rc.1](docs/release-closure-v1.3.0-rc.1.md). See [release closure](docs/release-closure-v1.4.0-rc.1.md), [development roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [SQL safety standard](docs/sql-safe-operation-standard.md). Separate stable release decision and independent assessment limitations remain outstanding.
+**v1.5.0-rc.1 — Windows & System Administration Workbench** published 5 December 2026 and automated live verification passed on both hosts. Owner production browser verification and formal release closure remain pending. Last formally accepted baseline and rollback: [v1.4.0-rc.1](docs/release-closure-v1.4.0-rc.1.md). See [release readiness](docs/release-readiness-v1.5.0-rc.1.md), [roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [Windows safety standard](docs/windows-safe-operation-standard.md). Separate stable release decision and independent assessments remain outstanding.
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Release:** [v1.4.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.4.0-rc.1). Both hosts verified; owner production browser checks passed 24/24; release formally accepted and closed. The isolated v1.5 Windows & System Administration Workbench candidate v1.5.0-rc.1 has approved scope and 147 utilities across nine categories, including 27 new Windows modes. It passed 762/762 automated checks on the frozen application/test commit, has received OT04 owner acceptance for publication preparation only and is not published; see [readiness](docs/release-readiness-v1.5.0-rc.1.md).
+**Release:** [v1.5.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.5.0-rc.1). 762/762 candidate checks and 267/267 automated live checks per host; 27 added Windows modes, 147 utilities and nine categories. Owner live browser confirmation pending.
 
 ## What is included
 
@@ -23,7 +23,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Data & File Tools | [Data guide](docs/data-guide.md) |
 | Networking | [Network and diagnostics guide](docs/network-guide.md) |
 | Diagnostics | [Network and diagnostics guide](docs/network-guide.md); [Log Analysis guide](docs/log-guide.md) |
-| Windows & System Administration (development) | [Windows guide](docs/windows-guide.md) |
+| Windows & System Administration | [Windows guide](docs/windows-guide.md) |
 | Service Desk | [Service Desk guide](docs/service-guide.md) |
 | Developer Tools | [Developer guide](docs/developer-guide.md) |
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
