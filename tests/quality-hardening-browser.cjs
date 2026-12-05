@@ -78,7 +78,7 @@ async function main(){
     await page.reload();await page.locator("#settings").click();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
     await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:30000});
-    assert.match(await page.locator("#offline-status").textContent(),/105\/105/);
+    assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
     await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"));
     const blocked=await page.evaluate(async()=>{try{await fetch("/test-sink?offline");return false}catch{return true}});assert.equal(blocked,true);await context.setOffline(false);
    });

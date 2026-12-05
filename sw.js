@@ -73,6 +73,7 @@ const ASSETS=Object.freeze([
   "assets/js/offline-ui.js",
   "assets/images/branding/icon-192.png",
   "assets/images/branding/icon-512.png",
+  "assets/images/branding/icon-maskable-512.png",
   "assets/js/windows-model.js",
   "assets/js/windows-parser.js",
   "assets/js/windows-system.js",
