@@ -8,9 +8,11 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-**Current deployed and accepted production baseline: v1.7.1-rc.1 — Security, Accessibility & Quality Hardening.** Published, verified and formally accepted 5 December 2026. OT01–OT05 complete; 1,010/1,010 candidate, 446/446 actual host checks each, 24/24 owner checks; 1,926/1,926 combined. Previous rollback v1.7.0-rc.1. Prerelease only. See [release closure](docs/release-closure-v1.7.1-rc.1.md).
+**Current deployed and accepted production baseline: v1.7.2-rc.1 — The Lighter Side of Support.** Published, verified and formally accepted 5 December 2026. OT01–OT05 and all twelve stages complete; 1,016/1,016 candidate, 446/446 actual host checks each, 24/24 owner checks; 1,932/1,932 combined. Previous rollback v1.7.1-rc.1. Prerelease only. See [release closure](docs/release-closure-v1.7.2-rc.1.md).
 
-**Previous accepted release and rollback: v1.7.0-rc.1 — Advanced Data Investigation Workbench.** Published, verified and formally accepted 5 December 2026. OT01–OT07 and all 14 development stages complete. 980/980 candidate, 419/419 automated live checks per host, 24/24 owner checks; 1,842/1,842 combined. Rollback v1.6.0-rc.1. Prerelease status retained; no stable promotion. See [release closure](docs/release-closure-v1.7.0-rc.1.md) and [publication record](docs/publication-plan-v1.7.0-rc.1.md).
+**Previous accepted release and rollback: v1.7.1-rc.1 — Security, Accessibility & Quality Hardening.** Published, verified and formally accepted 5 December 2026. OT01–OT05 complete; 1,010/1,010 candidate, 446/446 actual host checks each, 24/24 owner checks; 1,926/1,926 combined. Previous rollback v1.7.0-rc.1. Prerelease only. See [release closure](docs/release-closure-v1.7.1-rc.1.md).
+
+**Historical accepted release: v1.7.0-rc.1 — Advanced Data Investigation Workbench.** Published, verified and formally accepted 5 December 2026. OT01–OT07 and all 14 development stages complete. 980/980 candidate, 419/419 automated live checks per host, 24/24 owner checks; 1,842/1,842 combined. Rollback v1.6.0-rc.1. Prerelease status retained; no stable promotion. See [release closure](docs/release-closure-v1.7.0-rc.1.md) and [publication record](docs/publication-plan-v1.7.0-rc.1.md).
 
 **Historical accepted release: v1.6.0-rc.1 — API & Integration Workbench.** Published, verified and formally accepted 5 December 2026; OT01–OT07 complete. 861/861 candidate checks, 354/354 automated live checks per host and 12/12 owner checks per host, 1,593/1,593 combined. Rollback: v1.5.0-rc.1. Prerelease status retained; no stable promotion. See [release closure](docs/release-closure-v1.6.0-rc.1.md), [release readiness](docs/release-readiness-v1.6.0-rc.1.md), [publication and verification](docs/publication-plan-v1.6.0-rc.1.md), [API guide](docs/api-guide.md) and [governance review](docs/api-governance-review-v1.6.md).
 
@@ -19,7 +21,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 - [Cloudflare Pages — canonical website](https://the-support-toolbox.pages.dev/)
 - [GitHub Pages — supported mirror](https://amateurfool.github.io/the-support-toolbox/)
 
-**Accepted release:** [v1.7.1-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.7.1-rc.1). 200 utilities, ten categories, 265 help entries, 221 quick commands, 49 reviewed text and two structured routes, 128 advisories and 106 fixed cache assets. See the release closure above.
+**Accepted release:** [v1.7.2-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.7.2-rc.1). 200 utilities, ten categories, 265 help entries, 221 quick commands, 49 reviewed text and two structured routes, 128 advisories and 106 fixed cache assets. See the release closure above.
 
 ## What is included
 
@@ -83,4 +85,4 @@ Advanced Data Investigation Workbench adds 27 native browser utility entry point
 ## Accepted security, accessibility and quality hardening
 CSP and Cloudflare response policies, exact-hash 404 fallback, static canonical metadata, forced-colour and reduced-motion media queries, immutable CI action pins, one authoritative Windows registry and a safe-zone maskable icon. Retain the browser-first architecture, all 200 tools and the accepted safeguards. No bundling, new runtime dependency, external reporting, remote processing, telemetry or stable promotion. Cloudflare and GitHub protections differ; independent assessments remain outstanding. See the [governance review](docs/quality-hardening-governance-v1.7.1.md).
 
-Development branch: v1.7.2-rc.1 — The Lighter Side of Support. OT01 design approved; 24 local jokes, accessible progressive enhancement and exact-hash CSP. Candidate verification 1,016/1,016 passed; OT02 accepted, publication preparation only. Production remains v1.7.1-rc.1; OT03 separate publication approval required. v1.8 remains unstarted.
+The Lighter Side of Support v1.7.2-rc.1 adds a branded 404 with 24 local jokes, accessible progressive enhancement and exact-hash CSP. OT05 formally accepted 5 December 2026; all twelve stages closed, 1,932/1,932 counted checks. v1.7.2-rc.1 is the accepted production baseline; v1.7.1-rc.1 is previous accepted rollback. All safeguards, governance, limitations and deferrals retained; FD01 DuckDB deferred. No stable promotion or v1.8 development authorised. Next planned: v1.8 Support Case Workbench, separate scope approval required.
