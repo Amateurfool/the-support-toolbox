@@ -106,3 +106,6 @@ The Support Case Workbench defaults to temporary processing. Users may separatel
 | Other storage | Existing preferences/history/offline consent and 113 fixed cache assets separate; no case data in preference backup, cache, URLs or transfers |
 
 ICO storage/access technology guidance assessed in safe operation addendum; opt-in chosen, not assumed exemption. Case choice marker necessary for applying storage permission and withdrawal, not analytics. No new application-managed recipient/transfer; assess user organisation's own case processing separately. Actual candidate tests, public notice review, provider fact recheck and OT04 outstanding. No legal certification.
+
+
+5 December 2026 — v1.8 internal candidate data-handling and provider review completed; see [Stage 12 review](support-case-governance-review-v1.8.md) and [exact verification](support-case-verification-plan-v1.8.md). Existing owner-reported private account facts retained, not freshly authenticated; reconfirm no material changes before publication. No legal certification or publication approval.
