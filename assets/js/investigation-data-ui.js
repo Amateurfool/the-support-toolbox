@@ -76,7 +76,7 @@ function mount(host,initialMode,opts={}){
   if(previewOps.has(op)){preview={token:v.token,revision,epoch};explain(resultInfo,"Review actual bounded preview and counts before committing. Original evidence remains unchanged.")}
   output.value=text;reviewText=text;reviewKind=kind;reviewRev=revision;reviewEpoch=epoch;review.checked=false;sync();
  }
- async function run(op,args={},options={}){if(pending)return null;invalidate();try{const v=await request(op,args);if(!alive)return null;
+ async function run(op,args={},options={}){if(pending)return null;invalidate();status.textContent="Processing locally…";try{const v=await request(op,args);if(!alive)return null;
   if(options.state){summary=v;renderSources();renderMode();dirty=false}
   else if(options.refresh){if(op.startsWith("note")||op==="restore")noteCount=Math.max(1,noteCount);renderMode();display(v,op)}
   else display(v,op);
