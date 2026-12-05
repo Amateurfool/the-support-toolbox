@@ -61,3 +61,15 @@ Owner separately approved all eight OT03 and eight OT03P requirements (16/16), i
 
 ## Implementation checkpoint
 Candidate implementation integrated, but final verification and governance acceptance not yet complete. See [case guide](support-case-guide.md), [verification plan](support-case-verification-plan-v1.8.md), and candidate privacy/risk records. OT04 only after all mandatory checks and unresolved risk assessment. No stage closure inferred from code commit alone.
+
+
+## Implementation and verification checkpoint — 5 December 2026
+Runtime/test candidate `311e7ab265b6857bffdc4a26f550687fd6f6b1f3` on `development/v1.8-support-case`. OT03 and OT03P separately accepted 8/8 each. Candidate inventory: 201 utilities, 10 categories, 266 help entries, 222 commands, 60 connected routes (58 text and 2 structured), 129 advisories, 113 fixed assets. All twelve views and guided pathways integrated. Native encrypted IndexedDB, temporary default, explicit opt-in and first save, revision fences, reviewed packages, scoped withdrawal and candidate privacy/legal/About updates implemented. No new runtime dependencies/providers or application external transmission intended; FD01 retained. Previous browser fixture scope and accessible-name errors corrected; prior count/version assertions updated to approved new inventory without deleting retained checks.
+
+Exact runtime/test commit workflow observations:
+- Workstation browser acceptance: [47566669910](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47566669910) — in_progress.
+- Data investigation browser checks: [47566669972](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47566669972) — in_progress.
+- Workbench tests: [47566669913](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47566669913) — success.
+- Support case storage browser checks: [47566669939](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47566669939) — success.
+- Lighter Side 404 and hardening browser checks: [47566670008](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47566670008) — success.
+Node 635/635, storage browser 15/15 and integrated case browser 32/32 at successful candidate runs. No combined release total yet; repeat runs and superseded failures are not aggregate evidence. Before OT04, resolve remaining retained regressions, expand all-nine-route browser transfer and aggregate quota/failure/unknown schema/latency coverage, complete accessibility, offline upgrade and final scope/governance audit. Independent assessments, device-specific performance, actual host and owner testing remain limitations or later gates. Stage 3 closed; Stages 4–10 implemented but not formally closed; Stage 11 in progress; Stage 12 final readiness pending. OT04 not requested; no waiver or owner decision needed merely for routine verification. Main remains accepted v1.7.2-rc.1; no publication, merge, release tag, deployment or stable promotion authorised.
