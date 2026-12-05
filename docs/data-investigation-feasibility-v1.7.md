@@ -16,3 +16,6 @@ Native candidate: bounded central/local ZIP header verification, reject unsuppor
 
 ## Next
 Await OT03A explicit decision regarding analytical engine; continue approved native Stage 4 model/session and spreadsheet feasibility then stages 5–12, stopping only for material decisions or mandatory checkpoints. Stage 4 not closed. Production remains v1.6.0-rc.1 (rollback same); no publication or promotion. Preserve all accepted governance, maintenance, limits, warnings, deferrals and independent assessment limitations.
+
+## OT03A decision and OT03B proposal — 5 December 2026
+Owner selected Option B, preparation of a separate DuckDB dependency and isolated prototype proposal only. [OT03B proposal](duckdb-isolated-prototype-proposal-v1.7.md) prepared; provisional official client 2.0.1 reported by upstream, exact npm distribution pin/integrity not established because direct registry metadata unavailable. OT03B architecture/metadata approval, OT03C immutable dependency acquisition approval, OT03D separate integration or deferral decision required. No package bytes acquired, prototype executed, runtime/host change or publication authorised. Native core and all frozen scope retained; spreadsheet feasibility unchanged. Stage 4 remains open; earlier OT03A pending wording superseded.
