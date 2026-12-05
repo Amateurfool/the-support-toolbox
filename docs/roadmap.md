@@ -1,9 +1,9 @@
-# Development Roadmap v1.4
+# Development Roadmap v1.5
 
-Updated 5 December 2026: The Lighter Side of Support v1.7.2-rc.1 published, verified and formally accepted under OT05. All twelve stages closed. v1.8 Support Case Workbench next planned, separate scope approval required.
+Updated 5 December 2026: Support Case Workbench v1.8.0-rc.1 published, verified and formally accepted under OT07. All 14 development stages closed. v1.9 remains reserved and unallocated; v2.0 planned. Separate scope and publication approval required for future work.
 
 ## Current production baseline
-**The Lighter Side of Support v1.7.2-rc.1 — published, verified and formally accepted 5 December 2026.** Immutable application commit `ebcf323f491e21188649692649e2b04aa25f8a7e`. Both hosts passed automated and owner checks (1,932/1,932 combined). See [release closure](release-closure-v1.7.2-rc.1.md). Previous accepted rollback [v1.7.1-rc.1](release-closure-v1.7.1-rc.1.md), commit `33a1d9e49bb899648b283c42feaccf9f938c8f83`. Historical v1.7.0 rollback retained. No stable promotion or independent certification implied.
+**Support Case Workbench v1.8.0-rc.1 — published, verified and formally accepted 5 December 2026.** Immutable application commit `6ba1313958f13e309fe976d330e2968163cff96b`. Both hosts passed automated and owner checks (2,149/2,149 combined). See [release closure](release-closure-v1.8.0-rc.1.md). Previous accepted rollback [v1.7.2-rc.1](release-closure-v1.7.2-rc.1.md), commit `ebcf323f491e21188649692649e2b04aa25f8a7e`. Historical v1.7.1 rollback retained. No stable promotion or independent certification implied.
 
 | Version | Priority | Status |
 |---|---|---|
@@ -17,9 +17,15 @@ Updated 5 December 2026: The Lighter Side of Support v1.7.2-rc.1 published, veri
 | v1.7 | Advanced Data Investigation | Complete — v1.7.0-rc.1, published, verified and accepted |
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
-| v1.8 | Support Case Workbench | Stages 1–12 closed; OT04 accepted; Stage 13 preparation, OT05 publication required |
+| v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
+
+## Future maintenance requirements
+- Offline cache version consistency and mixed-release asset protection; preserve separate encrypted case storage, consent and preferences. Owner incident resolved; exact cause remains unconfirmed.
+- GitHub Actions runtime maintenance: review Node.js 20 action-runtime deprecation, pinned supported actions, least privilege and regression checks.
+
+Both requirements are recorded for future planning; no release number, implementation or publication is authorised. FD01 DuckDB remains deferred.
 
 ## Development requirements
 Retain the [Responsible Publication Standard](responsible-publication-standard.md), approved provider, transfer, lawful-basis and risk assessments, privacy safeguards, and existing maintenance fixes. Review material changes before implementation; separately approve scope and publication. Preserve the independent legal, security, formal accessibility, asset provenance, real-device performance, wider browser and installed-PWA assessment limitations, plus documented provider evidence limitations. Apply the [Safe Diagnostic Operation Standard](safe-diagnostic-operation-standard.md). v1.2 scope and deferrals were accepted as recorded in [development plan](networking-workbench-v1.2.md). No additional development, expenditure or publication is authorised by closure. v1.3 closed with approved simulator replacement and documented limitations. v1.4 closed by OT08 after OT05, OT06 and OT07. Retain the Log Analysis Safe Operation Standard, approved limits, conditional extended targets and outstanding vendor compatibility and independent assessment limitations. v1.5 scope, safety standard and architecture approved by OT01–OT03. Retain the [Windows safe operation standard](windows-safe-operation-standard.md) and [development plan](windows-system-administration-v1.5.md). v1.5 completed under OT07 following OT04, OT05 and OT06; retain its accepted deferrals and all documented limitations. v1.6 completed under OT07; retain the [API safe operation standard](api-safe-operation-standard.md), [architecture](api-architecture-v1.6.md), [development plan](api-integration-workbench-v1.6.md) and accepted limitations and deferrals in [closure](release-closure-v1.6.0-rc.1.md). Subsequent releases require separate scope and publication approval.
@@ -157,3 +163,7 @@ Candidate inventory 201 utilities / 10 categories / 266 help entries / 222 comma
 
 ## OT04 — final candidate owner acceptance — 5 December 2026
 Owner explicitly accepted all eight OT04 requirements (8/8), including frozen scope and completed Support Case Workbench, mandatory passphrase-encrypted IndexedDB safeguards, 1,115/1,115 counted candidate checks, all nine reviewed routes, revised About/privacy/legal notices, internal governance review and documented residual risks and independent assessment limitations. Owner confirmed no material changes to previously approved provider, hosting, correspondence and data protection arrangements. Retain all previously accepted requirements, including FD01 DuckDB deferral. Stage 12 closed. Stage 13 publication preparation authorised only up to OT05; publication, merge, release, tag, deployment, stable promotion and provider configuration changes are not authorised. Exact accepted runtime/test commit ba0b916c24e668092ba336da9f690f7d20274ce6, 5/5 workflows successful. Production main remains 6c0965e3be43552ad7ecbe3e07d39a8701f4c362, immutable rollback tag v1.7.2-rc.1 ebcf323f491e21188649692649e2b04aa25f8a7e. Separate [publication preparation](publication-plan-v1.8.0-rc.1.md). Owner confirmation is not independent verification of private provider settings or legal/security certification.
+
+
+## OT07 — formal release acceptance and closure — 5 December 2026
+Owner explicitly accepted Support Case Workbench v1.8.0-rc.1 as new production baseline; all 14 development stages and eight owner decisions (including separate OT03P) closed. 1,115/1,115 candidate, 501/501 GitHub actual host, 501/501 Cloudflare actual host and 32/32 owner checks: 2,149/2,149 counted checks, not unique cases or independent certification. No outstanding or unconfirmed checks; earlier GitHub 200-tool mismatch resolved by owner cache removal and browser restart, exact cause not independently reproduced. Retain offline cache version consistency and GitHub Actions runtime maintenance as future requirements, not implementation authorisation. Immutable application and tag 6ba1313958f13e309fe976d330e2968163cff96b; previous accepted rollback v1.7.2-rc.1 ebcf323f491e21188649692649e2b04aa25f8a7e. All approved governance, privacy, maintenance, security, accessibility, safe operation, browser-first, encrypted persistence, host/workbench and independent assessment limitations and deferrals retained; FD01 DuckDB deferred. No stable promotion or new development authorised. See [release closure](release-closure-v1.8.0-rc.1.md). Earlier pending wording is historical and superseded.
