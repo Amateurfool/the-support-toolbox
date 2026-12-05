@@ -115,7 +115,7 @@ function mapping(input){
  fields(input,["source","mappings"]);const src=parseJSON(input.source);
  if(!Array.isArray(input.mappings)||input.mappings.length>200)fail("MAPPING_LIMIT");
  const target={kind:"object",value:Object.create(null)},issues=[];
- const created=new WeakSet([target]);
+ const created=new WeakSet([target]);let estimatedOutput=2;
  function write(path,node){
   if(typeof path[0]!=="string")fail("MAPPING_OBJECT_ROOT_REQUIRED");
   let current=target;
@@ -134,7 +134,7 @@ function mapping(input){
   const row=fields(input.mappings[i],["from","to"]),from=pathValue(row.from),to=pathValue(row.to,true);
   const value=lookup(src,from);
   if(value===undefined){issues.push({mapping:i,state:"missing"});continue}
-  checkNested(value);write(to,value);
+  checkNested(value);estimatedOutput+=new TextEncoder().encode(stringify(value)).length+new TextEncoder().encode(JSON.stringify(to)).length*2+to.length*8+16;if(estimatedOutput>limits.pageBytes)fail("MAPPING_OUTPUT_LIMIT");write(to,value);
  }
  const output=stringify(target);m.bytes(output,limits.pageBytes);
  return {output,issues,limitations:["Missing source fields omitted and reported; null is preserved. Review mapped values for residual sensitivity.","No expressions, script execution or automatic submission."]};
