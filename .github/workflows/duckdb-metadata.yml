@@ -20,7 +20,12 @@ jobs:
           tags=doc['dist-tags']
           version=tags['latest']
           assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.]+)?',version)
+          stable=sorted((v for v in doc['versions'] if re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)),key=lambda v:tuple(map(int,v.split('.'))))
+          print('STABLE_VERSIONS='+json.dumps(stable[-12:]))
+          print('DOCUMENTED_2_0_1_PRESENT='+str('2.0.1' in doc['versions']))
           x=doc['versions'][version]
           keys=['name','version','license','repository','gitHead','dependencies','optionalDependencies','peerDependencies','engines','_npmUser']
           print('REGISTRY_METADATA='+json.dumps({'dist-tags':tags,'published':doc.get('time',{}).get(version),'package':{k:x.get(k) for k in keys},'dist':{k:x['dist'].get(k) for k in ['integrity','shasum','tarball','fileCount','unpackedSize','signatures','attestations']}}))
+          if stable:
+              v=stable[-1]; y=doc['versions'][v]; print('HIGHEST_STABLE_METADATA='+json.dumps({'published':doc.get('time',{}).get(v),'package':{k:y.get(k) for k in keys},'dist':{k:y['dist'].get(k) for k in ['integrity','shasum','tarball','fileCount','unpackedSize','signatures','attestations']}}))
           PY
