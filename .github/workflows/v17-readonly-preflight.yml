@@ -34,6 +34,8 @@ jobs:
           def check(path):
               try:
                   url=host if path=='index.html' else host+path
+                  if host=='https://the-support-toolbox.pages.dev/' and path in ('about/index.html','legal/index.html'): url=host+path[:-10]
+                  elif path in ('about/index.html','legal/index.html'): url=host+path
                   expected=pathlib.Path(path).read_bytes()
                   with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'SupportToolbox-ReadOnlyPreflight/1.7'}),timeout=20) as r:
                       assert r.status==200 and r.geturl()==url
