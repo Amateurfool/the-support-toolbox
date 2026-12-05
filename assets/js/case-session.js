@@ -21,7 +21,7 @@ function prepare(kind,sections){ensure();const text=kind==="report"?P.report(act
 function review(exact){ensure();if(!preview||preview.epoch!==epoch||preview.revision!==active.revision||preview.text!==exact)throw Error("Output changed; review again");reviewed=true;emit()}
 function readReviewed(kind){return alive&&active&&reviewed&&preview&&preview.epoch===epoch&&preview.revision===active.revision&&(!kind||preview.kind===kind)?preview.text:""}
 function destroy(confirmed=false){check();if(hasWork()&&!confirmed)throw Error("Confirm discard of temporary/unsaved work");alive=false;clear();storage?.dispose()}
-return Object.freeze({get,replace,edit,save,setBuffer,receive,prepare,review,readReviewed,hasWork,clear:(confirmed=false)=>{if(hasWork()&&!confirmed)throw Error("Confirm discard");if(pending)throw Error("Save in progress");clear()},destroy,buffers:()=>({privateNotes,staging,draft}),state:()=>({stored,dirty,saveState,pending:!!pending})});
+return Object.freeze({get,replace,edit,save,setBuffer,receive,prepare,review,readReviewed,hasWork,clear:(confirmed=false)=>{if(hasWork()&&!confirmed)throw Error("Confirm discard");if(pending)throw Error("Save in progress");clear()},destroy,forceClear:clear,invalidate:()=>{invalidate();emit()},buffers:()=>({privateNotes,staging,draft}),state:()=>({stored,dirty,saveState,pending:!!pending})});
 }
 const api=Object.freeze({createSession});if(typeof module!=="undefined")module.exports=api;else root.toolboxCaseSession=api;
 })(typeof window!=="undefined"?window:globalThis);
