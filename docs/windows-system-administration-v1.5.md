@@ -104,3 +104,7 @@ All eight confirmations received including explicit deferrals; Stage 13 accepted
 ## OT05 — Publication complete; automated live verification passed
 
 5 December 2026: immutable prerelease v1.5.0-rc.1 published at 07:42:24 GMT, merge 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117. Candidate 762/762; both hosts 267/267; combined 1296/1296, not unique cases. See [release readiness](release-readiness-v1.5.0-rc.1.md). OT06 owner live browser verification and OT07 formal closure pending; accepted rollback remains v1.4.0-rc.1. No stable promotion or next-stage approval.
+
+## OT06 — Owner verification passed
+
+5 December 2026: both live sites 12/12 owner checks, none outstanding, no issues. Combined candidate, final live and owner verification 1320/1320. OT07 closure pending; preserve accepted v1.4 rollback. See [release readiness](release-readiness-v1.5.0-rc.1.md). No application changes or next-stage approval.

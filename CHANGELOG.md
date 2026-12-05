@@ -179,3 +179,7 @@ Final privacy guard prevents environment values as comparison identity. Candidat
 ## v1.5.0-rc.1 — publication
 
 OT04 and OT05 accepted; published 5 December 2026 at 07:42:24 GMT. Merge/tag 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117. Exact application 762/762 candidate, 267/267 automated live checks per host, 1296/1296 combined, not unique or independent certification. Owner browser review and formal closure pending; v1.4.0-rc.1 remains accepted rollback. See [readiness](docs/release-readiness-v1.5.0-rc.1.md). No stable promotion; all accepted safeguards and limitations retained.
+
+### OT06 owner browser verification — 5 December 2026
+
+GitHub Pages 12/12 and Cloudflare Pages 12/12 passed; none outstanding, no issues. Combined candidate, automated live and owner verification 1320/1320, not unique cases or independent certification. OT07 formal acceptance pending; v1.4 remains last formally accepted baseline and rollback. No stable promotion.

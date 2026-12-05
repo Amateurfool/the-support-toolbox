@@ -8,12 +8,12 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-**v1.5.0-rc.1 — Windows & System Administration Workbench** published 5 December 2026 and automated live verification passed on both hosts. Owner production browser verification and formal release closure remain pending. Last formally accepted baseline and rollback: [v1.4.0-rc.1](docs/release-closure-v1.4.0-rc.1.md). See [release readiness](docs/release-readiness-v1.5.0-rc.1.md), [roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [Windows safety standard](docs/windows-safe-operation-standard.md). Separate stable release decision and independent assessments remain outstanding.
+**v1.5.0-rc.1 — Windows & System Administration Workbench** published 5 December 2026 and automated live verification passed on both hosts. Owner production browser verification passed 24/24 on 5 December 2026; formal release closure remains pending. Last formally accepted baseline and rollback: [v1.4.0-rc.1](docs/release-closure-v1.4.0-rc.1.md). See [release readiness](docs/release-readiness-v1.5.0-rc.1.md), [roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [Windows safety standard](docs/windows-safe-operation-standard.md). Separate stable release decision and independent assessments remain outstanding.
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Release:** [v1.5.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.5.0-rc.1). 762/762 candidate checks and 267/267 automated live checks per host; 27 added Windows modes, 147 utilities and nine categories. Owner live browser confirmation pending.
+**Release:** [v1.5.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.5.0-rc.1). 762/762 candidate checks and 267/267 automated live checks per host; 27 added Windows modes, 147 utilities and nine categories. Owner live browser confirmation passed 12/12 on each host; no outstanding checks or reported issues. Formal closure pending.
 
 ## What is included
 
