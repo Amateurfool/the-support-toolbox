@@ -1,0 +1,26 @@
+name: DuckDB public metadata only
+on:
+  push:
+    branches: ['experiment/v1.7-duckdb-metadata']
+    paths: ['.github/workflows/duckdb-metadata.yml']
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public registry JSON only (no checkout, install, archive or executable)
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, re
+          url = 'https://registry.npmjs.org/@duckdb%2fduckdb-wasm'
+          with urllib.request.urlopen(urllib.request.Request(url, headers={'Accept':'application/json'}), timeout=20) as r:
+              doc=json.loads(r.read(16000000))
+          tags=doc['dist-tags']
+          version=tags['latest']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.]+)?',version)
+          x=doc['versions'][version]
+          keys=['name','version','license','repository','gitHead','dependencies','optionalDependencies','peerDependencies','engines','_npmUser']
+          print('REGISTRY_METADATA='+json.dumps({'dist-tags':tags,'published':doc.get('time',{}).get(version),'package':{k:x.get(k) for k in keys},'dist':{k:x['dist'].get(k) for k in ['integrity','shasum','tarball','fileCount','unpackedSize','signatures','attestations']}}))
+          PY
