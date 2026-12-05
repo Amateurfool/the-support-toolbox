@@ -209,3 +209,15 @@ OT02 continuation: 99/99 frozen v1.4–v1.7 capability contracts crosswalked, tw
 ## OT02 source-review deliverables assembled — awaiting owner decision
 
 All 201 registered utility IDs have source/test-evidence pointers, including original 63 and 138 subsequent additions; all 31 historical release PR registry snapshots reconcile. 33 audit entries and 64 deferred/excluded/conditional/superseded/historical entries documented, with proposed disposition index, technical debt and allocated subsequent-stage action plan. No new runtime tests or independent assessment; unrecovered individual historical rationales and broader behavioural evidence explicitly retained as limitations. [Review and owner checkpoint](v1.9.0-comprehensive-development-review.md). Await explicit owner acceptance of documentary review and separate authority for v1.9.1. v1.9.0 not formally closed. Registers remain living records, no blanket feature disposition or implementation approval. Production v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged, FD01 remains deferred, all safeguards binding. No publication or stable promotion.
+
+## OT03 — v1.9.0 formally accepted and closed
+
+Owner explicitly accepted and closed v1.9.0 Comprehensive Development Review and accepted its inventory, requirements reconciliation, architecture/technical debt assessment, both registers and recommended subsequent-stage action plan, with documented historical-evidence and independent-assessment limitations. All 33 audit entries and 64 deferred additions register entries are retained for investigation, verification and formal disposition, not implementation approval. All previously approved binding requirements, governance, safeguards, accepted limitations and deferrals remain binding; FD01 DuckDB remains deferred. The preceding awaiting-acceptance checkpoint is superseded.
+
+| Stage | Current status |
+|---|---|
+| v1.9.0 Comprehensive Development Review | Formally accepted and closed — OT03 |
+| v1.9.1 Workflow & Integration Review | Not started — separate explicit owner commencement authority required |
+| v1.9.2–v1.9.9 | Not started — retain approved programme scope and separate gates |
+
+OT03 does not contain commencement authority for v1.9.1. Do not infer it from the accepted recommended action plan or previous general continuation authority. Next gate: explicit owner authorisation for v1.9.1 review only. No application implementation, production publication, stable release promotion or v2.0 development authorised. Production v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged. Documentation-only planning branch.
