@@ -59,3 +59,31 @@ test("API request preview never accepts live auth or GET body",()=>{
  assert.throws(()=>r.request({...base,method:"POST",bodyKind:"json",bodyText:'{"accessToken":"fictional"}'}));
  assert.throws(()=>r.request({...base,method:"POST",bodyKind:"json",bodyText:'{"x":1,"x":2}'}));
 });
+
+test("API canonical form body and malformed form rejection",()=>{
+ const f={...base,method:"POST",bodyKind:"form",bodyText:"q=a+b&q="};
+ assert.equal(r.request(f).bodyText,"q=a+b&q=");
+ for(const bodyText of ["q=a%20b","q","=x","q=%ZZ","token=fake"])assert.throws(()=>r.request({...f,bodyText}));
+});
+test("API worker validates revisions and transactional evidence import",async()=>{
+ const {makeSession}=require("../assets/js/api-worker.js");
+ const s=makeSession();let id=0;
+ const send=(op,args={},expectedRevision=0,generation=1)=>s.dispatch({v:1,generation,requestId:++id,expectedRevision,op,args});
+ assert.equal((await send("status")).payload.code,"INIT_REQUIRED");
+ assert.equal((await send("init")).type,"result");
+ assert.equal((await send("request",base)).payload.method,"GET");
+ const bad=await send("import",{kind:"json",origin:"manual",text:'{"x":1,"x":2}'});
+ assert.equal(bad.type,"error");assert.equal(bad.revision,0);
+ const good=await send("import",{kind:"json",origin:"synthetic",text:'{"x":9007199254740993}'});
+ assert.equal(good.revision,1);assert.equal(good.payload.sources.length,1);
+ assert.deepEqual(Object.keys(good.payload.sources[0]).sort(),["bytes","id","kind","origin","profile"]);
+ assert.equal((await send("status")).payload.code,"STALE_OR_DUPLICATE_REQUEST");
+ assert.equal((await send("status",{},1,2)).payload.code,"STALE_OR_DUPLICATE_REQUEST");
+ assert.equal((await send("status",{},1)).payload.sources[0].id,"api-1");
+ const removed=await send("remove",{id:"api-1"},1);
+ assert.equal(removed.revision,2);assert.equal(removed.payload.totalBytes,0);
+ const blob=await send("import",{kind:"json",origin:"imported",blob:new Blob(["{}"])},2);
+ assert.equal(blob.revision,3);assert.equal(blob.payload.sources[0].id,"api-2");
+ const reset=await send("reset",{},3);assert.equal(reset.revision,4);assert.equal(reset.payload.sources.length,0);
+ assert.equal((await send("fetch",{},4)).payload.code,"UNSUPPORTED_OPERATION");
+});
