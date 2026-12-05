@@ -14,7 +14,7 @@ Updated 5 December 2026: API & Integration Workbench v1.6.0-rc.1 published, veri
 | v1.4 | Log Analysis Workbench | Complete — v1.4.0-rc.1, published and accepted |
 | v1.5 | Windows & System Administration | Complete — v1.5.0-rc.1, published, verified and accepted |
 | v1.6 | API & Integration Workbench | Complete — v1.6.0-rc.1, published, verified and accepted |
-| v1.7 | Advanced Data Investigation | Published v1.7.0-rc.1 — OT06/OT07 pending |
+| v1.7 | Advanced Data Investigation | Published and verified — OT07 pending |
 | v1.8 | Support Case Workbench | Planned |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
@@ -77,3 +77,5 @@ Frozen candidate `6169e0a04f8da9575fba08cc1d2afc7a2b96ab1b`, 980/980 counted tes
 5 December 2026 — OT04 accepted; [publication plan](publication-plan-v1.7.0-rc.1.md) prepared. Repeat CI at OT04 record passed 3/3 workflows. Corrected read-only actual baseline preflight passed 92/92 each host, 184/184 (47533582417). Provider public evidence refreshed with existing qualifications retained. No production changes; OT05 explicit publication approval and final exact-head CI/configuration/mergeability checks required. Stage 13 closed; Stage 14 preparation only.
 
 OT05 complete: v1.7.0-rc.1 published and automated live verification 419/419 on each host; [publication record](publication-plan-v1.7.0-rc.1.md). Await OT06 and OT07. Stage 14 remains open; v1.6 accepted rollback. FD01 deferred; no stable promotion or v1.8 commencement.
+
+OT06 accepted 5 December 2026: owner 12/12 each host, no outstanding checks or issues; combined 1842/1842 counted checks. OT07 formal closure pending. [Publication and verification record](publication-plan-v1.7.0-rc.1.md). FD01 deferred; no stable promotion or v1.8 commencement.

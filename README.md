@@ -8,7 +8,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-**Current deployed release: v1.7.0-rc.1 — Advanced Data Investigation Workbench.** Published 5 December 2026, 980/980 candidate and 419/419 actual-host automated checks on each host. OT06/OT07 pending; no stable promotion. See [publication record](docs/publication-plan-v1.7.0-rc.1.md).
+**Current deployed release: v1.7.0-rc.1 — Advanced Data Investigation Workbench.** Published 5 December 2026, 980/980 candidate and 419/419 actual-host automated checks on each host; 24/24 owner checks, 1842/1842 combined. Owner verification 12/12 each host; OT07 formal closure pending; no stable promotion. See [publication record](docs/publication-plan-v1.7.0-rc.1.md).
 
 **Accepted production baseline: v1.6.0-rc.1 — API & Integration Workbench.** Published, verified and formally accepted 5 December 2026; OT01–OT07 complete. 861/861 candidate checks, 354/354 automated live checks per host and 12/12 owner checks per host, 1,593/1,593 combined. Rollback: v1.5.0-rc.1. Prerelease status retained; no stable promotion. See [release closure](docs/release-closure-v1.6.0-rc.1.md), [release readiness](docs/release-readiness-v1.6.0-rc.1.md), [publication and verification](docs/publication-plan-v1.6.0-rc.1.md), [API guide](docs/api-guide.md) and [governance review](docs/api-governance-review-v1.6.md).
 
@@ -75,5 +75,5 @@ Recent history and offline access are opt-in. Users can object to persistent app
 
 See the [Responsible Publication Standard](docs/responsible-publication-standard.md), [storage and data audit](docs/data-handling-audit.md) and [risk register](docs/publication-risk-register.md). No legal compliance certification is implied.
 
-## v1.7 published prerelease — owner verification pending
-Advanced Data Investigation Workbench adds 27 native browser utility entry points and 18 guided scenarios, giving 200 utilities across ten categories in the published prerelease. Restricted XLSX/ODS inspection, comparison, validation, derived-data transformation and reviewed reports remain local. DuckDB is deferred to [FD01](docs/future-developments.md). Both hosts passed 419/419 automated live checks; OT06 owner verification and OT07 formal closure are pending. The accepted baseline and rollback remain v1.6.0-rc.1. See [v1.7 specification](docs/advanced-data-investigation-workbench-v1.7.md), [safe operation](docs/data-investigation-safe-operation-standard.md) and [governance review](docs/data-investigation-governance-review-v1.7.md).
+## v1.7 published prerelease — formal acceptance pending
+Advanced Data Investigation Workbench adds 27 native browser utility entry points and 18 guided scenarios, giving 200 utilities across ten categories in the published prerelease. Restricted XLSX/ODS inspection, comparison, validation, derived-data transformation and reviewed reports remain local. DuckDB is deferred to [FD01](docs/future-developments.md). Both hosts passed 419/419 automated live checks; OT06 owner verification passed 24/24; OT07 formal closure is pending. The accepted baseline and rollback remain v1.6.0-rc.1. See [v1.7 specification](docs/advanced-data-investigation-workbench-v1.7.md), [safe operation](docs/data-investigation-safe-operation-standard.md) and [governance review](docs/data-investigation-governance-review-v1.7.md).
