@@ -1,4 +1,5 @@
 "use strict";
+const candidateHeaders=require("./quality-hardening-headers.cjs");
 const {chromium}=require("playwright");
 const assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,".."),out=path.join(root,"browser-evidence");
@@ -14,7 +15,7 @@ const server=http.createServer((req,res)=>{
  if(missingAsset&&p===missingAsset){failedAssetRequests++;blockFurtherWorkerFetch=true;res.writeHead(503,{"Cache-Control":"no-store"}).end("Synthetic upgrade failure");return}
  const file=path.resolve(servingRoot,"."+p);
  if(!file.startsWith(servingRoot+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end("Not found");return}
- res.writeHead(200,{"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
+ res.writeHead(200,{...candidateHeaders(req.url,servingRoot),"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"});fs.createReadStream(file).pipe(res);
 });
 const results=[];
 // Poll evaluated values explicitly across the browser boundary; never rely on
