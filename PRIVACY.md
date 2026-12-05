@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-Privacy information for The Support Toolbox v1.7.0-rc.1 published prerelease, revised 5 December 2026. Owner production verification and formal acceptance completed 5 December 2026; accepted production baseline v1.7.0-rc.1. See the [website terms and privacy notice](legal/index.html).
+Privacy information for The Support Toolbox v1.7.1-rc.1 published prerelease, revised 5 December 2026. Owner production verification and formal acceptance completed 5 December 2026; accepted production baseline v1.7.1-rc.1. See the [website terms and privacy notice](legal/index.html).
 
 The Toolbox is a static browser application. Utility inputs, outputs, imported file contents and Connected Workbench payloads are designed to be processed locally in the browser, without application-managed transmission to a remote processing service or automatic persistence. No account is required by the application. No third-party runtime analytics library is included. This is an implementation description, not independent verification or a guarantee of confidentiality.
 
@@ -11,7 +11,7 @@ The Toolbox is a static browser application. Utility inputs, outputs, imported f
 | Offline-disabled preference | Browser localStorage, per origin. |
 | Focus, layout and discard protection | Session-only controls; no workbench recovery. |
 | Workspace backup | Explicit user export/import of preferences only; keep downloaded backups private. |
-| Static offline cache | Fixed 105 application assets, versioned and scope-isolated; not a runtime cache of user content. |
+| Static offline cache | Fixed 106 application assets, versioned and scope-isolated; not a runtime cache of user content. |
 | Clipboard and exports | Explicit user actions; the browser and operating system control subsequent handling. |
 
 Hosting on GitHub Pages or Cloudflare Pages involves ordinary web requests; those providers and network intermediaries may process access information such as IP addresses, timestamps and request metadata under their own policies. The project does not control their retention or browser-managed caching, history, text assistance, extensions, clipboard, downloaded files, device memory or backups. Do not include secrets in URLs or search fields. External links leave the application.
@@ -67,5 +67,5 @@ Supplied evidence, request previews, synthetic responses and notes stay in the t
 
 Selected local datasets, binary files, supported workbook stored values, derived copies, findings and notes are processed in a temporary browser worker. The application does not automatically transmit or persist the evidence, execute SQL or formulas, modify source files, or recover omitted original data from a snapshot. Default reports exclude raw rows and private/unselected notes; explicitly selected notes and exported data may still be confidential. Copy, download and reviewed report transfer are user-directed disclosures. Use fictional or authorised minimised non-sensitive evidence; check exact outputs and residual sensitivity before sharing. Reset, exit and destructive cancellation discard temporary session state, not a guarantee of secure erasure. Existing preference and offline choices, provider, transfer, retention and independent assessment limitations remain unchanged. No DuckDB or new runtime service is included.
 
-## Security, Accessibility and Quality Hardening development candidate
+## Accepted Security, Accessibility and Quality Hardening
 No new processing purpose, provider, retention period, evidence storage, automatic upload, analytics or CSP reporting collector is introduced. Static canonical and sharing metadata identifies Cloudflare Pages as the preferred discovery address; it does not cause an automatic browser redirect or transfer of user evidence. Both origins remain independently usable, with separate browser preferences. Document-level CSP and additional Cloudflare response policies restrict selected browser resource and connection capabilities; GitHub Pages has different response-header limitations. The opted-in service worker continues to request only fixed local application assets for caching; the derived maskable icon is a static asset. External links, clipboard and reviewed downloads/transfers remain user-directed. Existing provider, lawful-basis, transfer, retention, rights and confidential-reporting arrangements, qualifications and independent assessment limitations remain binding. No new legal assurance is claimed.
