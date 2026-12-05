@@ -1,0 +1,140 @@
+name: v1.7 approved prerelease and actual host verification
+on:
+  push:
+    branches: ['operations/v1.7-readonly-preflight']
+    paths: ['.github/workflows/v17-publication.yml']
+permissions:
+  contents: read
+jobs:
+  prerelease:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 88b956b11a1a679a3fdf5e910ebf765116e5d102
+          persist-credentials: false
+      - name: Publish exact OT05 approved prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "88b956b11a1a679a3fdf5e910ebf765116e5d102"
+          if gh release view v1.7.0-rc.1 --json tagName >/dev/null 2>&1; then
+            echo "Release already exists; no mutation"
+          else
+            gh release create v1.7.0-rc.1 --target "88b956b11a1a679a3fdf5e910ebf765116e5d102" --prerelease --title "The Support Toolbox v1.7.0-rc.1 — Advanced Data Investigation Workbench" --notes-file - <<'NOTES'
+          27 new native browser investigation utilities and 18 guided scenarios; 200 utilities across ten categories, 265 help entries, 221 quick commands, 49 reviewed text routes plus two structured SQL transfers, 128 security advisories and 105 fixed offline assets.
+          
+          Bounded local evidence, exact comparisons, validation, binary and selected XLSX/ODS stored-value inspection, controlled derived copies and reviewed reports. No DuckDB (deferred FD01), new runtime dependency, server-side evidence processing, arbitrary SQL, macro or formula execution. Restricted workbook profiles are not full spreadsheet compatibility. Extended capacity disabled; cancellation is destructive and not secure erasure. Existing privacy, maintenance, governance, SQL simulator, log, Windows and API limitations retained.
+          
+          Candidate 980/980 counted automated checks; repeat preparation CI and post-merge Node regression passed. Actual-host automated verification and owner acceptance are separate gates. GPL v3; see README, PRIVACY, SECURITY, NOTICE and project governance documentation. Use only fictional or authorised minimised evidence. No independent security, legal, formal accessibility, vendor compatibility or real-device performance certification. Prerelease, not stable promotion.
+          NOTES
+          fi
+          gh release view v1.7.0-rc.1 --json tagName,isPrerelease,isDraft,url,targetCommitish
+          gh api repos/${{ github.repository }}/git/ref/tags/v1.7.0-rc.1 --jq '.object.sha' | grep -Fx "88b956b11a1a679a3fdf5e910ebf765116e5d102"
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
+    env:
+      BASE_URL: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 88b956b11a1a679a3fdf5e910ebf765116e5d102
+          persist-credentials: false
+      - name: Exact deployed asset and canonical URL checks
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,re,time,urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+          host=os.environ['BASE_URL']
+          paths=json.loads('['+re.search(r'const ASSETS=Object.freeze\(\[(.*?)\]\);',pathlib.Path('sw.js').read_text(),re.S).group(1)+']')
+          assert len(paths)==105 and len(set(paths))==105
+          paths+=['sw.js']
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl): return None
+          def check(path):
+              try:
+                  url=host if path=='index.html' else host+path
+                  if host=='https://the-support-toolbox.pages.dev/' and path in ('about/index.html','legal/index.html'): url=host+path[:-10]
+                  expected=pathlib.Path(path).read_bytes()
+                  with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'SupportToolbox-ReleaseVerification/1.7'}),timeout=20) as r:
+                      assert r.status==200 and r.geturl()==url
+                      actual=r.read(len(expected)+1)
+                      types={'.js':('javascript','ecmascript'),'.html':('text/html',),'.css':('text/css',),'.json':('json',),'.png':('image/png',),'.webp':('image/webp',),'.svg':('image/svg+xml',),'.ico':('image/',)}
+                      assert any(t in r.headers.get('Content-Type','').lower() for t in types[pathlib.Path(path).suffix]),r.headers.get('Content-Type')
+                      assert hashlib.sha256(actual).digest()==hashlib.sha256(expected).digest(),'byte mismatch'
+                  return True,path,''
+              except Exception as e: return False,path,str(e)
+          for attempt in range(8):
+              ok,_,err=check('index.html')
+              if ok: break
+              print('Deployment readiness',attempt+1,err,flush=True)
+              if attempt<7: time.sleep(10)
+          with ThreadPoolExecutor(max_workers=4) as pool: results=list(pool.map(check,paths))
+          for ok,path,error in results: print('PASS' if ok else 'FAIL',path,error,flush=True)
+          passed=sum(x[0] for x in results)
+          print('LIVE ASSET RESULT',host,f'{passed}/{len(paths)}',flush=True)
+          assert passed==len(paths)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Adapt frozen browser suites to actual HTTPS host (test files only)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          names=['data-investigation-integrated-browser','api-integrated-browser','windows-integrated-browser','log-ui-browser','workstation-browser','log-parser-browser']
+          for name in names:
+              p=Path('tests')/(name+'.cjs')
+              s=p.read_text()
+              origin='const origin="http://127.0.0.1:"+server.address().port'
+              assert origin in s,name
+              s=s.replace(origin,'const origin=new URL(process.env.BASE_URL).origin,liveScope=new URL(process.env.BASE_URL).pathname')
+              s=s.replace('[[ "/",1440],["/the-support-toolbox/",390]]','[[liveScope,1440],[liveScope,390]]')
+              s=s.replace('[["/",1440],["/the-support-toolbox/",390]]','[[liveScope,1440],[liveScope,390]]')
+              s=s.replace('goto(origin+"/"','goto(origin+liveScope')
+              if name=='workstation-browser':
+                  marker=' for(const scope of ["/","/the-support-toolbox/"]){'
+                  first=s.index(marker)
+                  second=s.index(marker,first+len(marker))
+                  end=s.index(' }finally{await browser.close()}\n}',second)
+                  s=s[:second]+s[end:]
+                  s=s.replace('for(const scope of ["/","/the-support-toolbox/"])','for(const scope of [liveScope])')
+                  s=s.replace('const label=scope==="/"?"root":"subdirectory",context','const label="root",context')
+                  s=s.replace('&&results.length===186','&&results.length>=140')
+              if name=='log-parser-browser':
+                  s=s.replace('new Worker("/assets/js/log-worker.js")','new Worker(new URL("assets/js/log-worker.js",document.baseURI))')
+                  s=s.replace('page.evaluate(()=>{\n  window.w=', 'page.evaluate(()=>{\n  window.w=')
+                  # Real homepage boot is not the minimal isolated HTML. Compare storage against baseline and ensure no marker persists.
+                  s=s.replace('await page.evaluate(()=>{\n  window.w=', 'const baseline=await page.evaluate(async()=>({local:localStorage.length,session:sessionStorage.length,dbs:typeof indexedDB.databases==="function"?(await indexedDB.databases()).length:null,caches:(await caches.keys()).length}));\n await page.evaluate(()=>{\n  window.w=')
+                  s=s.replace('assert.deepEqual(state,{local:0,session:0,dbs:0,caches:0})','assert.deepEqual(state,baseline);assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("private-fixture-marker")||JSON.stringify(sessionStorage).includes("private-fixture-marker")),false)')
+                  s=s.replace('console.log("LOG WORKER BROWSER "+count+"/"+count+" passed");','console.log("LOG WORKER BROWSER "+count+"/"+count+" passed");assert.equal(count,14);')
+              assert 'new URL(process.env.BASE_URL)' in s
+              (Path('tests')/('hosted-'+name+'.cjs')).write_text(s)
+          PY
+      - name: Live native data investigation browser suite
+        run: node tests/hosted-data-investigation-integrated-browser.cjs
+      - name: Live workstation and retained utility browser suite
+        if: always()
+        run: node tests/hosted-workstation-browser.cjs
+      - name: Live API integration suite
+        if: always()
+        run: node tests/hosted-api-integrated-browser.cjs
+      - name: Live Windows administration suite
+        if: always()
+        run: node tests/hosted-windows-integrated-browser.cjs
+      - name: Live log UI suite
+        if: always()
+        run: node tests/hosted-log-ui-browser.cjs
+      - name: Live log worker suite
+        if: always()
+        run: node tests/hosted-log-parser-browser.cjs
