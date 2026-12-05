@@ -752,3 +752,168 @@ window.toolboxHelpData=Object.freeze({...window.toolboxHelpData,...{
     "limits": "Private/unselected notes and raw evidence excluded; no original recovery."
   }
 }});
+
+window.toolboxHelpData=Object.freeze({...window.toolboxHelpData,...{
+  "advanced-csv-explorer": {
+    "steps": "Import a delimited source, select explicit column IDs and filter/sort, inspect pages or a selected cell.",
+    "example": "id,name\\n001,Fictional",
+    "result": "Paged typed records and source locators.",
+    "limits": "Exact text by default; explicit numeric types only; preview may truncate."
+  },
+  "dataset-profiler": {
+    "steps": "Import a table; select source and process profile.",
+    "example": "Fictional missing, null, empty and numeric cells",
+    "result": "Counts, bounded distinct representations and numeric ranges.",
+    "limits": "Not business schema inference; capped distinct counts are lower bounds."
+  },
+  "spreadsheet-inspector": {
+    "steps": "Import binary workbook, inspect sheets, then import selected XLSX/ODS sheet by ordinal.",
+    "example": "Fictional workbook with stored value and formula",
+    "result": "Selected sheet names, stored values and formula presence.",
+    "limits": "Restricted native package/XML profiles; 1 MiB XML part; no formula/macro calculation, styles or full compatibility."
+  },
+  "data-schema-inspector": {
+    "steps": "Import a supported table or XML structure; inspect source.",
+    "example": "Fictional JSON records with missing values",
+    "result": "Observed columns and types or bounded XML structure.",
+    "limits": "No business schema or full XML validation."
+  },
+  "delimited-file-diagnostician": {
+    "steps": "Paste authorised delimited text and select header presence; review candidate profiles.",
+    "example": "id;name\\n1;Fictional",
+    "result": "Candidate widths, rejection codes and positions.",
+    "limits": "Ambiguous/unknown retained; confirm intended format."
+  },
+  "advanced-dataset-comparison": {
+    "steps": "Import two tables; choose exact key IDs and optional field mapping; compare.",
+    "example": "Fictional IDs c1 with one changed value",
+    "result": "Equal, changed, unmatched, ambiguous and invalid-key counts.",
+    "limits": "No fuzzy matching, nested comparison or arbitrary match."
+  },
+  "duplicate-record-detector": {
+    "steps": "Select table and full representation or key columns; process.",
+    "example": "Repeated fictional ID",
+    "result": "Duplicate groups, records and bounded locators.",
+    "limits": "No automatic deletion; null/missing keys invalid for selected keys."
+  },
+  "data-reconciliation-workbench": {
+    "steps": "Select two tables, map keys and fields, review missing-record results.",
+    "example": "Fictional before/after tables",
+    "result": "Per-source partition counts and bounded detail.",
+    "limits": "No automatic correction or claim of migration completeness."
+  },
+  "field-mapping-workbench": {
+    "steps": "Inspect both schemas; enter left:right IDs and preview mapping.",
+    "example": "c1:c2,c2:c1",
+    "result": "Validated column mapping.",
+    "limits": "No arbitrary expressions; mapping does not infer row correspondence."
+  },
+  "dataset-relationship-inspector": {
+    "steps": "Select parent and child tables and exact keys; inspect.",
+    "example": "Parent IDs and fictional child rows",
+    "result": "Matched, orphan, ambiguous and invalid keys.",
+    "limits": "Not a database referential-integrity guarantee."
+  },
+  "data-quality-inspector": {
+    "steps": "Select local table and process.",
+    "example": "Fictional blanks and mixed types",
+    "result": "Completeness, distinct representations and numeric observations.",
+    "limits": "No universal quality score or inferred business rules."
+  },
+  "validation-rule-builder": {
+    "steps": "Select source, add rules and validate supported profile.",
+    "example": "Required c1 and exact decimal range",
+    "result": "Passed, failed and inconclusive checks.",
+    "limits": "No regex/script or full schema conformance; absent values require explicit policy."
+  },
+  "data-type-validator": {
+    "steps": "Select field and type; validate.",
+    "example": "Text 001 versus integer profile",
+    "result": "Supported profile outcomes.",
+    "limits": "No implicit coercion or locale guessing."
+  },
+  "date-and-time-consistency-checker": {
+    "steps": "Select field and ISO or explicit DMY/MDY profile.",
+    "example": "2026-02-30",
+    "result": "Invalid or ambiguous date/time observations.",
+    "limits": "No timezone guessing, leap-second support or implicit conversion."
+  },
+  "whitespace-and-hidden-character-inspector": {
+    "steps": "Select text field and inspect characters.",
+    "example": "Fictional zero-width character",
+    "result": "Counts and UTF-16 offsets.",
+    "limits": "Selected indicators only; legitimate characters not automatically errors."
+  },
+  "file-signature-inspector": {
+    "steps": "Import binary file; enter declared extension; inspect.",
+    "example": "Fictional PNG prefix",
+    "result": "Possible format observation or mismatch.",
+    "limits": "Not definitive format identification or malware scanning."
+  },
+  "hex-viewer": {
+    "steps": "Import binary; select offset and page size.",
+    "example": "Bytes 61 62 63",
+    "result": "Hexadecimal and inert printable text.",
+    "limits": "Read-only, no editing."
+  },
+  "character-encoding-inspector": {
+    "steps": "Import binary and select encoding profile.",
+    "example": "Invalid UTF-8 sequence",
+    "result": "BOM, strict UTF-8 validity and selected decode outcome.",
+    "limits": "Not universal encoding detection; 5 MiB decode cap."
+  },
+  "line-ending-inspector": {
+    "steps": "Import local text, select source, inspect.",
+    "example": "Mixed fictional line endings",
+    "result": "Counts and bounded physical positions.",
+    "limits": "Quoted logical records may contain line endings."
+  },
+  "file-comparison-workbench": {
+    "steps": "Import two binary sources; compare.",
+    "example": "abc versus abd",
+    "result": "Exact byte equality and bounded differing offsets.",
+    "limits": "Hash equality is not authentication or semantic equivalence."
+  },
+  "data-transformation-builder": {
+    "steps": "Select table; add literal steps; review and commit.",
+    "example": "Trim fictional Name field",
+    "result": "Bounded derived preview and change counts.",
+    "limits": "No script or source mutation; combined active budgets apply."
+  },
+  "data-normalisation-workbench": {
+    "steps": "Select exact field label; add approved step; review.",
+    "example": "Fictional ' A ' and 'A'",
+    "result": "Change and collision observations.",
+    "limits": "No silent normalisation; may lose representation."
+  },
+  "column-and-field-editor": {
+    "steps": "Select table, exact labels and steps; preview.",
+    "example": "Rename ID to Identifier",
+    "result": "Derived columns and preview.",
+    "limits": "No calculated fields or original overwrite."
+  },
+  "dataset-split-and-merge": {
+    "steps": "Select source and range or two tables and explicit mappings.",
+    "example": "Fictional rows 1–2",
+    "result": "Derived row range or mapped append.",
+    "limits": "No unrestricted joins or Cartesian expansion."
+  },
+  "synthetic-data-generator": {
+    "steps": "Choose seed, row count and optional deliberate defects; preview and commit.",
+    "example": "Seed 42, 20 rows",
+    "result": "Fictional records with optional known defects.",
+    "limits": "Fixed synthetic field profile; no real personal information."
+  },
+  "data-investigation-workbench": {
+    "steps": "Import evidence; add classified notes; explicitly select non-private notes and review.",
+    "example": "Observation referring to data-1",
+    "result": "Minimised report/snapshot and reviewed transfer.",
+    "limits": "Private/unselected notes and raw rows omitted by default; restored references unresolved."
+  },
+  "data-import-troubleshooter": {
+    "steps": "Choose DI01–DI18; review observations, hypotheses and checks.",
+    "example": "DI01 CSV import failure",
+    "result": "Guided checks and limitations.",
+    "limits": "No live import, automatic correction or proven cause."
+  }
+}});

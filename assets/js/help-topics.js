@@ -18,7 +18,7 @@ window.toolboxHelpTopics=Object.freeze([
   {
     "title": "Data & File Tools",
     "section": "Category guides",
-    "body": "Eight utilities process JSON, CSV, XML, text lists, local file metadata and text encoding. Text processors accept up to one million UTF-16 units; shared import up to 5 MiB may exceed processor limits. CSV: 50,000 rows including header, 1,000 columns; conservative 8-million code-unit record expansion budget. Review data conversion and spreadsheet formula-like values."
+    "body": "Eight legacy utilities retain their original limits. The 27 new investigation modes share a temporary worker session: 5 MiB tabular source, 20 MiB imported combined, four sources, 50,000 active records, 100 columns and two million cells; stricter limits apply. Exact typed comparisons, selected workbook profiles and immutable derived datasets; no arbitrary SQL, formula calculation or automatic raw transfer. Review all exports; conditional extended capacity disabled. Text processors accept up to one million UTF-16 units; shared import up to 5 MiB may exceed processor limits. CSV: 50,000 rows including header, 1,000 columns; conservative 8-million code-unit record expansion budget. Review data conversion and spreadsheet formula-like values."
   },
   {
     "title": "Networking",

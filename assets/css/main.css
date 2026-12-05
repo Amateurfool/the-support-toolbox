@@ -71,3 +71,5 @@ html[data-workbench-layout=wide] [data-layout-eligible=false] .workbench-panels{
 
 /* API & Integration workbench */
 .api-workbench{min-width:0}.api-workbench .api-pair-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:.5rem;align-items:end;margin:.45rem 0}.api-workbench .api-pair-row label,.api-workbench .api-pair-row input{min-width:0;max-width:100%}.api-workbench .api-pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;overflow:auto}.api-workbench details{margin:.6rem 0}.api-workbench [hidden]{display:none!important}@media(max-width:650px){.api-workbench .api-pair-row{grid-template-columns:minmax(0,1fr)}.api-workbench .api-pair-row button{justify-self:start}}
+
+.data-investigation-workbench fieldset{min-width:0}.data-investigation-workbench table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}.data-investigation-workbench td,.data-investigation-workbench th{padding:.45rem;border:1px solid var(--control-border);max-width:20rem;overflow-wrap:anywhere}.data-investigation-workbench textarea{max-width:100%;overflow-wrap:anywhere}.data-investigation-workbench section{min-width:0}
