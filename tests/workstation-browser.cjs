@@ -89,8 +89,8 @@ async function main(){
    });
    if(label==="root"){
     await page.locator("#home-action-all").click();
-    const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available"&&!t.logMode&&!t.windowsMode&&!t.apiMode).map(({id,name,dataInvestigationMode})=>({id,name,dataInvestigationMode})));
-    assert.equal(tools.length,129);
+    const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available"&&!t.logMode&&!t.windowsMode&&!t.apiMode&&!t.caseMode).map(({id,name,dataInvestigationMode})=>({id,name,dataInvestigationMode})));
+    assert.equal(tools.length,128);
     for(const t of tools){
      await check("real browser mount/reset/back: "+t.name,async()=>{
       await page.locator("#open-"+t.id).click();assert.ok(await page.locator("#preview").isVisible());assert.equal(await page.locator("#preview-title").textContent(),t.name);
