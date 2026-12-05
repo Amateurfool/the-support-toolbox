@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-Privacy information for The Support Toolbox v1.7.0-rc.1 development preview, revised 5 December 2026. The live accepted baseline remains v1.6.0-rc.1 until explicitly approved publication. See the [website terms and privacy notice](legal/index.html).
+Privacy information for The Support Toolbox v1.7.0-rc.1 published prerelease, revised 5 December 2026. Owner production verification and formal acceptance remain pending; previously accepted baseline v1.6.0-rc.1. See the [website terms and privacy notice](legal/index.html).
 
 The Toolbox is a static browser application. Utility inputs, outputs, imported file contents and Connected Workbench payloads are designed to be processed locally in the browser, without application-managed transmission to a remote processing service or automatic persistence. No account is required by the application. No third-party runtime analytics library is included. This is an implementation description, not independent verification or a guarantee of confidentiality.
 
@@ -63,6 +63,6 @@ Temporary, local worker/interface processing of selected supplied evidence, mapp
 ## API & Integration development preview
 Supplied evidence, request previews, synthetic responses and notes stay in the temporary mounted local worker/session. No actual API requests, webhook delivery, authentication, remote schema resolution or command execution. Explicit reviewed reports can be copied, downloaded or transferred; private/unselected notes and raw source content excluded from default report, with residual sensitivity possible. Restored snapshots are projected summaries, not raw evidence. Session exit/reset/worker termination discards temporary state but cannot guarantee erasure. External documentation links are user-initiated and separate. No new provider, storage choice, retention policy or international transfer arrangement; independent assessment limitations retained.
 
-## Advanced Data Investigation development preview
+## Advanced Data Investigation Workbench
 
 Selected local datasets, binary files, supported workbook stored values, derived copies, findings and notes are processed in a temporary browser worker. The application does not automatically transmit or persist the evidence, execute SQL or formulas, modify source files, or recover omitted original data from a snapshot. Default reports exclude raw rows and private/unselected notes; explicitly selected notes and exported data may still be confidential. Copy, download and reviewed report transfer are user-directed disclosures. Use fictional or authorised minimised non-sensitive evidence; check exact outputs and residual sensitivity before sharing. Reset, exit and destructive cancellation discard temporary session state, not a guarantee of secure erasure. Existing preference and offline choices, provider, transfer, retention and independent assessment limitations remain unchanged. No DuckDB or new runtime service is included.
