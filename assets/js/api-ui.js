@@ -210,7 +210,7 @@ function mount(host,initialMode,opts={}){
   for(const n of notes){
    const b=box(content,n.id+" — "+n.kind+(n.private?" (private)":""));make(b,"p",n.text);explain(b,n.references.map(r=>r.id+(r.resolved?"":" (unresolved)")).join(", ")||"No evidence references");
    if(!n.private)selections.push([n.id,field(b,"Include "+n.id+" in reviewed report","checkbox",false)]);
-   button(b,"Edit note",()=>{noteForm(b,n);draft=true;invalidate()});
+   button(b,"Edit note",()=>{if(b.querySelector("fieldset"))return;noteForm(b,n);draft=true;invalidate()});
    button(b,"Remove "+n.id,()=>{if(confirm("Remove this note?"))run("note-remove",{id:n.id},{refresh:true,show:false})});
   }
   const report=box(content,"Prepare reviewed output");
