@@ -31,15 +31,16 @@ function mapping(a,b,pairs){
 }
 function same(a,b){if(a.kind==="nested"||b.kind==="nested")fail("NESTED_COMPARISON_UNSUPPORTED");if(a.kind!==b.kind)return false;return a.kind==="number"?m.compareNumber(a.value,b.value)===0:a.value===b.value}
 function compare(a,b,opts){
- fields(opts,["leftKeys","rightKeys","fields","allowEmpty","normalisation"]);
+ fields(opts,["leftKeys","rightKeys","fields","allowEmpty","normalisation","view"]);
  if(!Array.isArray(opts.leftKeys)||!Array.isArray(opts.rightKeys)||opts.leftKeys.length!==opts.rightKeys.length)fail("KEY_ARITY_MISMATCH");
+ const view=opts.view??"all";if(!["all","missing","ambiguous","changed","invalid"].includes(view))fail("INVALID_COMPARISON_VIEW");
  const policy={allowEmpty:opts.allowEmpty??false,normalisation:opts.normalisation??"exact"},x=group(a,opts.leftKeys,policy),y=group(b,opts.rightKeys,policy);
  const pairs=mapping(a,b,opts.fields??a.columns.filter(c=>b.columns.some(d=>d.label===c.label)).map(c=>({left:c.id,right:b.columns.find(d=>d.label===c.label).id})));
  if(!pairs.length)fail("NO_COMPARABLE_FIELDS");
  for(const [t,side] of [[a,"li"],[b,"ri"]])for(const r of t.rows)for(const p of pairs)if(r.cells[p[side]].kind==="nested")fail("NESTED_COMPARISON_UNSUPPORTED");
  const counts={left:{equal:0,changed:0,unmatched:0,ambiguous:0,invalidKey:x.invalid.length},right:{equal:0,changed:0,unmatched:0,ambiguous:0,invalidKey:y.invalid.length}};
  let differences=0,representationDifferences=0,detailCount=0;const details=[],bound={bytes:0,truncated:false};
- function add(z){detailCount++;boundedPush(details,z,bound)}
+ function add(z){if(view!=="all"&&!(view==="missing"&&z.kind==="unmatched")&&!(view==="ambiguous"&&z.kind==="ambiguous")&&!(view==="changed"&&["changed","representation"].includes(z.kind))&&!(view==="invalid"&&z.kind.startsWith("invalid-")))return;detailCount++;boundedPush(details,z,bound)}
  for(const k of new Set([...x.map.keys(),...y.map.keys()])){
   const l=x.map.get(k)?.rows||[],r=y.map.get(k)?.rows||[];
   if(l.length>1||r.length>1){counts.left.ambiguous+=l.length;counts.right.ambiguous+=r.length;add({kind:"ambiguous",leftCount:l.length,rightCount:r.length,left:refs(l),right:refs(r)});continue}
@@ -50,7 +51,7 @@ function compare(a,b,opts){
   if(changed||repr)add({kind:changed?"changed":"representation",left:refs(l),right:refs(r),differences:changed,representationDifferences:repr,fields,fieldsTruncated:changed+repr>fields.length});
  }
  for(const r of x.invalid)add({kind:"invalid-left-key",left:[r.ordinal]});for(const r of y.invalid)add({kind:"invalid-right-key",right:[r.ordinal]});
- return {counts,differences,representationDifferences,normalisationCollisions:{left:x.collisions,right:y.collisions},details,detailTruncated:bound.truncated||detailCount>details.length||details.some(d=>d.fieldsTruncated||d.leftCount>d.left?.length||d.rightCount>d.right?.length),completeCount:true,policy};
+ return {counts,differences,representationDifferences,normalisationCollisions:{left:x.collisions,right:y.collisions},details,detailTruncated:bound.truncated||detailCount>details.length||details.some(d=>d.fieldsTruncated||d.leftCount>d.left?.length||d.rightCount>d.right?.length),completeCount:true,policy,view};
 }
 function relationship(parent,child,a){
  fields(a,["parentKeys","childKeys","allowEmpty","normalisation"]);if(!Array.isArray(a.parentKeys)||!Array.isArray(a.childKeys)||a.parentKeys.length!==a.childKeys.length)fail("KEY_ARITY_MISMATCH");

@@ -29,7 +29,7 @@ function makeSession(){
    if(!["binary","xlsx","ods"].includes(profile)){text=p.decodeSource(raw,encoding).text;raw=null;}
   }else{text=a.text;meta.encoding="utf-8"}
   if(["xlsx","ods"].includes(profile)){
-   fields(a.options,["sheet"]);if(!Number.isInteger(a.options.sheet))fail("SELECT_SHEET");const result=await spreadsheet.inspect(raw,profile,a.options.sheet);parsed=result.dataset;meta.sheet=a.options.sheet;meta.profile=profile+"-stored-values-v1";meta.decodedUnits=parsed.decodedUnits;meta.recordCount=parsed.recordCount;meta.columnCount=parsed.columnCount;
+   fields(a.options,["sheet"]);if(!Number.isInteger(a.options.sheet))fail("SELECT_SHEET");const result=await spreadsheet.inspect(raw,profile,a.options.sheet);parsed=result.dataset;meta.sheet=a.options.sheet;meta.formulaCount=parsed.formulaCount;meta.profile=profile+"-stored-values-v1";meta.decodedUnits=parsed.decodedUnits;meta.recordCount=parsed.recordCount;meta.columnCount=parsed.columnCount;
   }else if(profile!=="binary"){
    decodedUnits=text.length;meta.decodedUnits=decodedUnits;m.budget([...existing,meta]);
    if(a.options!==undefined)fields(a.options,profile==="delimited"?["delimiter","header"]:[]);
@@ -41,7 +41,7 @@ function makeSession(){
  function descendants(id){const ids=new Set([id]);let changed=true;while(changed){changed=false;for(const s of items.values())if(s.meta.parents?.some(p=>ids.has(p))&&!ids.has(s.meta.id)){ids.add(s.meta.id);changed=true}}return ids}
  function remove(id){get(id);for(const k of descendants(id))items.delete(k);revision++;return summary()}
  function addDerived(parsed,parents=[],origin="derived"){
-  if(!Array.isArray(parents)||parents.length>2||new Set(parents).size!==parents.length)fail("INVALID_PARENTS");parents.forEach(get);if(!["derived","synthetic"].includes(origin))fail("INVALID_ORIGIN");const meta=Object.freeze({id:"data-"+next,kind:"table",origin,profile:parsed.profile,encoding:null,byteLength:parsed.byteLength,decodedUnits:parsed.decodedUnits,recordCount:parsed.recordCount,columnCount:parsed.columnCount,parents:Object.freeze(parents.slice())});m.budget([...items.values()].map(s=>s.meta).concat(meta));items.set(meta.id,{meta,parsed});next++;revision++;return summary();
+  if(!Array.isArray(parents)||parents.length>2||new Set(parents).size!==parents.length)fail("INVALID_PARENTS");parents.forEach(get);if(!["derived","synthetic"].includes(origin))fail("INVALID_ORIGIN");const meta=Object.freeze({id:"data-"+next,kind:"table",origin,profile:parsed.profile,encoding:null,byteLength:parsed.byteLength,decodedUnits:parsed.decodedUnits,recordCount:parsed.recordCount,columnCount:parsed.columnCount,parents:Object.freeze(parents.slice()),history:Object.freeze((parsed.history||[]).map(h=>Object.freeze({...h})))});m.budget([...items.values()].map(s=>s.meta).concat(meta));items.set(meta.id,{meta,parsed});next++;revision++;return summary();
  }
  function reset(){items.clear();revision++;return summary()}
  function table(id){const x=get(id);if(x.meta.kind!=="table")fail("TABLE_REQUIRED");return x.parsed}
