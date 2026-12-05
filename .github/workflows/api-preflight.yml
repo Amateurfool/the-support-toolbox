@@ -1,0 +1,40 @@
+name: API & Integration prerelease preflight (read only)
+on:
+  push:
+    branches: ['ops/preflight-api-v1.6.0-rc.1']
+permissions:
+  contents: read
+  deployments: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify main, tag absence, and active deployment references
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "f0a2fee3c748cb953cfcc5b0fb4e2667886c06de"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.5.0-rc.1 --jq .sha)" = "26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117"
+          if gh release view v1.6.0-rc.1 >/dev/null 2>&1; then exit 1; fi
+          if gh api repos/Amateurfool/the-support-toolbox/git/ref/tags/v1.6.0-rc.1 >/dev/null 2>&1; then exit 1; fi
+          gh api repos/Amateurfool/the-support-toolbox/pages --jq '{status,html_url,build_type,source}'
+          test "$(gh api repos/Amateurfool/the-support-toolbox/pages --jq '.source.branch + ":" + .source.path')" = "main:/"
+          gh api 'repos/Amateurfool/the-support-toolbox/deployments?per_page=20' --jq '.[] | {id,sha,environment,ref,creator:.creator.login}' > /tmp/deployments.jsonl
+          cat /tmp/deployments.jsonl
+          jq -r 'select(.sha=="26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117" or .sha=="f0a2fee3c748cb953cfcc5b0fb4e2667886c06de") | .id' /tmp/deployments.jsonl | while read -r id; do
+            echo "DEPLOYMENT $id"; gh api "repos/Amateurfool/the-support-toolbox/deployments/$id/statuses" --jq '.[] | {state,environment,environment_url,log_url,description}'
+          done
+          git fetch --no-tags --depth=1 origin 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117
+          mkdir -p "$RUNNER_TEMP/baseline"
+          git archive 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117 | tar -x -C "$RUNNER_TEMP/baseline"
+          cp tests/windows-preflight-assets.cjs "$RUNNER_TEMP/baseline/"
+          cd "$RUNNER_TEMP/baseline"
+          TOOLBOX_URL=https://amateurfool.github.io/the-support-toolbox/ node windows-preflight-assets.cjs
+          TOOLBOX_URL=https://the-support-toolbox.pages.dev/ node windows-preflight-assets.cjs
