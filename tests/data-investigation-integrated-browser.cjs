@@ -80,5 +80,16 @@ for(const [prefix,width] of [["/",1440],["/the-support-toolbox/",390]]){
  const offline=await browser.newContext({viewport:{width,height:900}}),p=await offline.newPage();p.on("dialog",d=>d.accept());
  await check(prefix+" opted-in fixed offline cache and real worker",async()=>{await p.goto(origin+prefix);await p.locator("#settings").click();await p.locator("#offline-enable").click();await p.keyboard.press("Escape");await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload({waitUntil:"load"});await p.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{}, {timeout:25000});assert.match(await p.locator("#offline-status").textContent(),/105\/105/);await offline.setOffline(true);await p.reload({waitUntil:"load"});await p.locator("#search").fill("Advanced CSV Explorer");await p.locator("#open-advanced-csv-explorer").click();const w=p.locator("#sql-root");await w.getByText("Local data worker ready.",{exact:true}).waitFor();await w.getByLabel("Paste local evidence",{exact:true}).fill("id\n001");await w.getByRole("button",{name:"Import local evidence",exact:true}).click();await w.getByText("Local operation complete. Review findings and limitations.",{exact:true}).waitFor();await w.getByRole("button",{name:"Show record page",exact:true}).click();await w.getByText("Local operation complete. Review findings and limitations.",{exact:true}).waitFor();assert.equal(JSON.parse(await w.getByLabel("Exact output or analysis result",{exact:true}).inputValue()).rows[0].cells[0].value,"001")});await offline.close()
  }
- console.log("DATA INVESTIGATION BROWSER CHECKS "+checks+"/"+checks)
+
+ const stalled=await browser.newContext({serviceWorkers:"block"});
+ await stalled.addInitScript(()=>{window.Worker=class{postMessage(m){if(m.op==="init")queueMicrotask(()=>this.onmessage?.({data:{v:1,generation:m.generation,requestId:m.requestId,revision:0,type:"result",payload:{sources:[],budget:{}}}}))}terminate(){}}});
+ const stalledPage=await stalled.newPage();stalledPage.on("dialog",d=>d.accept());
+ await check("simulated stalled worker watchdog discards temporary session",async()=>{
+  await stalledPage.goto(origin+"/");await stalledPage.locator("#search").fill("Advanced CSV Explorer");await stalledPage.locator("#open-advanced-csv-explorer").click();const panel=stalledPage.locator("#sql-root");
+  await panel.getByText("Local data worker ready.",{exact:true}).waitFor();await panel.getByLabel("Paste local evidence",{exact:true}).fill("id\nFICTIONAL_WATCHDOG");await panel.getByRole("button",{name:"Import local evidence",exact:true}).click();
+  await panel.getByText("Local operation timed out. Entire investigation discarded; reset to restart.",{exact:true}).waitFor({timeout:15000});
+  assert.ok(await panel.getByLabel("Exact output or analysis result",{exact:true}).isHidden());assert.equal(await panel.getByLabel("Paste local evidence",{exact:true}).inputValue(),"");
+  await panel.getByRole("button",{name:"Reset investigation",exact:true}).click();await panel.getByText("Local data worker ready.",{exact:true}).waitFor();assert.match(await panel.textContent(),/0 sources/);
+ });await stalled.close();
+ console.log("DATA INVESTIGATION BROWSER CHECKS "+checks+"/"+checks);assert.equal(checks,39)
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

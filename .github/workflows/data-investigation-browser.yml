@@ -26,6 +26,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
       - run: node tests/api-integrated-browser.cjs
+      - run: node tests/windows-ui-browser.cjs
       - run: node tests/windows-integrated-browser.cjs
       - run: node tests/log-ui-browser.cjs
       - run: node tests/sql-interface-browser.cjs
