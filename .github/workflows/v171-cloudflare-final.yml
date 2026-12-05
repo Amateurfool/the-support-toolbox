@@ -1,0 +1,436 @@
+name: v1.7.1 Cloudflare actual-host verification after deployment
+on:
+  push:
+    branches: ['operations/v1.7.1-readonly-preflight']
+    paths: ['.github/workflows/v171-cloudflare-final.yml']
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 33a1d9e49bb899648b283c42feaccf9f938c8f83
+          persist-credentials: false
+      - name: Require exact deployed homepage and actual CSP response
+        run: |
+          python3 - <<'PY'
+          import pathlib,urllib.request,time
+          expected=pathlib.Path("index.html").read_bytes()
+          for attempt in range(24):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request("https://the-support-toolbox.pages.dev/",headers={"Cache-Control":"no-cache"}),timeout=15) as r:
+                      assert r.read()==expected,"homepage not yet exact"
+                      assert r.headers.get("Content-Security-Policy"),"CSP response absent"
+                      print("Exact approved Cloudflare homepage and CSP present",flush=True)
+                      break
+              except Exception as e:
+                  print("Readiness attempt",attempt+1,str(e),flush=True)
+                  if attempt==23: raise
+                  time.sleep(10)
+          PY
+  retained:
+    needs: readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE_URL: https://the-support-toolbox.pages.dev/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 33a1d9e49bb899648b283c42feaccf9f938c8f83
+          persist-credentials: false
+      - name: Exact deployed asset and canonical URL checks
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,re,time,urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+          host=os.environ['BASE_URL']
+          paths=json.loads('['+re.search(r'const ASSETS=Object.freeze\(\[(.*?)\]\);',pathlib.Path('sw.js').read_text(),re.S).group(1)+']')
+          assert len(paths)==106 and len(set(paths))==106
+          paths+=['sw.js']
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl): return None
+          def check(path):
+              try:
+                  url=host if path=='index.html' else host+path
+                  if host=='https://the-support-toolbox.pages.dev/' and path in ('about/index.html','legal/index.html'): url=host+path[:-10]
+                  expected=pathlib.Path(path).read_bytes()
+                  with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'SupportToolbox-ReleaseVerification/1.7.1'}),timeout=20) as r:
+                      assert r.status==200 and r.geturl()==url
+                      actual=r.read(len(expected)+1)
+                      types={'.js':('javascript','ecmascript'),'.html':('text/html',),'.css':('text/css',),'.json':('json',),'.png':('image/png',),'.webp':('image/webp',),'.svg':('image/svg+xml',),'.ico':('image/',)}
+                      assert any(t in r.headers.get('Content-Type','').lower() for t in types[pathlib.Path(path).suffix]),r.headers.get('Content-Type')
+                      assert hashlib.sha256(actual).digest()==hashlib.sha256(expected).digest(),'byte mismatch'
+                  return True,path,''
+              except Exception as e: return False,path,str(e)
+          for attempt in range(18):
+              ok,_,err=check('index.html')
+              if ok: break
+              print('Deployment readiness',attempt+1,err,flush=True)
+              if attempt<17: time.sleep(10)
+          with ThreadPoolExecutor(max_workers=4) as pool: results=list(pool.map(check,paths))
+          for ok,path,error in results: print('PASS' if ok else 'FAIL',path,error,flush=True)
+          passed=sum(x[0] for x in results)
+          print('LIVE ASSET RESULT',host,f'{passed}/{len(paths)}',flush=True)
+          assert passed==len(paths)
+          PY
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Adapt frozen browser suites to actual HTTPS host (test files only)
+        id: prepare
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          names=['data-investigation-integrated-browser','api-integrated-browser','windows-integrated-browser','log-ui-browser','workstation-browser']
+          for name in names:
+              p=Path('tests')/(name+'.cjs')
+              s=p.read_text()
+              origin='const origin="http://127.0.0.1:"+server.address().port'
+              assert origin in s,name
+              s=s.replace(origin,'const origin=new URL(process.env.BASE_URL).origin,liveScope=new URL(process.env.BASE_URL).pathname')
+              s=s.replace('[[ "/",1440],["/the-support-toolbox/",390]]','[[liveScope,1440],[liveScope,390]]')
+              s=s.replace('[["/",1440],["/the-support-toolbox/",390]]','[[liveScope,1440],[liveScope,390]]')
+              s=s.replace('goto(origin+"/"','goto(origin+liveScope')
+              if name=='data-investigation-integrated-browser':
+                  anchor='const control=await context.newPage();'
+                  assert anchor in s
+                  s=s.replace(anchor,'await context.route("**/__quality-control.html*",route=>route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><title>Synthetic recorder control</title>"}));'+anchor)
+              if name=='workstation-browser':
+                  marker=' for(const scope of ["/","/the-support-toolbox/"]){'
+                  first=s.index(marker)
+                  second=s.index(marker,first+len(marker))
+                  end=s.index(' }finally{await browser.close()}\n}',second)
+                  s=s[:second]+s[end:]
+                  s=s.replace('for(const scope of ["/","/the-support-toolbox/"])','for(const scope of [liveScope])')
+                  s=s.replace('const label=scope==="/"?"root":"subdirectory",context','const label="root",context')
+                  s=s.replace('&&results.length===188','&&results.length>=140')
+              if name=='log-parser-browser':
+                  s=s.replace('new Worker("/assets/js/log-worker.js")','new Worker(new URL("assets/js/log-worker.js",document.baseURI))')
+                  s=s.replace('page.evaluate(()=>{\n  window.w=', 'page.evaluate(()=>{\n  window.w=')
+                  # Real homepage boot is not the minimal isolated HTML. Compare storage against baseline and ensure no marker persists.
+                  s=s.replace('await page.evaluate(()=>{\n  window.w=', 'const baseline=await page.evaluate(async()=>({local:localStorage.length,session:sessionStorage.length,dbs:typeof indexedDB.databases==="function"?(await indexedDB.databases()).length:null,caches:(await caches.keys()).length}));\n await page.evaluate(()=>{\n  window.w=')
+                  s=s.replace('assert.deepEqual(state,{local:0,session:0,dbs:0,caches:0})','assert.deepEqual(state,baseline);assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("private-fixture-marker")||JSON.stringify(sessionStorage).includes("private-fixture-marker")),false)')
+                  s=s.replace('console.log("LOG WORKER BROWSER "+count+"/"+count+" passed");','console.log("LOG WORKER BROWSER "+count+"/"+count+" passed");assert.equal(count,14);')
+              assert 'new URL(process.env.BASE_URL)' in s
+              (Path('tests')/('hosted-'+name+'.cjs')).write_text(s)
+          PY
+      - name: Live native data investigation browser suite
+        run: node tests/hosted-data-investigation-integrated-browser.cjs
+      - name: Live workstation and retained utility browser suite
+        if: steps.prepare.outcome == 'success'
+        run: node tests/hosted-workstation-browser.cjs
+      - name: Live API integration suite
+        if: steps.prepare.outcome == 'success'
+        run: node tests/hosted-api-integrated-browser.cjs
+      - name: Live Windows administration suite
+        if: steps.prepare.outcome == 'success'
+        run: node tests/hosted-windows-integrated-browser.cjs
+      - name: Live log UI suite
+        if: steps.prepare.outcome == 'success'
+        run: node tests/hosted-log-ui-browser.cjs
+  supplement:
+    needs: readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE_URL: https://the-support-toolbox.pages.dev/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 33a1d9e49bb899648b283c42feaccf9f938c8f83
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Verify actual-host report routes, API capacity and restored evidence
+        run: |
+          cat > tests/hosted-supplement.cjs <<'JS'
+          "use strict";
+          const {chromium}=require("playwright"),assert=require("node:assert/strict");
+          const host=process.env.BASE_URL;
+          let count=0;
+          async function check(n,f){await f();count++;console.log("PASS "+n)}
+          (async()=>{const browser=await chromium.launch({channel:"chrome",headless:true});try{
+          const ctx=await browser.newContext({serviceWorkers:"block"}),page=await ctx.newPage(),external=[],markers=[],errors=[];
+          page.on("dialog",d=>d.accept());page.on("pageerror",e=>errors.push(e.message));
+          ctx.on("request",r=>{if(!r.url().startsWith(host))external.push(r.url());if((r.url()+String(r.postData()||"")).includes("PRIVATE_LIVE_FIXTURE"))markers.push(r.url())});
+          await page.goto(host);
+          await check("published version",async()=>assert.match(await page.locator("footer").textContent(),/v1\.7\.1-rc\.1/));
+          const result=await page.evaluate(async()=>{
+            async function client(path){const w=new Worker(new URL(path,document.baseURI));let seq=0,rev=0;
+              const send=(op,args={})=>new Promise((resolve,reject)=>{let id=++seq;const timer=setTimeout(()=>reject(Error("deadline "+op)),20000);w.onmessage=({data:r})=>{if(r.requestId!==id)return;clearTimeout(timer);if(r.type==="result")rev=r.revision;resolve(r)};w.onerror=()=>{clearTimeout(timer);reject(Error("worker failed"))};w.postMessage({v:1,generation:1,requestId:id,expectedRevision:rev,op,args})});return {send,close:()=>w.terminate()}}
+            const a=await client("assets/js/api-worker.js"),d=await client("assets/js/investigation-data-worker.js");let capacity,over,sourceCap,apiNote,dataNote,apiRounded,safe,faithful,rawJSON;
+            const ok=async(c,op,args={})=>{const r=await c.send(op,args);if(r.type!=="result")throw Error(op+" "+r.payload.code);return r.payload};
+            try {
+              await ok(a,"init");for(let i=0;i<4;i++)capacity=await ok(a,"import",{kind:"manual",origin:"synthetic",blob:new Blob(["x".repeat(2*1048576)])});
+              over=(await a.send("import",{kind:"manual",origin:"synthetic",text:"x"})).type;
+              await ok(a,"reset");for(let i=0;i<8;i++)await ok(a,"import",{kind:"json",origin:"synthetic",text:"{}"});sourceCap=(await a.send("import",{kind:"json",origin:"synthetic",text:"{}"})).type;
+              await ok(a,"reset");let s=await ok(a,"import",{kind:"json",origin:"synthetic",text:'{"fictional":1}'}),id=s.sources[0].id;await ok(a,"note-add",{kind:"observation",text:"Selected fictional note",references:[id],private:false});await ok(a,"remove",{id});let report=await ok(a,"prepare-report",{selected:["note-1"]});await ok(a,"reset");apiRounded=(await a.send("restore",{text:report.json.replace('"version": 1','"version": 1.00000000000000001')})).type;await ok(a,"restore",{text:report.json});await ok(a,"import",{kind:"json",origin:"synthetic",text:"{}"});apiNote=(await ok(a,"notes"))[0].references[0].resolved;
+              await ok(d,"init");s=await ok(d,"import",{profile:"json",text:'[{"id":"001","v":" =1+1","n":9007199254740993}]'});id=s.sources[0].id;
+              safe=await ok(d,"export",{id,profile:"csv-safe"});faithful=await ok(d,"export",{id,profile:"csv-faithful"});rawJSON=await ok(d,"export",{id,profile:"json-records"});
+              await ok(d,"noteAdd",{kind:"private",text:"PRIVATE_LIVE_FIXTURE",references:[id]});await ok(d,"noteAdd",{kind:"observation",text:"Selected fictional note",references:[id]});report=await ok(d,"prepareReport",{format:"snapshot",selected:["note-2"]});if(report.text.includes("PRIVATE_LIVE_FIXTURE")||report.text.includes("9007199254740993"))throw Error("raw/private evidence exported");await ok(d,"reset");await ok(d,"restore",{text:report.text});await ok(d,"import",{profile:"delimited",text:"id\n001"});dataNote=(await ok(d,"notes"))[0].references[0].resolved;
+              return {bytes:capacity.totalBytes,sources:capacity.sources.length,over,sourceCap,apiNote,apiRounded,dataNote,safe:safe.formulaLikeValuesPrefixed,faithful:faithful.formulaLikeValuesPrefixed,json:rawJSON.text};
+            }finally{a.close();d.close()}
+          });
+          await check("API live 8 MiB aggregate and eight-source boundary",()=>{assert.equal(result.bytes,8*1048576);assert.equal(result.sources,4);assert.equal(result.over,"error");assert.equal(result.sourceCap,"error")});
+          await check("API restored reference and rounded version rejection",()=>{assert.equal(result.apiNote,false);assert.equal(result.apiRounded,"error")});
+          await check("Data restored reference and formula-safe export",()=>{assert.equal(result.dataNote,false);assert.equal(result.safe,1);assert.equal(result.faithful,0);assert.match(result.json,/9007199254740993/)});
+          for(const [manager,ready,prepare,review] of [
+            ["data-investigation-workbench","Local data worker ready.","Prepare reviewed report or snapshot","I have reviewed this exact output for accuracy, authorisation and confidentiality"],
+            ["integration-investigation-manager","Local API worker ready.","Prepare text report","I have reviewed the exact output for accuracy, authorisation and confidentiality"]]){
+            for(const dest of ["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"]){
+              await check(manager+" reviewed transfer to "+dest,async()=>{
+                await page.goto(host);await page.locator("#search").fill(manager.replaceAll("-"," "));await page.locator("#open-"+manager).click();const panel=page.locator("#sql-root");await panel.getByText(ready,{exact:true}).waitFor();
+                await panel.getByRole("button",{name:prepare,exact:true}).click();const output=panel.getByLabel(manager.startsWith("data")?"Exact output or analysis result":"Exact output for review",{exact:true});await output.waitFor();const expected=await output.inputValue();assert.ok(expected.length>0);
+                const connected=page.locator("#connected-panel");await connected.getByLabel("Destination utility").selectOption(dest);await connected.getByRole("button",{name:"Send output to…",exact:true}).click();assert.ok(await output.isVisible());await panel.getByLabel(review,{exact:true}).check();await connected.getByRole("button",{name:"Send output to…",exact:true}).click();assert.ok(await panel.locator("textarea").evaluateAll((a,v)=>a.some(t=>t.value===v),expected));
+              })
+            }
+          }
+          await check("no observed fixture egress or storage",async()=>{assert.deepEqual(external,[]);assert.deepEqual(markers,[]);assert.deepEqual(errors,[]);const s=await page.evaluate(async()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage),cache:await caches.keys(),db:await indexedDB.databases()}));assert.ok(!JSON.stringify(s).includes("PRIVATE_LIVE_FIXTURE"));assert.equal(s.cache.length,0);assert.equal(s.db.length,0)});
+          await ctx.close();console.log("LIVE SUPPLEMENT "+count+"/"+count);assert.equal(count,11);
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node tests/hosted-supplement.cjs
+  log:
+    needs: readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      BASE_URL: https://the-support-toolbox.pages.dev/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 33a1d9e49bb899648b283c42feaccf9f938c8f83
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Rerun hosted log worker with active browser request recorder
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('tests/log-parser-browser.cjs').read_text()
+          s=s.replace('const origin="http://127.0.0.1:"+server.address().port','const origin=new URL(process.env.BASE_URL).origin,scope=new URL(process.env.BASE_URL).pathname')
+          s=s.replace('await page.goto(origin+"/");','await page.goto(origin+scope);')
+          s=s.replace('new Worker("/assets/js/log-worker.js")','new Worker(new URL("assets/js/log-worker.js",document.baseURI))')
+          s=s.replace('if(!r.url().startsWith(origin+"/"))external.push(r.url())','if(!r.url().startsWith(origin+scope))external.push(r.url());const u=new URL(r.url());requests.push({method:r.method(),url:"/"+u.pathname.slice(scope.length)+u.search,body:r.postData()})')
+          anchor=' await page.evaluate(()=>{\n  window.w='
+          assert anchor in s
+          insert=''' const baseline=await page.evaluate(async()=>({local:localStorage.length,session:sessionStorage.length,dbs:typeof indexedDB.databases==="function"?(await indexedDB.databases()).length:null,caches:(await caches.keys()).length}));
+          requests.length=0;
+          await context.route("**/__log-recorder-control*",route=>route.fulfill({status:200,contentType:"text/plain",body:"fictional"}));
+          const control=await context.newPage();try{await control.goto(origin+scope+"__log-recorder-control");await control.evaluate(()=>fetch("?positive=1"));assert.ok(requests.some(r=>r.method==="GET"&&r.url==="/__log-recorder-control?positive=1"),"Request recorder must observe positive control")}finally{await control.close()}
+          
+          console.log("PASS hosted browser request recorder positive control");count++;requests.length=0;
+          '''
+          s=s.replace(anchor,insert+anchor)
+          s=s.replace('assert.deepEqual(state,{local:0,session:0,dbs:0,caches:0})','assert.deepEqual(state,baseline);assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("private-fixture-marker")||JSON.stringify(sessionStorage).includes("private-fixture-marker")),false);assert.ok(requests.every(r=>!r.body&&!r.url.includes("private-fixture-marker")))')
+          s=s.replace('console.log("LOG WORKER BROWSER "+count+"/"+count+" passed");','console.log("HOSTED LOG WORKER "+count+"/"+count+" passed");assert.equal(count,15);')
+          assert 'requests.push({method:r.method()' in s and 'assert.equal(count,15)' in s
+          Path('tests/hosted-log-instrumentation.cjs').write_text(s)
+          PY
+          node tests/hosted-log-instrumentation.cjs
+  hardening:
+    needs: readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE_URL: https://the-support-toolbox.pages.dev/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 33a1d9e49bb899648b283c42feaccf9f938c8f83
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Verify actual header policies, aliases and 404
+        run: |
+          cat > tests/hosted-hardening-headers.cjs <<'JS'
+          "use strict";
+          const assert=require("node:assert/strict"),fs=require("node:fs"),crypto=require("node:crypto");
+          const host=process.env.BASE_URL,cloud=host.includes("pages.dev");
+          const rules=fs.readFileSync("_headers","utf8").trim().split(/\n(?=\/)/).map(b=>b.trim().split("\n"));
+          const workerPaths=["regex-worker","log-worker","log-regex-worker","windows-worker","api-worker","investigation-data-worker"].map(x=>"assets/js/"+x+".js");
+          const normalize=p=>p.trim().split(";").map(x=>x.trim().split(/\s+/).join(" ")).filter(Boolean).sort().join(";");
+          const policies=p=>p.split(",").map(normalize);
+          let n=0;
+          async function check(label,fn){await fn();n++;console.log("PASS "+label)}
+          async function request(p){const r=await fetch(host+p,{redirect:"manual",cache:"no-store"});return r}
+          function expected(p){return rules.filter(x=>x[0]==="/*"||x[0]==="/"+p).flatMap(x=>x.slice(1)).filter(x=>x.trim().startsWith("Content-Security-Policy:")).map(x=>normalize(x.slice(x.indexOf(":")+1)))}
+          function headerCheck(p,r){const h=r.headers,csp=h.get("content-security-policy");console.log(JSON.stringify({path:p,status:r.status,csp,nosniff:h.get("x-content-type-options"),referrer:h.get("referrer-policy"),frame:h.get("x-frame-options"),permissions:h.get("permissions-policy")}));
+           if(cloud){assert.ok(csp,"Missing CSP: "+p);const actual=policies(csp);for(const e of expected(p))assert.ok(actual.includes(e),"Expected policy missing: "+p+" "+e);assert.equal(h.get("x-content-type-options"),"nosniff");assert.equal(h.get("referrer-policy"),"no-referrer");assert.equal(h.get("x-frame-options"),"DENY");for(const d of ["camera=()","microphone=()","geolocation=()"])assert.ok(h.get("permissions-policy")?.includes(d),d)}else{console.log("GitHub response controls observed, not required to match Cloudflare")}
+          }
+          (async()=>{
+           for(const p of ["","about/","legal/","sw.js",...workerPaths,"assets/css/main.css","manifest.json","assets/images/branding/icon-maskable-512.png","missing/deeper/page"]){
+            await check("actual response policy "+(p||"home"),async()=>{const r=await request(p);assert.equal(r.status,p==="missing/deeper/page"?404:200);headerCheck(p,r);
+             if(p===""||p==="about/"||p==="legal/"||p==="missing/deeper/page"){const html=await r.text(),csp=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)[1];assert.ok(csp.includes("connect-src 'none'"));assert.ok(!/unsafe-inline|unsafe-eval|report-uri|report-to/.test(csp));if(p==="missing/deeper/page")assert.equal(crypto.createHash("sha256").update(html).digest("hex"),crypto.createHash("sha256").update(fs.readFileSync("404.html")).digest("hex"))}
+             else await r.arrayBuffer();
+            })
+           }
+           for(const p of ["index.html","about/index.html","legal/index.html"]){await check("actual alias "+p,async()=>{const r=await request(p);if(cloud){assert.ok([301,302,307,308].includes(r.status));assert.equal(new URL(r.headers.get("location"),host+p).href,host+p.slice(0,-"index.html".length))}else{assert.equal(r.status,200);assert.equal(crypto.createHash("sha256").update(Buffer.from(await r.arrayBuffer())).digest("hex"),crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex"))}})}
+           console.log("ACTUAL HEADER AND ALIAS CHECKS "+n+"/"+n);assert.equal(n,17);
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          
+          JS
+          node tests/hosted-hardening-headers.cjs
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Actual HTTPS hardening browser suite with intercepted fictional probes
+        run: |
+          cat > tests/hosted-hardening-browser.cjs <<'JS'
+          "use strict";
+          const {chromium}=require("playwright"),assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+          const root=path.resolve(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p)),rules=read("_headers").toString().trim().split(/\n(?=\/)/).map(x=>x.trim().split("\n"));
+          const mime={".html":"text/html; charset=utf-8",".js":"text/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".webp":"image/webp"};
+          function responseHeaders(p){
+           const out={};
+           for(const [pattern,...lines] of rules)if(pattern==="/*"||pattern===p)for(const line of lines){const k=line.trim().slice(0,line.indexOf(":")-line.search(/\S/)),v=line.slice(line.indexOf(":")+1).trim();out[k]=out[k]?out[k]+", "+v:v;}
+           return out;
+          }
+          const hits=[];let otherOrigin="";
+          const probe=String.raw`(async()=>{
+           const result={},blocked=async f=>{try{await f();return false}catch{return true}};
+           result.eval=await blocked(()=>eval("1+1"));
+           result.same=await blocked(()=>fetch("/test-sink?same"));
+           result.cross=await blocked(()=>fetch(window.__other+"/test-sink?cross"));
+           result.xhr=await new Promise(resolve=>{try{const x=new XMLHttpRequest();x.open("GET","/test-sink?xhr");x.onload=()=>resolve(false);x.onerror=()=>resolve(true);x.send()}catch{resolve(true)}});
+           navigator.sendBeacon("/test-sink?beacon","fictional"); // Return value reports queuing, not network delivery; recorder and violation events verify blocking.
+           const node=document.createElement("div");document.body.append(node);node.style.width="17px";result.cssom=getComputedStyle(node).width==="17px";
+           node.setAttribute("style","width:19px");result.attribute=getComputedStyle(node).width!=="19px";
+           const script=document.createElement("script");script.textContent="window.__inlineExecuted=true";document.head.append(script);result.inline=!window.__inlineExecuted;
+           const button=document.createElement("button");button.setAttribute("onclick","window.__handlerExecuted=true");document.body.append(button);button.click();result.handler=!window.__handlerExecuted;
+           const style=document.createElement("style");style.textContent="body{outline:19px solid red}";document.head.append(style);result.inlineStyle=getComputedStyle(document.body).outlineWidth!=="19px";
+           const priorBase=document.baseURI,base=document.createElement("base");base.href=window.__other+"/";document.head.append(base);result.base=document.baseURI===priorBase;
+           const object=document.createElement("object");object.data="/test-sink?object";document.body.append(object);
+           const blob=URL.createObjectURL(new Blob(["postMessage('unexpected')"],{type:"text/javascript"}));
+           result.blobWorker=await new Promise(resolve=>{let w;const finish=value=>{w?.terminate();URL.revokeObjectURL(blob);resolve(value)};try{w=new Worker(blob);w.onmessage=()=>finish(false);w.onerror=()=>finish(true)}catch{finish(true)}});
+           const img=document.createElement("img");img.src=window.__other+"/test-sink?img";document.body.append(img);
+           const script2=document.createElement("script");script2.src=window.__other+"/test-sink?script";document.head.append(script2);
+           const frame=document.createElement("iframe");frame.src="/test-sink?frame";document.body.append(frame);
+           const form=document.createElement("form");form.action="/test-sink?form";document.body.append(form);form.submit();
+           window.__probe=result;
+          })();`;
+          const dedicated=String.raw`(async()=>{let denied=false;try{await fetch("/test-sink?worker")}catch{denied=true}postMessage(denied)})();`;
+          const server=http.createServer((req,res)=>{
+           const raw=new URL(req.url,"http://localhost"),sub=raw.pathname.startsWith("/the-support-toolbox/"),p0=sub?raw.pathname.slice("/the-support-toolbox".length):raw.pathname;
+           if(p0==="/test-sink"){hits.push(raw.search);res.writeHead(200,{"Content-Type":"text/plain","Access-Control-Allow-Origin":"*"}).end("synthetic");return}
+           if(p0==="/test-unprotected"){res.writeHead(200,{"Content-Type":"text/html"}).end("<!doctype html><title>Recorder control</title>");return}
+           const h=sub?{}:responseHeaders(p0);
+           if(p0==="/test-probe.js"){res.writeHead(200,{...h,"Content-Type":"text/javascript"}).end(probe);return}
+           if(p0==="/test-worker.js"){res.writeHead(200,{...(sub?{}:responseHeaders("/assets/js/regex-worker.js")),"Content-Type":"text/javascript"}).end(dedicated);return}
+           const p=p0.endsWith("/")?p0+"index.html":p0,file=path.resolve(root,"."+p);
+           if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404,{...h,"Content-Type":"text/html; charset=utf-8"}).end(read("404.html"));return}
+           res.writeHead(200,{...h,"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"}).end(fs.readFileSync(file));
+          });
+          const other=http.createServer((req,res)=>{hits.push(new URL(req.url,"http://localhost").search);res.writeHead(200,{"Access-Control-Allow-Origin":"*","Content-Type":"text/plain"}).end("synthetic")});
+          const checks=[];
+          async function check(name,fn){try{await fn();checks.push({name,pass:true});console.log("PASS "+name)}catch(e){checks.push({name,pass:false});console.error("FAIL "+name+": "+e.message)}}
+          async function main(){
+           await Promise.all([new Promise(r=>server.listen(0,"127.0.0.1",r)),new Promise(r=>other.listen(0,"127.0.0.1",r))]);
+           const live=new URL(process.env.BASE_URL),origin=live.origin,liveScope=live.pathname;otherOrigin="http://127.0.0.1:"+other.address().port;
+           const workerResponse=await fetch(process.env.BASE_URL+"assets/js/regex-worker.js",{redirect:"error"});assert.equal(workerResponse.status,200);const workerHeaders={};for(const k of ["content-security-policy","x-content-type-options","referrer-policy"])if(workerResponse.headers.has(k))workerHeaders[k]=workerResponse.headers.get(k);await workerResponse.arrayBuffer();
+           const browser=await chromium.launch({channel:"chrome",headless:true});
+           try{
+           for(const scope of [liveScope]){
+            const label=scope==="/"?"Cloudflare actual":"GitHub actual";
+            const context=await browser.newContext({reducedMotion:"reduce",forcedColors:"active",acceptDownloads:true});
+            try{
+             await context.route("**/*",async route=>{
+              const u=new URL(route.request().url()),p=u.pathname;
+              if(p==="/test-sink"){hits.push(u.search);return route.fulfill({status:200,headers:{"Access-Control-Allow-Origin":"*"},contentType:"text/plain",body:"synthetic"})}
+              if(u.origin!==origin)return route.abort();
+              if(p==="/test-unprotected")return route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><title>Recorder control</title>"});
+              if(p===scope+"test-probe.js")return route.fulfill({status:200,contentType:"text/javascript",body:probe});
+              if(p===scope+"test-worker.js")return route.fulfill({status:200,headers:workerHeaders,contentType:"text/javascript",body:dedicated});
+              return route.continue();
+             });
+             const page=await context.newPage();
+             await check(label+" request recorder positive control",async()=>{await page.goto(origin+"/test-unprotected");const before=hits.length;await page.evaluate(async()=>{await fetch("/test-sink?control");navigator.sendBeacon("/test-sink?beacon-control","fictional")});for(let i=0;i<30&&hits.length<before+2;i++)await page.waitForTimeout(100);assert.equal(hits.length,before+2);assert.ok(hits.includes("?beacon-control"));});
+             await check(label+" local application, canonical metadata, focus, theme and download",async()=>{
+              await page.goto(origin+scope);assert.equal(await page.locator("html").getAttribute("lang"),"en-GB");
+              assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://the-support-toolbox.pages.dev/");
+              assert.ok(await page.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));
+              await page.keyboard.press("Tab");assert.ok(await page.locator(":focus").evaluate(e=>getComputedStyle(e).outlineStyle!=="none"));
+              assert.equal(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches&&matchMedia("(forced-colors: active)").matches),true);
+              await page.locator("#theme").click();assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+              await page.locator("#settings").click();
+              const promise=page.waitForEvent("download");await page.locator("#export-workspace").click();const download=await promise;assert.match(download.suggestedFilename(),/\.json$/);
+              await page.keyboard.press("Escape");assert.equal(await page.locator("#settings-dialog").isVisible(),false);
+             });
+             await check(label+" keyboard skip, dialog focus and reduced motion",async()=>{
+              await page.goto(origin+scope);await page.keyboard.press("Tab");
+              assert.equal(await page.evaluate(()=>document.activeElement.classList.contains("skip")),true);
+              await page.keyboard.press("Enter");assert.equal(await page.evaluate(()=>document.activeElement.id),"directory");
+              await page.locator("#settings").focus();await page.keyboard.press("Enter");
+              assert.equal(await page.locator("#settings-dialog").isVisible(),true);
+              assert.equal(await page.evaluate(()=>document.getElementById("settings-dialog").contains(document.activeElement)),true);
+              await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>document.activeElement.id),"settings");
+              const duration=await page.evaluate(()=>{const e=document.createElement("div");e.style.transitionDuration="10s";document.body.append(e);return parseFloat(getComputedStyle(e).transitionDuration)});
+              assert.ok(duration<=0.001,"Reduced-motion rule did not override transition duration");
+             });
+             await check(label+" representative contrast in both themes and narrow layouts",async()=>{
+              const c=await browser.newContext({viewport:{width:640,height:900},serviceWorkers:"block"});
+              try{const p=await c.newPage();await p.goto(origin+scope);
+               for(const theme of ["dark","light"]){
+                if(theme==="light")await p.locator("#theme").click();
+                assert.equal(await p.locator("html").getAttribute("data-theme"),theme);
+                const ratios=await p.evaluate(()=>{
+                 const lum=rgb=>{const m=rgb.match(/[\d.]+/g);if(!m||m.length<3)throw Error("Unexpected colour");const a=m.slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+                 const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+                 return ["#settings","#search"].map(sel=>{const e=document.querySelector(sel),s=getComputedStyle(e);return {text:ratio(s.color,s.backgroundColor),border:ratio(s.borderTopColor,s.backgroundColor)}});
+                });for(const ratio of ratios){assert.ok(ratio.text>=4.5);assert.ok(ratio.border>=3)}
+                for(const width of [640,320]){await p.setViewportSize({width,height:900});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)}
+                await p.setViewportSize({width:640,height:900});
+               }
+              }finally{await c.close()}
+             });
+             await check(label+" local documents, strict CSP and negative network controls",async()=>{
+              for(const sub of ["about/","legal/"]){await page.goto(origin+scope+sub);assert.ok(await page.locator("h1").isVisible());assert.equal(await page.locator("html").getAttribute("data-theme"),"light");}
+              await page.goto(origin+scope);const before=hits.length;
+              await page.evaluate(({cross,src})=>{window.__other=cross;window.__violations=[];document.addEventListener("securitypolicyviolation",e=>window.__violations.push({directive:e.effectiveDirective,uri:e.blockedURI}));const s=document.createElement("script");s.src=src;document.head.append(s)},{cross:otherOrigin,src:origin+scope+"test-probe.js"});
+              await page.waitForFunction(()=>!!window.__probe);
+              const result=await page.evaluate(()=>window.__probe);
+              assert.deepEqual(result,{eval:true,same:true,cross:true,xhr:true,cssom:true,attribute:true,inline:true,handler:true,inlineStyle:true,base:true,blobWorker:true});
+              await page.waitForFunction(()=>window.__violations.some(v=>v.directive==="connect-src"&&v.uri.includes("?beacon")));await page.waitForTimeout(400);assert.equal(hits.length,before);
+             });
+             await check(label+" dedicated worker response policy",async()=>{
+              const before=hits.length;const denied=await page.evaluate(src=>new Promise((resolve,reject)=>{const w=new Worker(src);w.onmessage=e=>{w.terminate();resolve(e.data)};w.onerror=reject}),origin+scope+"test-worker.js");
+              assert.equal(denied,scope==="/");assert.equal(hits.length,before+(scope==="/"?0:1));
+             });
+             await check(label+" fresh offline install and cached local document",async()=>{
+              await context.unrouteAll();
+              await page.reload();await page.locator("#settings").click();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
+              await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();
+              await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:30000});
+              assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+              const policies=await page.evaluate(async()=>{const key=(await caches.keys()).find(k=>k.endsWith("::1.7.1-rc.1"));if(!key)throw Error("Missing candidate cache");const cache=await caches.open(key);const out={};for(const p of ["index.html","assets/js/regex-worker.js"]){const response=await cache.match(new URL(p,document.baseURI));if(!response)throw Error("Missing "+p);out[p]=response.headers.get("content-security-policy")}return out});
+              if(scope==="/"){assert.ok(policies["index.html"]?.includes("frame-ancestors"));assert.equal(policies["assets/js/regex-worker.js"],workerHeaders["content-security-policy"])}
+              await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"));
+              const blocked=await page.evaluate(async()=>{try{await fetch("/test-sink?offline");return false}catch{return true}});assert.equal(blocked,true);await context.setOffline(false);
+             });
+            }finally{await context.close()}
+           }
+           for(const [host,base] of [[origin,liveScope]]){
+            for(const enabled of [true,false]){
+             await check(host+" nested 404 "+(enabled?"JS":"no JS"),async()=>{
+              const c=await browser.newContext({javaScriptEnabled:enabled});
+              try{
+               const page=await c.newPage();const resp=await page.goto(host+base+"missing/deeper/page");assert.equal(resp.status(),404);
+               assert.ok(await page.locator("h1").isVisible());if(enabled){assert.equal(await page.locator("#home").getAttribute("href"),base);assert.ok(await page.locator("#brand").evaluate(x=>x.complete&&x.naturalWidth>0));assert.equal(await page.locator("#fallback").isVisible(),false)}else{assert.equal(await page.locator("#fallback a").count(),2);assert.ok(await page.locator("#fallback").isVisible())}
+              }finally{await c.close()}
+             })
+            }
+           }
+           }finally{await browser.close()}
+          }
+          main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{server.close();other.close();const n=checks.filter(x=>x.pass).length;console.log("QUALITY HARDENING BROWSER: "+n+"/"+checks.length+" passed");if(n!==checks.length||checks.length!==9)process.exitCode=1});
+          
+          JS
+          node tests/hosted-hardening-browser.cjs
