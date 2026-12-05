@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.8.0-rc.1 — Support Case Workbench (unpublished development candidate)
+
+- One new Service Desk workbench with twelve integrated views and twelve guided scenarios.
+- Temporary default and opt-in passphrase-encrypted IndexedDB workspace, reviewed packages, dashboard, retention review and scoped deletion.
+- Nine reviewed text routes, updated help and storage disclosures; 201 utilities, 266 help entries, 222 commands, 60 connected routes total, 129 advisories and 113 cache assets.
+- No new runtime dependency, provider or backend; all previously accepted safeguards and FD01 retained. OT03/OT03P accepted, implementation and final verification in progress; no publication authorised.
+
+
 
 ## v1.7.2-rc.1 — The Lighter Side of Support (published and accepted 5 December 2026)
 

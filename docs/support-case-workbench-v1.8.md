@@ -58,3 +58,6 @@ OT02 explicitly accepted all eight scope requirements; [frozen scope](support-ca
 
 ## OT03 and OT03P acceptance — 5 December 2026
 Owner separately approved all eight OT03 and eight OT03P requirements (16/16), including mandatory encrypted IndexedDB and passphrase protection. Stage 3 closed. Implementation, integration, regression and governance review authorised on development branch only, subject to successful feasibility and stop for material deviation or unresolved mandatory risk. Frozen scope and FD01 preserved. No publication, merge, tag or stable promotion. Earlier pending approval language superseded. Initial unmounted native model, strict package parser and crypto foundation prepared; implementation and verification incomplete.
+
+## Implementation checkpoint
+Candidate implementation integrated, but final verification and governance acceptance not yet complete. See [case guide](support-case-guide.md), [verification plan](support-case-verification-plan-v1.8.md), and candidate privacy/risk records. OT04 only after all mandatory checks and unresolved risk assessment. No stage closure inferred from code commit alone.
