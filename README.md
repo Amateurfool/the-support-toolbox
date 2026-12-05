@@ -13,7 +13,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Release:** [v1.4.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.4.0-rc.1). Both hosts verified; owner production browser checks passed 24/24; release formally accepted and closed. Next priority: v1.5 Windows & System Administration Workbench, subject to separate scope approval.
+**Release:** [v1.4.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.4.0-rc.1). Both hosts verified; owner production browser checks passed 24/24; release formally accepted and closed. The isolated v1.5 Windows & System Administration Workbench candidate v1.5.0-rc.1 has approved scope and 147 utilities across nine categories, including 27 new Windows modes. It passed 762/762 automated checks on the frozen application/test commit, has received OT04 owner acceptance for publication preparation only and is not published; see [readiness](docs/release-readiness-v1.5.0-rc.1.md).
 
 ## What is included
 
@@ -23,6 +23,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Data & File Tools | [Data guide](docs/data-guide.md) |
 | Networking | [Network and diagnostics guide](docs/network-guide.md) |
 | Diagnostics | [Network and diagnostics guide](docs/network-guide.md); [Log Analysis guide](docs/log-guide.md) |
+| Windows & System Administration (development) | [Windows guide](docs/windows-guide.md) |
 | Service Desk | [Service Desk guide](docs/service-guide.md) |
 | Developer Tools | [Developer guide](docs/developer-guide.md) |
 | Calculators | [Calculators guide](docs/calculators-guide.md) |

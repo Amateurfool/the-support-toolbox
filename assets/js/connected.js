@@ -1,6 +1,7 @@
 "use strict";
 (function(root){
 const routes=Object.freeze({
+ "windows-investigation-manager":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"],
  "log-investigation-manager":["log-redaction-workbench","incident-report-builder","escalation-and-handover-builder"],
  "log-redaction-workbench":["escalation-and-handover-builder"],
  "sql-advanced-query-builder":["sql-advanced-formatter","sql-query-explainer","sql-advanced-safety-checker","sql-scratchpad"],

@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.4.0-rc.1";
+const VERSION="1.5.0-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -72,7 +72,17 @@ const ASSETS=Object.freeze([
   "assets/js/regex-worker.js",
   "assets/js/offline-ui.js",
   "assets/images/branding/icon-192.png",
-  "assets/images/branding/icon-512.png"
+  "assets/images/branding/icon-512.png",
+  "assets/js/windows-model.js",
+  "assets/js/windows-parser.js",
+  "assets/js/windows-system.js",
+  "assets/js/windows-admin.js",
+  "assets/js/windows-registry.js",
+  "assets/js/windows-commands.js",
+  "assets/js/windows-workflows.js",
+  "assets/js/windows-evidence.js",
+  "assets/js/windows-worker.js",
+  "assets/js/windows-ui.js"
 ]);
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
 const homeURL=new URL("index.html",SCOPE).href;
@@ -109,7 +119,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Log Analysis Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Windows & System Administration Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }

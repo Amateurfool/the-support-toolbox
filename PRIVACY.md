@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-Privacy information for The Support Toolbox v1.3.0-rc.1 accepted production prerelease, revised 4 December 2026. See the [website terms and privacy notice](legal/index.html).
+Privacy information for The Support Toolbox v1.5.0-rc.1 unpublished release candidate (production remains v1.4.0-rc.1), revised 4 December 2026. See the [website terms and privacy notice](legal/index.html).
 
 The Toolbox is a static browser application. Utility inputs, outputs, imported file contents and Connected Workbench payloads are designed to be processed locally in the browser, without application-managed transmission to a remote processing service or automatic persistence. No account is required by the application. No third-party runtime analytics library is included. This is an implementation description, not independent verification or a guarantee of confidentiality.
 
@@ -11,7 +11,7 @@ The Toolbox is a static browser application. Utility inputs, outputs, imported f
 | Offline-disabled preference | Browser localStorage, per origin. |
 | Focus, layout and discard protection | Session-only controls; no workbench recovery. |
 | Workspace backup | Explicit user export/import of preferences only; keep downloaded backups private. |
-| Static offline cache | Fixed 59 application assets, versioned and scope-isolated; not a runtime cache of user content. |
+| Static offline cache | Fixed 79 application assets, versioned and scope-isolated; not a runtime cache of user content. |
 | Clipboard and exports | Explicit user actions; the browser and operating system control subsequent handling. |
 
 Hosting on GitHub Pages or Cloudflare Pages involves ordinary web requests; those providers and network intermediaries may process access information such as IP addresses, timestamps and request metadata under their own policies. The project does not control their retention or browser-managed caching, history, text assistance, extensions, clipboard, downloaded files, device memory or backups. Do not include secrets in URLs or search fields. External links leave the application.
@@ -55,3 +55,7 @@ Contacting the project is voluntary; there is no account or contract requirement
 
 ## Your rights
 Where applicable, rights include access, correction, erasure, restriction, objection and portability, subject to conditions. Contact the project for project-controlled information, including processing by a provider on the project's behalf. For independently controlled provider data, consult the relevant provider's rights process. You may complain to the [ICO](https://ico.org.uk/make-a-complaint/) or applicable regulator.
+
+## Windows administration release candidate
+
+Temporary, local worker/interface processing of selected supplied evidence, mapped fields, private notes, workflow selections and reviewed reports. No new account, remote processor, live operating-system connection, application-managed evidence persistence, analytics or automatic disclosure. No new preference schema. Environment concealment is not encryption. Reset, exit or worker failure can discard evidence; no secure erasure or raw recovery is promised. Minimise authorised evidence, never include live credentials, and review exact exported or transferred text. Restored snapshots are report projections; unavailable source references remain unresolved. External reference sites are separate and their processing is not controlled by the Toolbox. Existing provider arrangements, retention policy and documented verification limitations remain unchanged.

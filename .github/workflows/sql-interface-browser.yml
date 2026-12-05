@@ -1,7 +1,7 @@
 name: SQL interface development checks
 on:
   push:
-    branches: ['development/v1.3-advanced-sql-workbench', 'development/log-analysis-v1.4']
+    branches: ['development/v1.3-advanced-sql-workbench', 'development/log-analysis-v1.4', 'development/windows-system-administration-v1.5']
   workflow_dispatch:
 permissions:
   contents: read
