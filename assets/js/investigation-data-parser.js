@@ -32,22 +32,23 @@ function result(profile,cols,rows,extra={}){
 function delimited(text,{delimiter=",",header=true}={}){
  checkText(text);if(!delimiters.includes(delimiter)||typeof header!=="boolean")fail("INVALID_DELIMITED_PROFILE");
  const raw=[],locators=[];let fields=[],value="",quoted=false,closed=false,line=1,start=1,started=false,fieldStart=true,total=0,width=null;
- function pushField(){if(fields.length>=limits.columns)fail("COLUMN_LIMIT");fields.push(value);value="";closed=false;fieldStart=true;}
- function pushRow(){pushField();if(raw.length>=limits.rows+(header?1:0))fail("ROW_LIMIT");if(width===null)width=fields.length;else if(fields.length!==width)fail("IRREGULAR_RECORD_WIDTH");total+=fields.length;if(total>limits.cells+(header?limits.columns:0))fail("CELL_LIMIT");raw.push(fields);locators.push({lineStart:start,lineEnd:line});fields=[];started=false;}
- function append(ch){if(value.length+ch.length>limits.fieldUnits)fail("FIELD_LIMIT");value+=ch;fieldStart=false;}
+ function bad(code){try{fail(code)}catch(e){e.line=line;e.record=raw.length+1;throw e}}
+ function pushField(){if(fields.length>=limits.columns)bad("COLUMN_LIMIT");fields.push(value);value="";closed=false;fieldStart=true;}
+ function pushRow(){pushField();if(raw.length>=limits.rows+(header?1:0))bad("ROW_LIMIT");if(width===null)width=fields.length;else if(fields.length!==width)bad("IRREGULAR_RECORD_WIDTH");total+=fields.length;if(total>limits.cells+(header?limits.columns:0))bad("CELL_LIMIT");raw.push(fields);locators.push({lineStart:start,lineEnd:line});fields=[];started=false;}
+ function append(ch){if(value.length+ch.length>limits.fieldUnits)bad("FIELD_LIMIT");value+=ch;fieldStart=false;}
  for(let i=0;i<text.length;i++){
   const ch=text[i],newline=ch==="\r"||ch==="\n",eol=newline?(ch==="\r"&&text[i+1]==="\n"?"\r\n":ch):null;
   if(quoted){if(ch==='"'){if(text[i+1]==='"'){append('"');i++}else{quoted=false;closed=true}}else if(newline){append(eol);i+=eol.length-1;line++}else append(ch);continue}
   if(ch===delimiter){pushField();started=true;continue}
   if(newline){pushRow();i+=eol.length-1;line++;start=line;continue}
-  if(closed)fail("TRAILING_QUOTED_FIELD_CONTENT");
-  if(ch==='"'){if(!fieldStart)fail("UNEXPECTED_QUOTE");quoted=true;started=true;fieldStart=false;continue}
+  if(closed)bad("TRAILING_QUOTED_FIELD_CONTENT");
+  if(ch==='"'){if(!fieldStart)bad("UNEXPECTED_QUOTE");quoted=true;started=true;fieldStart=false;continue}
   append(ch);started=true;
  }
- if(quoted)fail("UNCLOSED_QUOTE");
+ if(quoted)bad("UNCLOSED_QUOTE");
  if(started||fields.length||closed||value.length)pushRow();
- if(!raw.length)fail("EMPTY_DATASET");
- const cols=columns(header?raw[0]:raw[0].map((_,i)=>"Column "+(i+1)));
+ if(!raw.length)bad("EMPTY_DATASET");
+ let cols;try{cols=columns(header?raw[0]:raw[0].map((_,i)=>"Column "+(i+1)))}catch(e){e.line=1;e.record=1;throw e}
  const offset=header?1:0;
  const rows=raw.slice(offset).map((r,i)=>Object.freeze({ordinal:i+1,locator:Object.freeze(locators[i+offset]),cells:Object.freeze(r.map(value=>Object.freeze({kind:"text",value})))}));
  return result("delimited-v1",cols,rows,{delimiter,header});
@@ -57,7 +58,7 @@ function records(nodes,locations,profile){
  const names=[],seen=new Set();
  for(const n of nodes){if(n.kind!=="object")fail("OBJECT_RECORD_REQUIRED");for(const k of n.keys||Object.keys(n.value)){if(!seen.has(k)){if(names.length>=limits.columns)fail("COLUMN_LIMIT");seen.add(k);names.push(k)}}}
  const cols=columns(names);if(nodes.length*cols.length>limits.cells)fail("CELL_LIMIT");
- const rows=nodes.map((n,i)=>Object.freeze({ordinal:i+1,locator:Object.freeze(locations[i]),cells:Object.freeze(names.map(k=>m.own(n.value,k)?cell(n.value[k]):missing))}));
+ const rows=nodes.map((n,i)=>Object.freeze({ordinal:i+1,locator:Object.freeze({...locations[i],...(locations[i].path?{path:Object.freeze(locations[i].path.slice())}:{})}),cells:Object.freeze(names.map(k=>m.own(n.value,k)?cell(n.value[k]):missing))}));
  return result(profile,cols,rows);
 }
 function jsonRecords(text){
