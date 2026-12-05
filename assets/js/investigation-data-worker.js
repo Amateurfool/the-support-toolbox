@@ -47,7 +47,7 @@ function makeWorker(){
  case "compare":case "reconcile":fields(a,["left","right","options"]);result=c.compare(tab(a.left),tab(a.right),a.options);break;
  case "duplicates":fields(a,["id","options"]);result=c.duplicate(tab(a.id),a.options);break;
  case "relationship":fields(a,["parent","child","options"]);result=c.relationship(tab(a.parent),tab(a.child),a.options);break;
- case "mapping":fields(a,["left","right","pairs"]);{const l=tab(a.left),r=tab(a.right);result=c.mapping(l,r,a.pairs).map(({left,right,li,ri})=>({left,right,leftLabel:l.columns[li].label,rightLabel:r.columns[ri].label}));}break;
+ case "mapping":fields(a,["left","right","pairs"]);{const l=tab(a.left),r=tab(a.right);const sample=e.page(l,{pageSize:3}).rows;result=c.mapping(l,r,a.pairs).map(({left,right,li,ri})=>({left,right,leftLabel:l.columns[li].label,rightLabel:r.columns[ri].label,sourceSample:sample.map(row=>({ordinal:row.ordinal,cell:row.cells[li]}))}));}break;
  case "quality":fields(a,["id"]);result=e.quality(tab(a.id));break;
  case "validate":fields(a,["id","rules"]);result=q.validate(tab(a.id),a.rules);break;
  case "types":case "dates":fields(a,["id","column","type","profile"]);result=q.validate(tab(a.id),[{kind:"type",column:a.column,type:message.op==="dates"?"date":a.type,...(a.profile===undefined?{}:{profile:a.profile})}]);break;
