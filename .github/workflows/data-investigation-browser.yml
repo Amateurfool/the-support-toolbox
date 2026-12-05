@@ -1,7 +1,7 @@
 name: Data investigation browser checks
 on:
   push:
-    branches: ['development/v1.7-data-investigation', 'development/v1.7.1-quality-hardening']
+    branches: ['development/v1.7-data-investigation', 'development/v1.7.1-quality-hardening', 'development/v1.7.2-lighter-side-of-support']
   workflow_dispatch:
 permissions:
   contents: read
