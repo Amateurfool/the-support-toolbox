@@ -32,6 +32,7 @@ function makeWorker(){
  const reply=(type,payload)=>({v:1,generation:message?.generation,requestId:message?.requestId,revision,type,payload});
  if(busy)return reply("error",{code:"WORKER_BUSY"});busy=true;
  try{envelope(message);last=message.requestId;const a=message.args;let result;
+ if(message.op!=="transformCommit"&&message.op!=="status")pending=null;
  switch(message.op){
  case "init":fields(a,[]);generation=message.generation;result=state();break;
  case "status":fields(a,[]);result=state();break;
