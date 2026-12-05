@@ -1,0 +1,64 @@
+name: Publish and verify API & Integration Workbench prerelease
+on:
+  push:
+    branches: ['ops/publish-api-v1.6.0-rc.1']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5296c58d9a3bcde692b2628cd78746b24cfac64d
+      - name: Publish exact owner-approved merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(git rev-parse HEAD)" = "5296c58d9a3bcde692b2628cd78746b24cfac64d"
+          test "$(git rev-parse HEAD^{tree})" = "465192647afcd462fd6c5c4c3853e2648a0d773f"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "5296c58d9a3bcde692b2628cd78746b24cfac64d"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/actions/runs/47503821524 --jq .conclusion)" = "success"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/actions/runs/47503820597 --jq .conclusion)" = "success"
+          if ! gh release view v1.6.0-rc.1 >/dev/null 2>&1; then
+            gh release create v1.6.0-rc.1 --target 5296c58d9a3bcde692b2628cd78746b24cfac64d --prerelease --title "API & Integration Workbench v1.6.0-rc.1" --notes "Owner-approved OT04 (8/8) and OT05; PR #27. 26 additional local API modes, 173 utilities, ten categories, 238 help entries, 194 commands, 46 reviewed text and two structured SQL routes, 91 fixed cached assets, 101 advisories. Temporary local evidence, exact JSON comparisons, restricted JSON Schema and XSD, selected OpenAPI metadata, literal mapping, 13 guided scenarios and minimised reviewed reports. No live API requests, authentication or credentials, webhook delivery, remote references, automatic retry or execution. POSIX cURL review-only; Windows command profiles fixed fictional templates, native compatibility unverified. Source-level evidence summaries; no comprehensive record provenance or raw recovery; no secure erasure, progress messages or cooperative cancellation. Destructive cancellation and best-effort watchdog. 8 MiB aggregate Node synthetic capacity, not performance guarantees. Prior SQL/log/Windows and API limitations, accepted deferrals, privacy, maintenance, governance and independent assessment limitations retained. 861/861 candidate checks, 80/80 baseline assets each host. GPL v3. Prerelease only; live verification and owner closure separate."
+          fi
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.6.0-rc.1 --jq .sha)" = "5296c58d9a3bcde692b2628cd78746b24cfac64d"
+          test "$(gh release view v1.6.0-rc.1 --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          gh release view v1.6.0-rc.1 --json tagName,isPrerelease,isDraft,url
+  verify:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: github-pages
+            url: https://amateurfool.github.io/the-support-toolbox/
+          - host: cloudflare-pages
+            url: https://the-support-toolbox.pages.dev/
+    env:
+      TOOLBOX_URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/live-windows-assets.cjs
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/live-windows-legacy-browser.cjs
+      - run: node tests/live-log-ui-browser.cjs
+      - run: node tests/live-log-worker-browser.cjs
+      - run: node tests/live-windows-integrated-browser.cjs
+      - run: node tests/live-api-integrated-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-api-${{ matrix.host }}
+          path: browser-evidence/
+          if-no-files-found: warn
