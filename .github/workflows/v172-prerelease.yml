@@ -1,0 +1,36 @@
+name: v1.7.2 approved GitHub prerelease
+on:
+  push:
+    branches: ['operations/v1.7.2-readonly-preflight']
+    paths: ['.github/workflows/v172-prerelease.yml']
+permissions:
+  contents: read
+jobs:
+  prerelease:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ebcf323f491e21188649692649e2b04aa25f8a7e
+          persist-credentials: false
+      - name: Publish exact OT03 approved prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "ebcf323f491e21188649692649e2b04aa25f8a7e"
+          if gh release view v1.7.2-rc.1 --json tagName >/dev/null 2>&1; then
+            echo "Release already exists; no mutation"
+          else
+            gh release create v1.7.2-rc.1 --target "ebcf323f491e21188649692649e2b04aa25f8a7e" --prerelease --title "The Support Toolbox v1.7.2-rc.1 — The Lighter Side of Support" --notes-file - <<'NOTES'
+          A friendly branded 404 page with 24 local technology jokes, random initial selection, another-joke control without immediate repeats, keyboard access and a static no-JavaScript fallback. Exact CSP hashes updated; no relaxation of directives.
+          200 utilities, ten categories, 265 help entries, 221 quick commands, 51 reviewed transfer routes, 128 advisories and 106 fixed offline assets. No new runtime dependencies, telemetry, storage, remote processing or provider changes. All existing governance, privacy, safety, maintenance, security, accessibility, browser-first requirements, workbench limitations and deferrals retained. FD01 DuckDB deferred.
+          1,016/1,016 counted candidate checks, successful preparation CI and post-merge regression. Actual-host and owner verification separate. Independent security, legal, formal accessibility, real-device and installed-PWA assessment limitations remain. Prerelease only; not stable promotion.
+          NOTES
+          fi
+          gh release view v1.7.2-rc.1 --json tagName,isPrerelease,isDraft,url,targetCommitish
+          gh api repos/${{ github.repository }}/git/ref/tags/v1.7.2-rc.1 --jq '.object.sha' | grep -Fx "ebcf323f491e21188649692649e2b04aa25f8a7e"
+          gh release view v1.7.2-rc.1 --json isPrerelease,isDraft --jq '(.isPrerelease == true and .isDraft == false)' | grep -Fx true
