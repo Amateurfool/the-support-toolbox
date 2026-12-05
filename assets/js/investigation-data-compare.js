@@ -17,12 +17,13 @@ function group(t,ids,{allowEmpty=false,normalisation="exact",full=false}={}){
  }
  return {map,invalid,collisions}
 }
+function boundedPush(details,z,state){const n=new TextEncoder().encode(JSON.stringify(z)).length+1;if(details.length<2000&&state.bytes+n<=200000){details.push(z);state.bytes+=n}else state.truncated=true}
 function refs(rows){return rows.slice(0,20).map(r=>r.ordinal)}
 function duplicate(t,a){
  fields(a,["columns","full","allowEmpty","normalisation"]);const full=a.full===true,ids=full?t.columns.map(c=>c.id):a.columns;const g=group(t,ids,{...a,full});
- let groups=0,records=0;const details=[];
- for(const x of g.map.values()){if(x.rows.length<2)continue;groups++;records+=x.rows.length;if(details.length<2000)details.push({count:x.rows.length,ordinals:refs(x.rows)})}
- return {groups,records,invalidKeys:g.invalid.length,normalisationCollisions:g.collisions,details,detailTruncated:groups>details.length||details.some(d=>d.count>d.ordinals.length),completeCount:true};
+ let groups=0,records=0;const details=[],bound={bytes:0,truncated:false};
+ for(const x of g.map.values()){if(x.rows.length<2)continue;groups++;records+=x.rows.length;boundedPush(details,{count:x.rows.length,ordinals:refs(x.rows)},bound)}
+ return {groups,records,invalidKeys:g.invalid.length,normalisationCollisions:g.collisions,details,detailTruncated:bound.truncated||groups>details.length||details.some(d=>d.count>d.ordinals.length),completeCount:true};
 }
 function mapping(a,b,pairs){
  if(!Array.isArray(pairs)||pairs.length>100)fail("INVALID_MAPPING");const left=new Set(),right=new Set();
@@ -37,8 +38,8 @@ function compare(a,b,opts){
  if(!pairs.length)fail("NO_COMPARABLE_FIELDS");
  for(const [t,side] of [[a,"li"],[b,"ri"]])for(const r of t.rows)for(const p of pairs)if(r.cells[p[side]].kind==="nested")fail("NESTED_COMPARISON_UNSUPPORTED");
  const counts={left:{equal:0,changed:0,unmatched:0,ambiguous:0,invalidKey:x.invalid.length},right:{equal:0,changed:0,unmatched:0,ambiguous:0,invalidKey:y.invalid.length}};
- let differences=0,representationDifferences=0,detailCount=0;const details=[];
- function add(z){detailCount++;if(details.length<2000)details.push(z)}
+ let differences=0,representationDifferences=0,detailCount=0;const details=[],bound={bytes:0,truncated:false};
+ function add(z){detailCount++;boundedPush(details,z,bound)}
  for(const k of new Set([...x.map.keys(),...y.map.keys()])){
   const l=x.map.get(k)?.rows||[],r=y.map.get(k)?.rows||[];
   if(l.length>1||r.length>1){counts.left.ambiguous+=l.length;counts.right.ambiguous+=r.length;add({kind:"ambiguous",leftCount:l.length,rightCount:r.length,left:refs(l),right:refs(r)});continue}
@@ -49,14 +50,14 @@ function compare(a,b,opts){
   if(changed||repr)add({kind:changed?"changed":"representation",left:refs(l),right:refs(r),differences:changed,representationDifferences:repr,fields,fieldsTruncated:changed+repr>fields.length});
  }
  for(const r of x.invalid)add({kind:"invalid-left-key",left:[r.ordinal]});for(const r of y.invalid)add({kind:"invalid-right-key",right:[r.ordinal]});
- return {counts,differences,representationDifferences,normalisationCollisions:{left:x.collisions,right:y.collisions},details,detailTruncated:detailCount>details.length||details.some(d=>d.fieldsTruncated||d.leftCount>d.left?.length||d.rightCount>d.right?.length),completeCount:true,policy};
+ return {counts,differences,representationDifferences,normalisationCollisions:{left:x.collisions,right:y.collisions},details,detailTruncated:bound.truncated||detailCount>details.length||details.some(d=>d.fieldsTruncated||d.leftCount>d.left?.length||d.rightCount>d.right?.length),completeCount:true,policy};
 }
 function relationship(parent,child,a){
  fields(a,["parentKeys","childKeys","allowEmpty","normalisation"]);if(!Array.isArray(a.parentKeys)||!Array.isArray(a.childKeys)||a.parentKeys.length!==a.childKeys.length)fail("KEY_ARITY_MISMATCH");
- const policy={allowEmpty:a.allowEmpty??false,normalisation:a.normalisation??"exact"},p=group(parent,a.parentKeys,policy),c=group(child,a.childKeys,policy);let matched=0,orphans=0,ambiguous=0,oneToMany=0,unreferencedParents=0;const details=[];let detailCount=0;
- for(const [k,g] of c.map){const pg=p.map.get(k);let kind;if(!pg){orphans+=g.rows.length;kind="orphan"}else if(pg.rows.length>1){ambiguous+=g.rows.length;kind="ambiguous-parent"}else{matched+=g.rows.length;if(g.rows.length>1)oneToMany++;continue}detailCount++;if(details.length<2000)details.push({kind,count:g.rows.length,child:refs(g.rows),parent:pg?refs(pg.rows):[]})}
+ const policy={allowEmpty:a.allowEmpty??false,normalisation:a.normalisation??"exact"},p=group(parent,a.parentKeys,policy),c=group(child,a.childKeys,policy);let matched=0,orphans=0,ambiguous=0,oneToMany=0,unreferencedParents=0;const details=[],bound={bytes:0,truncated:false};let detailCount=0;
+ for(const [k,g] of c.map){const pg=p.map.get(k);let kind;if(!pg){orphans+=g.rows.length;kind="orphan"}else if(pg.rows.length>1){ambiguous+=g.rows.length;kind="ambiguous-parent"}else{matched+=g.rows.length;if(g.rows.length>1)oneToMany++;continue}detailCount++;boundedPush(details,{kind,count:g.rows.length,child:refs(g.rows),parent:pg?refs(pg.rows):[],parentCount:pg?.rows.length||0},bound)}
  for(const [k,g] of p.map)if(!c.map.has(k))unreferencedParents+=g.rows.length;
- return {matched,orphans,ambiguous,invalidChildKeys:c.invalid.length,invalidParentKeys:p.invalid.length,oneToMany,unreferencedParents,normalisationCollisions:{parent:p.collisions,child:c.collisions},details,detailTruncated:detailCount>details.length||details.some(d=>d.count>d.child.length),completeCount:true,limitations:["Observed relationships only; not database constraint validation."]};
+ return {matched,orphans,ambiguous,invalidChildKeys:c.invalid.length,invalidParentKeys:p.invalid.length,oneToMany,unreferencedParents,normalisationCollisions:{parent:p.collisions,child:c.collisions},details,detailTruncated:bound.truncated||detailCount>details.length||details.some(d=>d.count>d.child.length||d.parentCount>d.parent.length),completeCount:true,limitations:["Observed relationships only; not database constraint validation."]};
 }
 const api=Object.freeze({duplicate,compare,reconcile:compare,relationship,mapping});
 if(node)module.exports=api;else root.toolboxInvestigationDataCompare=api;
