@@ -47,8 +47,8 @@ function makeWorker(){
  case "compare":case "reconcile":fields(a,["left","right","options"]);result=c.compare(tab(a.left),tab(a.right),a.options);break;
  case "duplicates":fields(a,["id","options"]);result=c.duplicate(tab(a.id),a.options);break;
  case "relationship":fields(a,["parent","child","options"]);result=c.relationship(tab(a.parent),tab(a.child),a.options);break;
- case "mapping":fields(a,["left","right","pairs"]);result=c.mapping(tab(a.left),tab(a.right),a.pairs).map(({left,right})=>({left,right}));break;
- case "quality":fields(a,["id"]);result=e.profile(tab(a.id));break;
+ case "mapping":fields(a,["left","right","pairs"]);{const l=tab(a.left),r=tab(a.right);result=c.mapping(l,r,a.pairs).map(({left,right,li,ri})=>({left,right,leftLabel:l.columns[li].label,rightLabel:r.columns[ri].label}));}break;
+ case "quality":fields(a,["id"]);result=e.quality(tab(a.id));break;
  case "validate":fields(a,["id","rules"]);result=q.validate(tab(a.id),a.rules);break;
  case "types":case "dates":fields(a,["id","column","type","profile"]);result=q.validate(tab(a.id),[{kind:"type",column:a.column,type:message.op==="dates"?"date":a.type,...(a.profile===undefined?{}:{profile:a.profile})}]);break;
  case "characters":fields(a,["id","column"]);result=q.characters(tab(a.id),a.column);break;
@@ -60,8 +60,9 @@ function makeWorker(){
  case "spreadsheet":fields(a,["id","format"]);result=await w.inspect(binary(a.id),a.format);break;
  case "transformPreview":fields(a,["id","steps"]);{const r=t.transform(tab(a.id),a.steps);const {dataset,...summary}=r;result=prepare(dataset,[a.id],"derived",summary)}break;
  case "splitPreview":fields(a,["id","start","end"]);{const r=t.split(tab(a.id),a.start,a.end);result=prepare(r,[a.id],"derived",{after:{rows:r.recordCount,columns:r.columnCount}})}break;
+ case "splitGroupPreview":fields(a,["id","column","kind","value"]);{const r=t.splitGroup(tab(a.id),a.column,a.kind,a.value);result=prepare(r,[a.id],"derived",{after:{rows:r.recordCount,columns:r.columnCount}})}break;
  case "appendPreview":fields(a,["left","right","pairs"]);{const r=t.append(tab(a.left),tab(a.right),a.pairs);result=prepare(r,[a.left,a.right],"derived",{after:{rows:r.recordCount,columns:r.columnCount}})}break;
- case "syntheticPreview":fields(a,["seed","rows","defects"]);{const r=t.synthetic(a);result=prepare(r,[],"synthetic",{after:{rows:r.recordCount,columns:r.columnCount},warnings:["Fictional synthetic data only."]})}break;
+ case "syntheticPreview":fields(a,["seed","rows","defects","template"]);{const r=t.synthetic(a);result=prepare(r,[],"synthetic",{after:{rows:r.recordCount,columns:r.columnCount},warnings:["Fictional synthetic data only."]})}break;
  case "transformCommit":fields(a,["token"]);if(!pending||pending.token!==a.token||pending.revision!==revision)fail("STALE_PREVIEW");session.addDerived(pending.dataset,pending.parents,pending.origin);mutation();result=state();break;
  case "discardPreview":fields(a,[]);pending=null;result={discarded:true};break;
  case "scenarioList":fields(a,[]);result=i.scenarios.map(({id,title})=>({id,title}));break;

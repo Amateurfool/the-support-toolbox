@@ -45,6 +45,13 @@ function split(t,start,end){
  if(t.rows.some(r=>r.cells.some(c=>c.kind==="nested")))fail("NESTED_TRANSFORMATION_UNSUPPORTED");
  return make(t.columns.map(c=>c.label),t.rows.slice(start-1,end).map(r=>r.cells),[{operation:"split",start,end}]);
 }
+function splitGroup(t,column,kind,value){
+ const ix=t.columns.findIndex(c=>c.id===column);if(ix<0||!["text","number","boolean","null","missing"].includes(kind))fail("INVALID_GROUP_SELECTION");
+ if(t.rows.some(r=>r.cells.some(c=>c.kind==="nested")))fail("NESTED_TRANSFORMATION_UNSUPPORTED");
+ if(kind==="text")scalarText(value);else if(kind==="number")m.decimal(value);else if(kind==="boolean"&&!["true","false"].includes(value))fail("INVALID_GROUP_VALUE");
+ const rows=t.rows.filter(r=>{const c=r.cells[ix];if(c.kind!==kind)return false;return kind==="missing"||kind==="null"||kind==="number"&&m.compareNumber(c.value,value)===0||kind==="boolean"&&c.value===(value==="true")||kind==="text"&&c.value===value});
+ return make(t.columns.map(c=>c.label),rows.map(r=>r.cells),[{operation:"split-group",matchedRecords:rows.length}]);
+}
 function append(a,b,pairs){
  if(!Array.isArray(pairs)||pairs.length!==a.columnCount||a.recordCount+b.recordCount>L.rows||(a.recordCount+b.recordCount)*a.columnCount>L.cells)fail("INVALID_APPEND_OR_LIMIT");
  if([a,b].some(t=>t.rows.some(r=>r.cells.some(c=>c.kind==="nested"))))fail("NESTED_TRANSFORMATION_UNSUPPORTED");
@@ -52,12 +59,14 @@ function append(a,b,pairs){
  if(used.size!==b.columnCount)fail("UNMAPPED_COLUMN");
  return make(a.columns.map(c=>c.label),[...a.rows.map(r=>r.cells),...b.rows.map(r=>ix.map(i=>r.cells[i]))],[{operation:"append"}]);
 }
-function synthetic({seed=1,rows=100,defects=false}={}){
- if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Number.isInteger(rows)||rows<1||rows>10000||typeof defects!=="boolean")fail("SYNTHETIC_LIMIT");
+function synthetic({seed=1,rows=100,defects=false,template="inventory"}={}){
+ if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Number.isInteger(rows)||rows<1||rows>10000||typeof defects!=="boolean"||!["inventory","migration","transactions"].includes(template))fail("SYNTHETIC_LIMIT");
  let x=seed>>>0;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x};
  const data=[];for(let i=0;i<rows;i++){const bad=defects&&(i+1)%10===0;data.push([text("FICTIONAL-"+String(bad?i:i+1).padStart(6,"0")),text(["North","South","East","West"][rand()%4]),Object.freeze({kind:"number",value:String(rand()%10000)}),text(bad?"2026-02-30":"2026-01-"+String(1+rand()%28).padStart(2,"0"))])}
- return make(["ID","Group","Amount","Date"],data,[{operation:"synthetic",seed,defects}]);
+ if(template==="migration")return make(["Record ID","Parent ID","State","Date"],data.map((r,i)=>[r[0],text("PARENT-"+(defects&&(i+1)%10===0?"MISSING":String(1+i%5))),text(i%2?"Complete":"Pending"),r[3]]),[{operation:"synthetic",seed,defects,template}]);
+ if(template==="transactions")return make(["Transaction ID","Group","Amount","Date","Settled"],data.map((r,i)=>[...r,Object.freeze({kind:"boolean",value:i%2===0})]),[{operation:"synthetic",seed,defects,template}]);
+ return make(["ID","Group","Amount","Date"],data,[{operation:"synthetic",seed,defects,template}]);
 }
-const api=Object.freeze({transform,split,append,synthetic});
+const api=Object.freeze({transform,split,splitGroup,append,synthetic});
 if(node)module.exports=api;else root.toolboxInvestigationDataTransform=api;
 })(typeof self!=="undefined"?self:globalThis);
