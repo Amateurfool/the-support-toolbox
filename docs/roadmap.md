@@ -12,7 +12,7 @@ Updated 4 December 2026: Log Analysis Workbench published, verified and formally
 | v1.2 | Networking, DNS & Domain Workbench | Complete — v1.2.0-rc.1, published and accepted |
 | v1.3 | Advanced SQL Workbench | Complete — v1.3.0-rc.1, published and accepted |
 | v1.4 | Log Analysis Workbench | Complete — v1.4.0-rc.1, published and accepted |
-| v1.5 | Windows & System Administration | Candidate v1.5.0-rc.1 — automated checks passed; owner review pending |
+| v1.5 | Windows & System Administration | Candidate v1.5.0-rc.1 — owner accepted; publication preparation only |
 | v1.6 | API & Integration Workbench | Planned |
 | v1.7 | Advanced Data Investigation | Planned |
 | v1.8 | Support Case Workbench | Planned |
@@ -26,3 +26,5 @@ Retain the [Responsible Publication Standard](responsible-publication-standard.m
 Foundation; core workbench and SQL; data/file tools; networking/diagnostics; service desk/developer tools; calculators/security; offline support and quality review; v1.0.0-rc.1; Homepage Workstation; Responsible Publication. Earlier roadmap and release records remain available in repository history.
 
 Stage 13: exact candidate `4ff9a529a7ff0b432d429a0e00107b852d342060` passed 762/762 automated checks; see [readiness](release-readiness-v1.5.0-rc.1.md). OT04 owner review pending; no publication authorised. Production unchanged.
+
+OT04 accepted 5 December 2026. Stage 13 complete, Stage 14 preparation only. OT05 explicit publication approval required. Production remains v1.4.0-rc.1.
