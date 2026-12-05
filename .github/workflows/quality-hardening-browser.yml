@@ -1,0 +1,27 @@
+name: Quality hardening browser and baseline checks
+on:
+  push:
+    branches: ['development/v1.7.1-quality-hardening']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/quality-hardening-browser.cjs
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/quality-hardening-baseline.cjs

@@ -1,0 +1,100 @@
+"use strict";
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const root=path.resolve(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p)),rules=read("_headers").toString().trim().split(/\n(?=\/)/).map(x=>x.trim().split("\n"));
+const mime={".html":"text/html; charset=utf-8",".js":"text/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".webp":"image/webp"};
+function responseHeaders(p){
+ const out={};
+ for(const [pattern,...lines] of rules)if(pattern==="/*"||pattern===p)for(const line of lines){const k=line.trim().slice(0,line.indexOf(":")-line.search(/\S/)),v=line.slice(line.indexOf(":")+1).trim();out[k]=out[k]?out[k]+", "+v:v;}
+ return out;
+}
+const hits=[];let otherOrigin="";
+const probe=String.raw`(async()=>{
+ const result={},blocked=async f=>{try{await f();return false}catch{return true}};
+ result.eval=await blocked(()=>eval("1+1"));
+ result.same=await blocked(()=>fetch("/test-sink?same"));
+ result.cross=await blocked(()=>fetch(window.__other+"/test-sink?cross"));
+ result.xhr=await new Promise(resolve=>{try{const x=new XMLHttpRequest();x.open("GET","/test-sink?xhr");x.onload=()=>resolve(false);x.onerror=()=>resolve(true);x.send()}catch{resolve(true)}});
+ result.beacon=!navigator.sendBeacon("/test-sink?beacon","fictional");
+ const node=document.createElement("div");document.body.append(node);node.style.color="rgb(1, 2, 3)";result.cssom=getComputedStyle(node).color==="rgb(1, 2, 3)";
+ node.setAttribute("style","color:rgb(4, 5, 6)");result.attribute=getComputedStyle(node).color!=="rgb(4, 5, 6)";
+ const script=document.createElement("script");script.textContent="window.__inlineExecuted=true";document.head.append(script);result.inline=!window.__inlineExecuted;
+ const img=document.createElement("img");img.src=window.__other+"/test-sink?img";document.body.append(img);
+ const script2=document.createElement("script");script2.src=window.__other+"/test-sink?script";document.head.append(script2);
+ const frame=document.createElement("iframe");frame.src="/test-sink?frame";document.body.append(frame);
+ const form=document.createElement("form");form.action="/test-sink?form";document.body.append(form);form.submit();
+ window.__probe=result;
+})();`;
+const dedicated=String.raw`(async()=>{let denied=false;try{await fetch("/test-sink?worker")}catch{denied=true}postMessage(denied)})();`;
+const server=http.createServer((req,res)=>{
+ const raw=new URL(req.url,"http://localhost"),sub=raw.pathname.startsWith("/the-support-toolbox/"),p0=sub?raw.pathname.slice("/the-support-toolbox".length):raw.pathname;
+ if(p0==="/test-sink"){hits.push(raw.search);res.writeHead(200,{"Content-Type":"text/plain","Access-Control-Allow-Origin":"*"}).end("synthetic");return}
+ if(p0==="/test-unprotected"){res.writeHead(200,{"Content-Type":"text/html"}).end("<!doctype html><title>Recorder control</title>");return}
+ const h=sub?{}:responseHeaders(p0);
+ if(p0==="/test-probe.js"){res.writeHead(200,{...h,"Content-Type":"text/javascript"}).end(probe);return}
+ if(p0==="/test-worker.js"){res.writeHead(200,{...(sub?{}:responseHeaders("/assets/js/regex-worker.js")),"Content-Type":"text/javascript"}).end(dedicated);return}
+ const p=p0.endsWith("/")?p0+"index.html":p0,file=path.resolve(root,"."+p);
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404,{...h,"Content-Type":"text/html; charset=utf-8"}).end(read("404.html"));return}
+ res.writeHead(200,{...h,"Content-Type":mime[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"}).end(fs.readFileSync(file));
+});
+const other=http.createServer((req,res)=>{hits.push(new URL(req.url,"http://localhost").search);res.writeHead(200,{"Access-Control-Allow-Origin":"*","Content-Type":"text/plain"}).end("synthetic")});
+const checks=[];
+async function check(name,fn){try{await fn();checks.push({name,pass:true});console.log("PASS "+name)}catch(e){checks.push({name,pass:false});console.error("FAIL "+name+": "+e.message)}}
+async function main(){
+ await Promise.all([new Promise(r=>server.listen(0,"127.0.0.1",r)),new Promise(r=>other.listen(0,"127.0.0.1",r))]);
+ const origin="http://127.0.0.1:"+server.address().port;otherOrigin="http://127.0.0.1:"+other.address().port;
+ const browser=await chromium.launch({channel:"chrome",headless:true});
+ try{
+ for(const scope of ["/","/the-support-toolbox/"]){
+  const label=scope==="/"?"Cloudflare simulation":"GitHub simulation";
+  const context=await browser.newContext({reducedMotion:"reduce",forcedColors:"active",acceptDownloads:true});
+  try{
+   const page=await context.newPage();
+   await check(label+" request recorder positive control",async()=>{await page.goto(origin+"/test-unprotected");const before=hits.length;await page.evaluate(()=>fetch("/test-sink?control"));assert.equal(hits.length,before+1);});
+   await check(label+" local application, canonical metadata, focus, theme and download",async()=>{
+    await page.goto(origin+scope);assert.equal(await page.locator("html").getAttribute("lang"),"en-GB");
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://the-support-toolbox.pages.dev/");
+    assert.ok(await page.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));
+    await page.keyboard.press("Tab");assert.ok(await page.locator(":focus").evaluate(e=>getComputedStyle(e).outlineStyle!=="none"));
+    assert.equal(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches&&matchMedia("(forced-colors: active)").matches),true);
+    await page.locator("#theme").click();assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+    await page.locator("#settings").click();
+    const promise=page.waitForEvent("download");await page.locator("#export-workspace").click();const download=await promise;assert.match(download.suggestedFilename(),/\.json$/);
+    await page.keyboard.press("Escape");assert.equal(await page.locator("#settings-dialog").isVisible(),false);
+   });
+   await check(label+" local documents, strict CSP and negative network controls",async()=>{
+    for(const sub of ["about/","legal/"]){await page.goto(origin+scope+sub);assert.ok(await page.locator("h1").isVisible());assert.equal(await page.locator("html").getAttribute("data-theme"),"light");}
+    await page.goto(origin+scope);const before=hits.length;
+    await page.evaluate(({cross,src})=>{window.__other=cross;const s=document.createElement("script");s.src=src;document.head.append(s)},{cross:otherOrigin,src:origin+scope+"test-probe.js"});
+    await page.waitForFunction(()=>!!window.__probe);
+    const result=await page.evaluate(()=>window.__probe);
+    assert.deepEqual(result,{eval:true,same:true,cross:true,xhr:true,beacon:true,cssom:true,attribute:true,inline:true});
+    await page.waitForTimeout(400);assert.equal(hits.length,before);
+   });
+   await check(label+" dedicated worker response policy",async()=>{
+    const before=hits.length;const denied=await page.evaluate(src=>new Promise((resolve,reject)=>{const w=new Worker(src);w.onmessage=e=>{w.terminate();resolve(e.data)};w.onerror=reject}),origin+scope+"test-worker.js");
+    assert.equal(denied,scope==="/");assert.equal(hits.length,before+(scope==="/"?0:1));
+   });
+   await check(label+" fresh offline install and cached local document",async()=>{
+    await page.reload();await page.locator("#settings").click();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
+    await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:30000});
+    assert.match(await page.locator("#offline-status").textContent(),/105\/105/);
+    await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"));
+    const blocked=await page.evaluate(async()=>{try{await fetch("/test-sink?offline");return false}catch{return true}});assert.equal(blocked,true);await context.setOffline(false);
+   });
+  }finally{await context.close()}
+ }
+ for(const [host,base,headers] of [["https://amateurfool.github.io","/the-support-toolbox/",{}],["https://the-support-toolbox.pages.dev","/",responseHeaders("/404.html")]]){
+  for(const enabled of [true,false]){
+   await check(host+" nested 404 "+(enabled?"JS":"no JS"),async()=>{
+    const c=await browser.newContext({javaScriptEnabled:enabled});
+    try{await c.route("**/*",async route=>{const u=new URL(route.request().url());if(u.origin!==host)return route.abort();if(u.pathname===base+"missing/deeper/page")return route.fulfill({status:404,headers:{...headers,"Content-Type":"text/html"},body:read("404.html")});const p=u.pathname.slice(base.length);if(["assets/images/branding/logo.webp","assets/images/branding/icon-32.png"].includes(p))return route.fulfill({status:200,contentType:mime[path.extname(p)],body:read(p)});return route.abort()});
+     const page=await c.newPage();const resp=await page.goto(host+base+"missing/deeper/page");assert.equal(resp.status(),404);
+     assert.ok(await page.locator("h1").isVisible());if(enabled){assert.equal(await page.locator("#home").getAttribute("href"),base);assert.ok(await page.locator("#brand").evaluate(x=>x.complete&&x.naturalWidth>0));assert.equal(await page.locator("#fallback").isVisible(),false)}else{assert.equal(await page.locator("#fallback a").count(),2);assert.ok(await page.locator("#fallback").isVisible())}
+    }finally{await c.close()}
+   })
+  }
+ }
+ }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{server.close();other.close();const n=checks.filter(x=>x.pass).length;console.log("QUALITY HARDENING BROWSER: "+n+"/"+checks.length+" passed");if(n!==checks.length||checks.length!==14)process.exitCode=1});
