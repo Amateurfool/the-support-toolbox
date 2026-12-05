@@ -61,7 +61,13 @@ function request(input){
  if((method==="GET"||method==="HEAD"||bodyKind==="none")&&bodyText!=="")fail("BODY_NOT_ALLOWED");
  if((method==="GET"||method==="HEAD")&&bodyKind!=="none")fail("BODY_NOT_ALLOWED");
  if(bodyKind==="json")inspectKeys(parseJSON(bodyText,{maxBytes:limits.bodyBytes}));
- if(bodyKind==="form")fail("USE_STRUCTURED_FORM_BUILDER");
+ if(bodyKind==="form"){
+  const pairs=bodyText===""?[]:bodyText.split("&").map(part=>{
+   const i=part.indexOf("=");if(i<1)fail("INVALID_FORM");
+   try{return [decodeURIComponent(part.slice(0,i).replace(/\+/g," ")),decodeURIComponent(part.slice(i+1).replace(/\+/g," "))]}catch{fail("INVALID_FORM")}
+  });
+  if(query(pairs,"form").text!==bodyText)fail("NON_CANONICAL_FORM");
+ }
  if(bodyKind==="xml")fail("XML_BODY_PROFILE_PENDING");
  const warnings=["Local preview only; no request sent.","All methods can have effects if executed elsewhere.","Use synthetic or authorised non-sensitive data; secret detection is incomplete."];
  if(h.duplicates.length)warnings.push("Duplicate header names retained; wire equivalence not established.");
