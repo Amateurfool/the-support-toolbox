@@ -13,7 +13,7 @@ Updated 5 December 2026: Windows & System Administration Workbench v1.5.0-rc.1 p
 | v1.3 | Advanced SQL Workbench | Complete — v1.3.0-rc.1, published and accepted |
 | v1.4 | Log Analysis Workbench | Complete — v1.4.0-rc.1, published and accepted |
 | v1.5 | Windows & System Administration | Complete — v1.5.0-rc.1, published, verified and accepted |
-| v1.6 | API & Integration Workbench | Unpublished candidate — 861/861 checks; OT04 owner review pending |
+| v1.6 | API & Integration Workbench | Unpublished candidate — 861/861 checks; OT04 accepted; OT05 pending |
 | v1.7 | Advanced Data Investigation | Planned |
 | v1.8 | Support Case Workbench | Planned |
 | v1.9 | Reserved | Unallocated |
@@ -41,3 +41,5 @@ OT07 accepted 5 December 2026. v1.5 formally closed; v1.5.0-rc.1 accepted baseli
 OT01–OT03 accepted; implementation integrated on `development/v1.6-api-integration`. Stage 12 internal governance and QA in progress. OT04 final candidate acceptance and OT05 explicit publication remain distinct mandatory gates. Production baseline and future roadmap unchanged.
 
 Stage 13: exact application/test candidate 6669b6cf47563f61165ca680ed02ffff401814d9, 861/861, seven workflows passed. [Release readiness](release-readiness-v1.6.0-rc.1.md). OT04 required; no publication or preparation approval yet. Production unchanged.
+
+OT04 accepted 8/8 on 5 December 2026. Seven documentation-only CI workflows passed. Stage 14 preparation only; [publication plan](publication-plan-v1.6.0-rc.1.md). Production remains v1.5.0-rc.1, rollback for v1.6. No publication authorised.
