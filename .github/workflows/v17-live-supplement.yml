@@ -1,0 +1,75 @@
+name: v1.7 live supplemental review and worker checks
+on:
+  push:
+    branches: ['operations/v1.7-readonly-preflight']
+    paths: ['.github/workflows/v17-live-supplement.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
+    env:
+      BASE_URL: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 88b956b11a1a679a3fdf5e910ebf765116e5d102
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Verify actual-host report routes, API capacity and restored evidence
+        run: |
+          cat > tests/hosted-supplement.cjs <<'JS'
+          "use strict";
+          const {chromium}=require("playwright"),assert=require("node:assert/strict");
+          const host=process.env.BASE_URL;
+          let count=0;
+          async function check(n,f){await f();count++;console.log("PASS "+n)}
+          (async()=>{const browser=await chromium.launch({channel:"chrome",headless:true});try{
+          const ctx=await browser.newContext({serviceWorkers:"block"}),page=await ctx.newPage(),external=[],markers=[],errors=[];
+          page.on("dialog",d=>d.accept());page.on("pageerror",e=>errors.push(e.message));
+          ctx.on("request",r=>{if(!r.url().startsWith(host))external.push(r.url());if((r.url()+String(r.postData()||"")).includes("PRIVATE_LIVE_FIXTURE"))markers.push(r.url())});
+          await page.goto(host);
+          await check("published version",async()=>assert.match(await page.locator("footer").textContent(),/v1\.7\.0-rc\.1/));
+          const result=await page.evaluate(async()=>{
+            async function client(path){const w=new Worker(new URL(path,document.baseURI));let seq=0,rev=0;
+              const send=(op,args={})=>new Promise((resolve,reject)=>{let id=++seq;const timer=setTimeout(()=>reject(Error("deadline "+op)),20000);w.onmessage=({data:r})=>{if(r.requestId!==id)return;clearTimeout(timer);if(r.type==="result")rev=r.revision;resolve(r)};w.onerror=()=>{clearTimeout(timer);reject(Error("worker failed"))};w.postMessage({v:1,generation:1,requestId:id,expectedRevision:rev,op,args})});return {send,close:()=>w.terminate()}}
+            const a=await client("assets/js/api-worker.js"),d=await client("assets/js/investigation-data-worker.js");let capacity,over,sourceCap,apiNote,dataNote,apiRounded,safe,faithful,rawJSON;
+            const ok=async(c,op,args={})=>{const r=await c.send(op,args);if(r.type!=="result")throw Error(op+" "+r.payload.code);return r.payload};
+            try {
+              await ok(a,"init");for(let i=0;i<4;i++)capacity=await ok(a,"import",{kind:"manual",origin:"synthetic",blob:new Blob(["x".repeat(2*1048576)])});
+              over=(await a.send("import",{kind:"manual",origin:"synthetic",text:"x"})).type;
+              await ok(a,"reset");for(let i=0;i<8;i++)await ok(a,"import",{kind:"json",origin:"synthetic",text:"{}"});sourceCap=(await a.send("import",{kind:"json",origin:"synthetic",text:"{}"})).type;
+              await ok(a,"reset");let s=await ok(a,"import",{kind:"json",origin:"synthetic",text:'{"fictional":1}'}),id=s.sources[0].id;await ok(a,"note-add",{kind:"observation",text:"Selected fictional note",references:[id],private:false});await ok(a,"remove",{id});let report=await ok(a,"prepare-report",{selected:["note-1"]});await ok(a,"reset");apiRounded=(await a.send("restore",{text:report.json.replace('"version": 1','"version": 1.00000000000000001')})).type;await ok(a,"restore",{text:report.json});await ok(a,"import",{kind:"json",origin:"synthetic",text:"{}"});apiNote=(await ok(a,"notes"))[0].references[0].resolved;
+              await ok(d,"init");s=await ok(d,"import",{profile:"json",text:'[{"id":"001","v":" =1+1","n":9007199254740993}]'});id=s.sources[0].id;
+              safe=await ok(d,"export",{id,profile:"csv-safe"});faithful=await ok(d,"export",{id,profile:"csv-faithful"});rawJSON=await ok(d,"export",{id,profile:"json-records"});
+              await ok(d,"noteAdd",{kind:"private",text:"PRIVATE_LIVE_FIXTURE",references:[id]});await ok(d,"noteAdd",{kind:"observation",text:"Selected fictional note",references:[id]});report=await ok(d,"prepareReport",{format:"snapshot",selected:["note-2"]});if(report.text.includes("PRIVATE_LIVE_FIXTURE")||report.text.includes("9007199254740993"))throw Error("raw/private evidence exported");await ok(d,"reset");await ok(d,"restore",{text:report.text});await ok(d,"import",{profile:"delimited",text:"id\n001"});dataNote=(await ok(d,"notes"))[0].references[0].resolved;
+              return {bytes:capacity.totalBytes,sources:capacity.sources.length,over,sourceCap,apiNote,apiRounded,dataNote,safe:safe.formulaLikeValuesPrefixed,faithful:faithful.formulaLikeValuesPrefixed,json:rawJSON.text};
+            }finally{a.close();d.close()}
+          });
+          await check("API live 8 MiB aggregate and eight-source boundary",()=>{assert.equal(result.bytes,8*1048576);assert.equal(result.sources,4);assert.equal(result.over,"error");assert.equal(result.sourceCap,"error")});
+          await check("API restored reference and rounded version rejection",()=>{assert.equal(result.apiNote,false);assert.equal(result.apiRounded,"error")});
+          await check("Data restored reference and formula-safe export",()=>{assert.equal(result.dataNote,false);assert.equal(result.safe,1);assert.equal(result.faithful,0);assert.match(result.json,/9007199254740993/)});
+          for(const [manager,ready,prepare,review] of [
+            ["data-investigation-workbench","Local data worker ready.","Prepare reviewed report or snapshot","I have reviewed this exact output for accuracy, authorisation and confidentiality"],
+            ["integration-investigation-manager","Local API worker ready.","Prepare text report","I have reviewed the exact output for accuracy, authorisation and confidentiality"]]){
+            for(const dest of ["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"]){
+              await check(manager+" reviewed transfer to "+dest,async()=>{
+                await page.goto(host);await page.locator("#search").fill(manager.replaceAll("-"," "));await page.locator("#open-"+manager).click();const panel=page.locator("#sql-root");await panel.getByText(ready,{exact:true}).waitFor();
+                await panel.getByRole("button",{name:prepare,exact:true}).click();const output=panel.getByLabel(manager.startsWith("data")?"Exact output or analysis result":"Exact output for review",{exact:true});await output.waitFor();const expected=await output.inputValue();assert.ok(expected.length>0);
+                const connected=page.locator("#connected-panel");await connected.getByLabel("Destination utility").selectOption(dest);await connected.getByRole("button",{name:"Send output to…",exact:true}).click();assert.ok(await output.isVisible());await panel.getByLabel(review,{exact:true}).check();await connected.getByRole("button",{name:"Send output to…",exact:true}).click();assert.ok(await panel.locator("textarea").evaluateAll((a,v)=>a.some(t=>t.value===v),expected));
+              })
+            }
+          }
+          await check("no observed fixture egress or storage",async()=>{assert.deepEqual(external,[]);assert.deepEqual(markers,[]);assert.deepEqual(errors,[]);const s=await page.evaluate(async()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage),cache:await caches.keys(),db:await indexedDB.databases()}));assert.ok(!JSON.stringify(s).includes("PRIVATE_LIVE_FIXTURE"));assert.equal(s.cache.length,0);assert.equal(s.db.length,0)});
+          await ctx.close();console.log("LIVE SUPPLEMENT "+count+"/"+count);assert.equal(count,11);
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node tests/hosted-supplement.cjs
