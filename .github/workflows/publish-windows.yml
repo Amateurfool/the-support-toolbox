@@ -1,0 +1,62 @@
+name: Publish and verify Windows Administration Workbench prerelease
+on:
+  push:
+    branches: ['ops/publish-windows-v1.5.0-rc.1']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117
+      - name: Publish exact owner-approved merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(git rev-parse HEAD)" = "26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117"
+          test "$(git rev-parse HEAD^{tree})" = "5893bd7d36eb12add4bf6b3c64db26321456e141"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/actions/runs/47495283145 --jq .conclusion)" = "success"
+          if ! gh release view v1.5.0-rc.1 >/dev/null 2>&1; then
+            gh release create v1.5.0-rc.1 --target 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117 --prerelease --title "Windows & System Administration Workbench v1.5.0-rc.1" --notes "Owner-approved OT04 (8/8) and OT05; PR #26. 27 additional Windows modes, 147 utilities, nine categories, 211 help entries, 167 commands, 43 reviewed text and two structured SQL routes, 79 cached assets, 75 advisories. Temporary local evidence, selected CSV/TSV/JSON, English systeminfo, registry text and narrow task XML, nine fixed review-only command templates, six workflows and minimised reports. No command execution, remote collection, elevation, system changes, effective ACL/GPO or script safety guarantee. Environment concealment is not encryption. Initial synthetic envelope 2 MiB/source, 8 MiB combined, 20,000 records; eight-source design bound. Native interoperability unverified; mapped Group Policy summaries only, advanced filtering/reparse, note editing/record references, cooperative cancellation, detailed progress and extra Networking/Log routes deferred. Prior SQL and log limits, conditional extended log targets, privacy safeguards, maintenance, governance and independent assessment limitations retained. 762/762 candidate checks; 70/70 baseline asset checks per host. GPL v3. Prerelease, not stable promotion; live verification and owner closure separate."
+          fi
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.5.0-rc.1 --jq .sha)" = "26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117"
+          test "$(gh release view v1.5.0-rc.1 --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          gh release view v1.5.0-rc.1 --json tagName,isPrerelease,isDraft,url
+  verify:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: github-pages
+            url: https://amateurfool.github.io/the-support-toolbox/
+          - host: cloudflare-pages
+            url: https://the-support-toolbox.pages.dev/
+    env:
+      TOOLBOX_URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/live-windows-assets.cjs
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: node tests/live-windows-legacy-browser.cjs
+      - run: node tests/live-log-ui-browser.cjs
+      - run: node tests/live-log-worker-browser.cjs
+      - run: node tests/live-windows-integrated-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-windows-${{ matrix.host }}
+          path: browser-evidence/
+          if-no-files-found: warn
