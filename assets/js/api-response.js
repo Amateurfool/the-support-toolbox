@@ -78,7 +78,7 @@ function pagination(input){
  for(const k of ["page","offset","limit","total"]){const v=input[k];out[k]=v===null||v===undefined?null:integerString(v)}
  if(input.cursor!==null&&input.cursor!==undefined)scalarText(input.cursor,8192);
  out.cursorPresent=typeof input.cursor==="string"&&input.cursor.length>0;
- scalarText(input.link||"",8192);const link=input.link||"";if(/[\x00-\x1f\x7f]/.test(link))fail("INVALID_LINK");
+ const link=input.link===undefined||input.link===null?"":input.link;scalarText(link,8192);if(/[\x00-\x1f\x7f]/.test(link))fail("INVALID_LINK");
  // Restricted Link syntax. Never emit destinations or follow them.
  const rels=[];if(link){
   let left=link;
@@ -93,10 +93,10 @@ function pagination(input){
 function strictUtc(s){if(typeof s!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s))fail("EXPLICIT_UTC_REQUIRED");const n=Date.parse(s);if(!Number.isFinite(n)||new Date(n).toISOString()!==s.slice(0,-1)+".000Z")fail("INVALID_UTC");return n}
 function retry(input){
  fields(input,["status","retryAfter","referenceUtc","quotaLimit","quotaRemaining"]);
- const status=statusValue(input.status);scalarText(input.retryAfter||"",128);
+ const status=statusValue(input.status);const raw=input.retryAfter===undefined||input.retryAfter===null?"":input.retryAfter;scalarText(raw,128);
  let interpretation=null;
- if(input.retryAfter){
-  const v=input.retryAfter;
+ if(raw){
+  const v=raw;
   if(/^[0-9]+$/.test(v)){if(v.length>10||Number(v)>1000000000)fail("RETRY_LIMIT");interpretation={kind:"delay-seconds",seconds:Number(v)}}
   else{
    if(!/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d\d:\d\d:\d\d GMT$/.test(v))fail("UNSUPPORTED_HTTP_DATE");
@@ -109,7 +109,7 @@ function retry(input){
  return {status,interpretation,reportedQuotas:quotas,limitations:["User-supplied quota semantics; not an actual rate-limit measurement.","No retry scheduled or retry-safety determination."]};
 }
 function contentType(input){
- fields(input,["value","bodyKind","bodyText"]);scalarText(input.value,8192);
+ fields(input,["value","bodyKind","bodyText"]);scalarText(input.value,8192);if(/[\x00-\x1f\x7f]/.test(input.value))fail("INVALID_MEDIA_TYPE_CONTROL");
  const match=/^([A-Za-z0-9!#$%&'*+.^_~-]+)\/([A-Za-z0-9!#$%&'*+.^_~-]+)((?:\s*;\s*[A-Za-z0-9!#$%&'*+.^_~-]+\s*=\s*(?:"[A-Za-z0-9._ -]+"|[A-Za-z0-9._-]+))*)$/.exec(input.value);
  if(!match)fail("UNSUPPORTED_MEDIA_TYPE");
  const media=(match[1]+"/"+match[2]).toLowerCase();const params=Object.create(null);
