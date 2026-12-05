@@ -1,3 +1,5 @@
+"use strict";
+const candidateHeaders=require("./quality-hardening-headers.cjs");
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,".."),mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml"};
 const server=http.createServer((req,res)=>{let p=new URL(req.url,"http://localhost").pathname;if(p.startsWith("/the-support-toolbox/"))p=p.slice("/the-support-toolbox".length);if(p.endsWith("/"))p+="index.html";const f=path.resolve(root,"."+p);if(!f.startsWith(root+path.sep)||!mime[path.extname(f)]||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404).end();return;}res.writeHead(200,{...candidateHeaders(req.url),"Content-Type":mime[path.extname(f)],"Cache-Control":"no-store"});fs.createReadStream(f).pipe(res);});
