@@ -17,3 +17,7 @@ Semantic headings, label/fieldset/legend, keyboard operability, visible focus an
 
 ## OT03 — architecture approval (separate from OT03P)
 1 native modular controller and 12 views; 2 strict bounded canonical model and parser; 3 temporary lifecycle/review/clearance; 4 nine exact reviewed transfer contracts and navigation; 5 reviewed package/report and no raw payloads; 6 accessibility, existing app/offline integration and restrictive CSP; 7 dedicated safe operation and governance/verification obligations; 8 preserve frozen scope, baseline, FD01 and separate OT03P before persistent implementation. Both gates required before application implementation under frozen Stage 2. No publication until OT05.
+
+
+## OT03 and OT03P acceptance — 5 December 2026
+Owner separately approved all eight OT03 and eight OT03P requirements (16/16), including mandatory encrypted IndexedDB and passphrase protection. Stage 3 closed. Implementation, integration, regression and governance review authorised on development branch only, subject to successful feasibility and stop for material deviation or unresolved mandatory risk. Frozen scope and FD01 preserved. No publication, merge, tag or stable promotion. Earlier pending approval language superseded. Initial unmounted native model, strict package parser and crypto foundation prepared; implementation and verification incomplete.

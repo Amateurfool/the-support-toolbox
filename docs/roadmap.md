@@ -17,7 +17,7 @@ Updated 5 December 2026: The Lighter Side of Support v1.7.2-rc.1 published, veri
 | v1.7 | Advanced Data Investigation | Complete — v1.7.0-rc.1, published, verified and accepted |
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
-| v1.8 | Support Case Workbench | Stages 1–2 closed — Stage 3 OT03 and OT03P decisions required; development branch only |
+| v1.8 | Support Case Workbench | Stages 1–3 closed — Stage 4 implementation in progress; development branch only |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
 
@@ -129,3 +129,7 @@ OT01 explicitly accepted 8/8 including hybrid temporary-default/opt-in persisten
 
 ## v1.8 OT02 accepted; Stage 3 design checkpoint — 5 December 2026
 OT02 explicitly accepted all eight scope requirements; [frozen scope](support-case-scope-v1.8.md). Stage 2 closed. Stage 3 prepared [architecture](support-case-architecture-v1.8.md), [safe operation/governance assessment](support-case-safe-operation-v1.8.md), [OT03P encrypted IndexedDB design](support-case-storage-design-v1.8.md). Recommend native WebCrypto AES-GCM with passphrase-derived nonextractable key, no plaintext fallback, explicit unlock/lock, no stored passphrase or recovery; proposed design decisions not yet owner-approved. Documented same-origin risks, PECR opt-in, retention/withdrawal, concurrency/quotas, deletion failure, independent assessment and testing requirements. OT03 general architecture and OT03P storage approval are distinct mandatory decisions before application implementation; earlier OT02 pending text superseded. No runtime changes, dependency acquisition, merge, tag, release or deployment. Main v1.7.2-rc.1 remains accepted production and rollback; FD01 deferred, all frozen scope and prior safeguards preserved. No publication without separate OT05.
+
+
+## OT03 and OT03P acceptance — 5 December 2026
+Owner separately approved all eight OT03 and eight OT03P requirements (16/16), including mandatory encrypted IndexedDB and passphrase protection. Stage 3 closed. Implementation, integration, regression and governance review authorised on development branch only, subject to successful feasibility and stop for material deviation or unresolved mandatory risk. Frozen scope and FD01 preserved. No publication, merge, tag or stable promotion. Earlier pending approval language superseded. Initial unmounted native model, strict package parser and crypto foundation prepared; implementation and verification incomplete.
