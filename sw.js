@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.5.0-rc.1";
+const VERSION="1.6.0-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -82,7 +82,19 @@ const ASSETS=Object.freeze([
   "assets/js/windows-workflows.js",
   "assets/js/windows-evidence.js",
   "assets/js/windows-worker.js",
-  "assets/js/windows-ui.js"
+  "assets/js/windows-ui.js",
+  "assets/js/api-model.js",
+  "assets/js/api-request.js",
+  "assets/js/api-xml.js",
+  "assets/js/api-commands.js",
+  "assets/js/api-response.js",
+  "assets/js/api-schema.js",
+  "assets/js/api-contract.js",
+  "assets/js/api-reference.js",
+  "assets/js/api-simulation.js",
+  "assets/js/api-investigation.js",
+  "assets/js/api-worker.js",
+  "assets/js/api-ui.js"
 ]);
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
 const homeURL=new URL("index.html",SCOPE).href;
@@ -119,7 +131,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Windows & System Administration Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("API & Integration Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }

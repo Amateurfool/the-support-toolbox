@@ -77,6 +77,33 @@ const notes=Object.freeze({
   "log-analyser": "Independently assess detection coverage before relying on these heuristic findings for security monitoring or incident response. Logs can contain secrets.",
   "xml-formatter-and-validator": "Independently test untrusted XML handling and downstream parser configuration before relying on this tool in security-sensitive workflows. Formatting and well-formedness are not security validation.",
   "dns-record-inspector": "Independently verify security-critical DNS results with approved tools and trusted resolvers. Pasted records are not authenticated DNS or DNSSEC validation."
+,
+"rest-api-request-builder": "No live request, credentials or wire-equivalence guarantee. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"request-header-builder": "Restricted headers, controls and known credential fields rejected. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"query-parameter-builder": "No secret values, requests or universal server-decoding guarantee. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"authentication-configuration-inspector": "No live tokens, acquisition or verification. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"soap-request-builder": "No WSDL, signing, sending or compatibility proof. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"curl-command-builder": "No execution, executable downloads, credentials or safety guarantee; Windows template only. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"powershell-rest-builder": "No supplied endpoint/payload substitution, native verification or execution. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"webhook-payload-builder": "No signing, live identifiers or delivery. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-response-viewer": "No server verification; incomplete secret masking. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-response-comparison": "Ordered arrays, exact bounded numbers; text positions not XML equivalence. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"http-status-troubleshooter": "No diagnosis, retry or provider guarantee. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-error-response-inspector": "Details and identifiers withheld; no vendor guarantee. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-pagination-inspector": "No URL/cursor disclosure, traversal or completeness inference. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"rate-limit-and-retry-inspector": "No live rate measurement, retry schedule or retry-safety assurance. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"json-schema-validator": "No full conformance, refs, regex, combinators or ignored assertions. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"xml-schema-subset-checker": "No full XSD, DTD, external entities, imports or complex derivation. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-data-mapping-workbench": "No expressions, execution or submission; review sensitive values. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"content-type-inspector": "No MIME sniffing or security guarantee. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-contract-comparison": "No definitive compatibility or breaking-change determination. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"openapi-viewer": "No YAML, full validation, ref resolution or server access. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-authentication-reference": "No credential acquisition or verification. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-and-integration-tools-directory": "External tools may transmit data or change state; no endorsement. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"mock-api-response-generator": "No mock server or external request. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"webhook-event-simulator": "No delivery, timer or receiver verification. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"api-troubleshooting-workbench": "No live diagnosis or remediation. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"integration-investigation-manager": "Private/unselected notes and raw evidence excluded; no original recovery. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use."
 });
 const heading="Independent security testing recommended";
 const intro="This utility has not undergone independent security testing. ";
