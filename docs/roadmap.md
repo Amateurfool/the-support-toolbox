@@ -17,7 +17,7 @@ Updated 5 December 2026: The Lighter Side of Support v1.7.2-rc.1 published, veri
 | v1.7 | Advanced Data Investigation | Complete — v1.7.0-rc.1, published, verified and accepted |
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
-| v1.8 | Support Case Workbench | Next planned — separate scope approval required; not started |
+| v1.8 | Support Case Workbench | Stage 1 direction proposed — OT01 owner decision required; development branch only |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
 
@@ -119,3 +119,7 @@ Frozen candidate 1,016/1,016 verified; publication preparation only, [plan](publ
 
 ## v1.7.2 OT05 closure — 5 December 2026
 OT05 formally accepted 5 December 2026; all twelve stages closed, 1,932/1,932 counted checks. v1.7.2-rc.1 is the accepted production baseline; v1.7.1-rc.1 is previous accepted rollback. All safeguards, governance, limitations and deferrals retained; FD01 DuckDB deferred. No stable promotion or v1.8 development authorised. [Release closure](release-closure-v1.7.2-rc.1.md). Earlier pending wording is historical and superseded.
+
+
+## v1.8 commencement — 5 December 2026
+Owner authorised commencement of planning and development until a specific owner decision, no publication. Stage 1 direction proposed on `development/v1.8-support-case`, base 6c0965e3be43552ad7ecbe3e07d39a8701f4c362. [Direction and OT01 decision](support-case-workbench-v1.8.md). OT01 initial direction, OT02 detailed scope freeze and OT03 architecture/implementation approval remain required. No runtime changes, merge, release or production deployment. v1.7.2-rc.1 remains accepted production and rollback baseline for v1.8; FD01 deferred and all prior requirements preserved. Earlier not-started language is historical.
