@@ -24,8 +24,9 @@ function label(i){let x=i+1,s="";while(x){x--;s=String.fromCharCode(65+x%26)+s;x
 function dataset(rows,width,formulaCount,formulaLocations,sheet){
  if(width>L.columns||rows.length>L.rows||width*rows.length>L.cells)fail("WORKBOOK_CELL_LIMIT");
  const cols=Object.freeze(Array.from({length:width},(_,i)=>Object.freeze({id:"c"+(i+1),label:label(i)})));
+ let decodedUnits=0;for(const r of rows)for(const c of r.cells){if(c&&typeof c.value==="string"){decodedUnits+=c.value.length;if(decodedUnits>L.decodedUnits)fail("WORKBOOK_DECODED_LIMIT")}}
  const records=rows.map((r,i)=>Object.freeze({ordinal:i+1,locator:Object.freeze({sheetOrdinal:sheet,worksheetRow:r.number}),cells:Object.freeze(Array.from({length:width},(_,j)=>r.cells[j]||missing))}));
- return Object.freeze({profile:"spreadsheet-stored-values-v1",columns:cols,rows:Object.freeze(records),recordCount:rows.length,columnCount:width,formulaCount,formulaLocations:Object.freeze(formulaLocations),formulaDetailsTruncated:formulaCount>formulaLocations.length});
+ return Object.freeze({profile:"spreadsheet-stored-values-v1",columns:cols,rows:Object.freeze(records),recordCount:rows.length,columnCount:width,decodedUnits,formulaCount,formulaLocations:Object.freeze(formulaLocations),formulaDetailsTruncated:formulaCount>formulaLocations.length});
 }
 function integer(s,cap){if(typeof s!=="string"||!/^[1-9][0-9]{0,8}$/.test(s)||+s>cap)fail("WORKBOOK_INDEX_LIMIT");return +s}
 function xlsx(files,sheet){
@@ -43,8 +44,9 @@ function xlsx(files,sheet){
  let shared=[];if(files.has("xl/sharedStrings.xml")){const r=tree(files,"xl/sharedStrings.xml");expect(r,"sst",S);shared=kids(r,"si",S).map(x=>{const t=one(x,"t",S);if(x.children.length!==1||t.children.length)fail("XLSX_RICH_STRING_UNSUPPORTED");return scalarText(t.text)});if(shared.length>50000)fail("XLSX_STRING_LIMIT")}
  const ws=tree(files,sheets[sheet-1].target);expect(ws,"worksheet",S);
  if(ws.children.some(x=>["mergeCells","drawing","legacyDrawing","oleObjects","controls","hyperlinks","extLst"].includes(x.local)))fail("XLSX_UNSUPPORTED_SHEET_FEATURE");
- const rows=[],fLoc=[];let fCount=0,width=0,lastRow=0;
+ const rows=[],fLoc=[];let fCount=0,width=0,lastRow=0,units=0;
  for(const r of kids(one(ws,"sheetData",S),"row",S)){const number=integer(attr(r,"r"),L.rows);if(number<=lastRow)fail("XLSX_ROW_ORDER");lastRow=number;const cells=[];let last=0;
+ if(r.children.some(x=>x.local!=="c"||x.uri!==S))fail("XLSX_UNSUPPORTED_ROW_FEATURE");
  for(const c of kids(r,"c",S)){const ref=/^([A-Z]{1,3})([1-9][0-9]*)$/.exec(attr(c,"r")||"");if(!ref||+ref[2]!==number)fail("XLSX_CELL_REFERENCE");let ix=0;for(const a of ref[1])ix=ix*26+a.charCodeAt(0)-64;if(ix<=last||ix>L.columns)fail("XLSX_CELL_ORDER_OR_LIMIT");last=ix;width=Math.max(width,ix);
  const type=attr(c,"t")||"n",v=one(c,"v",S,false),f=one(c,"f",S,false);if(f){fCount++;if(fLoc.length<2000)fLoc.push({row:number,column:ix});}
  if(type==="inlineStr"){const is=one(c,"is",S),t=one(is,"t",S);if(is.children.length!==1||t.children.length||f)fail("XLSX_RICH_STRING_UNSUPPORTED");cells[ix-1]=txt(t.text)}
@@ -55,6 +57,7 @@ function xlsx(files,sheet){
  else if(type==="b")cells[ix-1]=bool(v.text);
  else if(type==="str"||type==="d")cells[ix-1]=txt(v.text);
  else fail("XLSX_CELL_TYPE_UNSUPPORTED");
+ const value=cells[ix-1]?.value;if(typeof value==="string"){units+=value.length;if(units>L.decodedUnits)fail("WORKBOOK_DECODED_LIMIT")}
  }
  rows.push({number,cells});if(rows.length*width>L.cells)fail("WORKBOOK_CELL_LIMIT");
  }
@@ -69,7 +72,7 @@ function ods(files,sheet){
  const names=new Set(),sheets=tables.map((x,i)=>{const name=scalarText(attr(x,"name",T),256);if(!name||names.has(name))fail("ODS_DUPLICATE_SHEET");names.add(name);return {ordinal:i+1,name,state:"not-assessed"}});
  if(sheet===undefined)return {format:"ods",sheets,limitations:["Selected ODS profile; no formula calculation or style/date serial interpretation."]};
  if(!Number.isInteger(sheet)||sheet<1||sheet>tables.length)fail("UNKNOWN_SHEET");
- const table=tables[sheet-1],rows=[],fLoc=[];let width=0,fCount=0;
+ const table=tables[sheet-1],rows=[],fLoc=[];let width=0,fCount=0,units=0;
  for(const r of table.children){if(r.uri!==T||!["table-column","table-row"].includes(r.local))fail("ODS_UNSUPPORTED_TABLE_STRUCTURE");if(r.local==="table-column")continue;const repeat=attr(r,"number-rows-repeated",T)===undefined?1:integer(attr(r,"number-rows-repeated",T),L.rows);if(rows.length+repeat>L.rows)fail("WORKBOOK_ROW_LIMIT");
  const cells=[],formulas=[];for(const c of r.children){expect(c,"table-cell",T);if(attr(c,"number-columns-spanned",T)!==undefined||attr(c,"number-rows-spanned",T)!==undefined)fail("ODS_MERGE_UNSUPPORTED");
  const n=attr(c,"number-columns-repeated",T)===undefined?1:integer(attr(c,"number-columns-repeated",T),L.columns);if(cells.length+n>L.columns)fail("WORKBOOK_COLUMN_LIMIT");
@@ -83,6 +86,7 @@ function ods(files,sheet){
  else fail("ODS_CELL_TYPE_UNSUPPORTED");
  for(let j=0;j<n;j++){if(formula)formulas.push(cells.length+1);cells.push(value)}
  }
+ units+=repeat*cells.reduce((n,c)=>n+(typeof c.value==="string"?c.value.length:0),0);if(units>L.decodedUnits)fail("WORKBOOK_DECODED_LIMIT");
  width=Math.max(width,cells.length);if((rows.length+repeat)*width>L.cells)fail("WORKBOOK_CELL_LIMIT");
  for(let j=0;j<repeat;j++){const number=rows.length+1;rows.push({number,cells});fCount+=formulas.length;for(const col of formulas)if(fLoc.length<2000)fLoc.push({row:number,column:col})}
  }
