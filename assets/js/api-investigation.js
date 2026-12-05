@@ -73,7 +73,11 @@ function manager(){
  }
  function restore(text,active){
   // Strict duplicate-key and safe-number preflight before parsing native projected metadata.
-  m.parseJSON(text,{maxBytes:limits.reportBytes});
+  const lexical=m.parseJSON(text,{maxBytes:limits.reportBytes});
+  const root=lexical.kind==="object"?lexical.value:null;
+  if(!root||root.version?.kind!=="number"||m.compareNumber(root.version.value,String(VERSION))!==0||root.sources?.kind!=="array")fail("INVALID_SNAPSHOT");
+  for(const entry of root.sources.value){const count=entry.kind==="object"?entry.value.bytes:null;if(count?.kind!=="number")fail("INVALID_SOURCE_SUMMARY");const exact=m.decimal(count.value);if(exact.scale<0||m.compareNumber(count.value,"0")<0||m.compareNumber(count.value,String(limits.sourceBytes))>0)fail("INVALID_SOURCE_SUMMARY")}
+
   let snap;try{snap=JSON.parse(text.replace(/^\ufeff/,""))}catch{fail("INVALID_SNAPSHOT")}
   fields(snap,["format","version","sources","notes"]);if(snap.format!==FORMAT||snap.version!==VERSION||!Array.isArray(snap.sources)||snap.sources.length>limits.sources||!Array.isArray(snap.notes)||snap.notes.length>400||active.length)fail("INVALID_OR_NONEMPTY_RESTORE");
   const s=snap.sources.map(sourceProjection),ids=new Set(s.map(x=>x.id));if(ids.size!==s.length||s.reduce((n,x)=>n+x.bytes,0)>limits.totalBytes)fail("DUPLICATE_OR_EXCESS_SNAPSHOT_SOURCES");
@@ -86,7 +90,7 @@ function manager(){
   return {notes:list(active),restoredSources:s.map(x=>({...x})),limitations:["Original evidence not restored; references unresolved."]};
  }
  function clear(){notes=[];restoredSources=[];next=1}
- function restoredMax(){return restoredSources.reduce((max,x)=>Math.max(max,Number(x.id.slice(4))),0)}
+ function restoredMax(){return Math.max(0,...restoredSources.map(x=>Number(x.id.slice(4))),...notes.flatMap(n=>n.references.map(id=>Number(id.slice(4)))))}
  function restoredCount(){return restoredSources.length}
  function restoredBytes(){return restoredSources.reduce((n,s)=>n+s.bytes,0)}
  return Object.freeze({list,add,update,remove,prepare,restore,clear,restoredMax,restoredCount,restoredBytes});

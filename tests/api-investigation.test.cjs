@@ -40,3 +40,17 @@ test("investigation snapshot excludes private and unselected notes and raw evide
  assert.throws(()=>fresh.restore(report.json.replace('"version": 1','"version": 2'),[]));
  assert.throws(()=>mgr.add({kind:"observation",text:"x",references:["api-99"],private:false},[source]));
 });
+
+test("restored orphan references cannot be rebound to subsequently imported evidence",async()=>{
+ const mgr=i.manager(),src={...source,id:"api-9"};mgr.add({kind:"observation",text:"Removed fictional source",references:["api-9"],private:false},[src]);
+ const snapshot=mgr.prepare([],["note-1"]).json;
+ const {makeSession}=require("../assets/js/api-worker.js"),w=makeSession();let seq=0,rev=0;
+ const send=async(op,args={})=>{const r=await w.dispatch({v:1,generation:1,requestId:++seq,expectedRevision:rev,op,args});rev=r.revision;assert.equal(r.type,"result");return r.payload};
+ await send("init");await send("restore",{text:snapshot});const result=await send("import",{kind:"json",origin:"synthetic",text:"{}"});assert.equal(result.sources[0].id,"api-10");
+ const notes=await send("notes");assert.deepEqual(notes[0].references,[{id:"api-9",resolved:false}]);
+});
+test("snapshot rejects numerically rounded version and source byte metadata",()=>{
+ const mgr=i.manager();const snapshot=mgr.prepare([source]).json;
+ assert.throws(()=>i.manager().restore(snapshot.replace('"version": 1','"version": 1.00000000000000001'),[]));
+ assert.throws(()=>i.manager().restore(snapshot.replace('"bytes": 2','"bytes": 2.00000000000000001'),[]));
+});
