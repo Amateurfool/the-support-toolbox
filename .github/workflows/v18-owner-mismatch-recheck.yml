@@ -1,0 +1,64 @@
+name: v1.8 OT06 live asset identity recheck
+on:
+  push:
+    branches: ['operations/v1.8-readonly-preflight']
+    paths: ['.github/workflows/v18-owner-mismatch-recheck.yml']
+permissions:
+  contents: read
+  pages: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
+    steps:
+      - name: Verify GitHub Pages deployment source
+        if: matrix.host == 'https://amateurfool.github.io/the-support-toolbox/'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/pages --jq '{status,source,build_type,html_url}' > /tmp/pages.json
+          cat /tmp/pages.json
+          python3 -c 'import json; x=json.load(open("/tmp/pages.json")); assert x["source"]["branch"]=="main" and x["source"]["path"]=="/" and x["build_type"]=="legacy"'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 6ba1313958f13e309fe976d330e2968163cff96b
+          persist-credentials: false
+      - name: Verify immutable published candidate via public GET requests only
+        env:
+          BASE_URL: ${{ matrix.host }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+          host=os.environ["BASE_URL"]
+          paths=json.loads('['+re.search(r'const ASSETS=Object.freeze\(\[(.*?)\]\);',pathlib.Path('sw.js').read_text(),re.S).group(1)+']')
+          assert len(paths)==113 and len(set(paths))==113
+          paths+=['sw.js']
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl): return None
+          def check(path):
+              try:
+                  url=host if path=='index.html' else host+path
+                  if host=='https://the-support-toolbox.pages.dev/' and path in ('about/index.html','legal/index.html'): url=host+path[:-10]
+                  elif path in ('about/index.html','legal/index.html'): url=host+path
+                  expected=pathlib.Path(path).read_bytes()
+                  with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'SupportToolbox-ReadOnlyPreflight/1.8'}),timeout=20) as r:
+                      assert r.status==200 and r.geturl()==url
+                      actual=r.read(len(expected)+1)
+                      types={'.js':('javascript','ecmascript'),'.html':('text/html',),'.css':('text/css',),'.json':('json',),'.png':('image/png',),'.webp':('image/webp',),'.svg':('image/svg+xml',),'.ico':('image/',)}
+                      suffix=pathlib.Path(path).suffix
+                      assert any(t in r.headers.get('Content-Type','').lower() for t in types[suffix]),r.headers.get('Content-Type')
+                      assert hashlib.sha256(actual).digest()==hashlib.sha256(expected).digest(),'byte mismatch'
+                  return True,path,''
+              except Exception as e: return False,path,str(e)
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(check,paths))
+          for ok,path,error in results: print('PASS' if ok else 'FAIL',path,error,flush=True)
+          passed=sum(x[0] for x in results)
+          print('BASELINE RESULT',host,f'{passed}/{len(paths)}',flush=True)
+          assert passed==len(paths)
+          PY
