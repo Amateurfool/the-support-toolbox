@@ -1,5 +1,12 @@
 # Changelog
 
+
+## v1.7.2-rc.1 — The Lighter Side of Support (development only)
+
+- Branded responsive 404 with 24 locally selected jokes and no immediate repeat on request; static joke and labelled home links without JS.
+- Exact 404 CSP hashes updated without weakening directives; existing workstation imagery and native accessible controls.
+- Coordinated release and cache identifiers; unchanged 106-asset inventory, no new dependency or data handling. Production remains v1.7.1-rc.1, publication not authorised.
+
 ## 0.1.1 — Foundation corrections
 - Skip link, clear search, searchable descriptions, stable utility IDs and early theme loading.
 - Styled error page with host-aware navigation.
