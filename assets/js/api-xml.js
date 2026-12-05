@@ -127,7 +127,7 @@ function checkXSD(schemaText,instanceText){
    while(i<tree.children.length&&tree.children[i].local===leaf.name){
     const child=tree.children[i],path=[i];i++;count++;
     if(child.children.length)add(path,"simple-leaf");
-    const value=child.text.replace(/[ \t\r\n]+/g," ").trim();
+    const value=child.text.replace(/[ \t\r\n]+/g," ").replace(/^ | $/g,"");
     if(leaf.type==="boolean"&&!["true","false","0","1"].includes(value))add(path,"boolean");
     if(leaf.type==="integer"){
      if(!/^[+-]?[0-9]+$/.test(value))add(path,"integer");
