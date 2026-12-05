@@ -12,7 +12,7 @@ Temporary by default. Open Service Desk > Support Case Workbench. Create a ficti
 | Troubleshooting pathways | Choose SC01–SC12, preview, explicitly append checklist; authorised existing tools open separately and leaving clears temporary state |
 | Actions & follow-up | Manual actions, states, roles and optional target times; overdue uses device time while open |
 | Communication drafts | Select facts, generate/edit and review a draft; no send |
-| Escalation & handover | Apply receiving role/question, select facts and prepare reviewed draft |
+| Escalation & handover | Apply receiving role/question, select facts and optionally enter an explicitly agreed ISO deadline with offset for the temporary handover draft |
 | Resolution & verification | Separate proposed and actual actions, outcomes, residual issues, verification checks |
 | Closure & knowledge capture | Record supported/unknown cause, lessons, outstanding actions and closure checks; confirm closure; draft KB article |
 | Review & case package | Select sections, prepare exact text or JSON, review before copy/download; paste or choose local JSON, validate and preview, explicitly import new or replace current |
