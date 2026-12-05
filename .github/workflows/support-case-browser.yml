@@ -18,3 +18,4 @@ jobs:
       - run: node tests/case-storage-browser.cjs
 
       - run: node tests/case-integrated-browser.cjs
+      - run: node tests/case-routes-browser.cjs
