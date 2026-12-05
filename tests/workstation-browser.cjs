@@ -88,12 +88,12 @@ async function main(){
    });
    if(label==="root"){
     await page.locator("#home-action-all").click();
-    const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available"&&!t.logMode&&!t.windowsMode&&!t.apiMode).map(({id,name})=>({id,name})));
+    const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available"&&!t.logMode&&!t.windowsMode&&!t.apiMode).map(({id,name,dataInvestigationMode})=>({id,name,dataInvestigationMode})));
     assert.equal(tools.length,128);
     for(const t of tools){
      await check("real browser mount/reset/back: "+t.name,async()=>{
       await page.locator("#open-"+t.id).click();assert.ok(await page.locator("#preview").isVisible());assert.equal(await page.locator("#preview-title").textContent(),t.name);
-      const reset=page.locator("#sql-root").getByRole("button",{name:"Reset",exact:true});assert.equal(await reset.count(),1);await reset.click();await page.locator("#back").click();assert.equal(await page.locator("#tools article").count(),200);
+      const panel=page.locator("#sql-root");if(t.dataInvestigationMode)await panel.getByText("Local data worker ready.",{exact:true}).waitFor();const reset=panel.getByRole("button",{name:t.dataInvestigationMode?"Reset investigation":"Reset",exact:true});assert.equal(await reset.count(),1);await reset.click();if(t.dataInvestigationMode)await panel.getByText("Local data worker ready.",{exact:true}).waitFor();await page.locator("#back").click();assert.equal(await page.locator("#tools article").count(),200);
      });
      if(await page.locator("#preview").isVisible())await page.locator("#back").click();
     }
@@ -572,4 +572,4 @@ async function main(){
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===159?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===186?0:1});
