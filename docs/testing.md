@@ -196,3 +196,21 @@ Owner explicitly confirmed GitHub Pages 12/12 passed and Cloudflare Pages 12/12 
 
 ## OT08 — Formal release acceptance and closure
 4 December 2026: explicit owner acceptance received. v1.4.0-rc.1 is the new accepted production baseline, release closed; prior v1.3.0-rc.1 retained as rollback. All approved safeguards, governance, SQL simulator warnings, log analysis limitations, conditional extended capacity and documented independent assessment limitations retained. No application or test changes, stable promotion, provider changes or subsequent development authorised. See [final closure](release-closure-v1.4.0-rc.1.md). Earlier pending/approval wording is historical and superseded by this disposition.
+
+## v1.6.0-rc.1 — frozen development candidate
+
+Exact application/test commit 6669b6cf47563f61165ca680ed02ffff401814d9, 5 December 2026, unpublished.
+
+| Suite | Checks | Run |
+|---|---:|---|
+| Node regression and syntax | 553/553 | [47502467129](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467129) |
+| Workstation browser | 157/157 | [47502467152](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467152) |
+| SQL interface | 39/39 | [47502467176](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467176) |
+| Log parser browser | 14/14 | [47502467125](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467125) |
+| Log integrated browser | 12/12 | [47502467184](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467184) |
+| Windows isolated browser | 12/12 | [47502467116](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467116) |
+| Windows integrated browser | 14/14 | same Windows run |
+| API integrated browser | 60/60 (30 per simulated path) | [47502467113](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467113) |
+| Total | 861/861 | seven workflows passed |
+
+See [candidate readiness](release-readiness-v1.6.0-rc.1.md) for coverage and limitations. Prior accepted live baseline v1.5.0-rc.1 unchanged. Repeat documentation-only CI separate, actual live and owner checks after explicit OT05 only.
