@@ -1,9 +1,9 @@
-# Development Roadmap v1.3
+# Development Roadmap v1.4
 
-Updated 5 December 2026: Security, Accessibility & Quality Hardening v1.7.1-rc.1 published, verified and formally accepted under OT05. All twelve stages closed. v1.7.2 — The Lighter Side of Support inserted before v1.8; planned only, separate scope and publication approval required.
+Updated 5 December 2026: The Lighter Side of Support v1.7.2-rc.1 published, verified and formally accepted under OT05. All twelve stages closed. v1.8 Support Case Workbench next planned, separate scope approval required.
 
 ## Current production baseline
-**Security, Accessibility & Quality Hardening v1.7.1-rc.1 — published, verified and formally accepted 5 December 2026.** Immutable application commit `33a1d9e49bb899648b283c42feaccf9f938c8f83`. Both hosts passed automated and owner checks (1,926/1,926 combined). See [release closure](release-closure-v1.7.1-rc.1.md). Accepted previous rollback [v1.7.0-rc.1](release-closure-v1.7.0-rc.1.md), application commit `88b956b11a1a679a3fdf5e910ebf765116e5d102`. Separate stable release decision remains outstanding; no certification or stable promotion implied.
+**The Lighter Side of Support v1.7.2-rc.1 — published, verified and formally accepted 5 December 2026.** Immutable application commit `ebcf323f491e21188649692649e2b04aa25f8a7e`. Both hosts passed automated and owner checks (1,932/1,932 combined). See [release closure](release-closure-v1.7.2-rc.1.md). Previous accepted rollback [v1.7.1-rc.1](release-closure-v1.7.1-rc.1.md), commit `33a1d9e49bb899648b283c42feaccf9f938c8f83`. Historical v1.7.0 rollback retained. No stable promotion or independent certification implied.
 
 | Version | Priority | Status |
 |---|---|---|
@@ -16,8 +16,8 @@ Updated 5 December 2026: Security, Accessibility & Quality Hardening v1.7.1-rc.1
 | v1.6 | API & Integration Workbench | Complete — v1.6.0-rc.1, published, verified and accepted |
 | v1.7 | Advanced Data Investigation | Complete — v1.7.0-rc.1, published, verified and accepted |
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
-| v1.7.2 | The Lighter Side of Support | Development — OT02 accepted, publication preparation only |
-| v1.8 | Support Case Workbench | Planned after v1.7.2 acceptance — separate scope approval required |
+| v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
+| v1.8 | Support Case Workbench | Next planned — separate scope approval required; not started |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
 
@@ -116,3 +116,6 @@ OT01 design accepted; development only. Coordinated v1.7.2-rc.1 version markers,
 
 ## v1.7.2 OT02 accepted — 5 December 2026
 Frozen candidate 1,016/1,016 verified; publication preparation only, [plan](publication-plan-v1.7.2-rc.1.md). OT03 separate publication approval required. Production and rollback remain v1.7.1-rc.1; FD01 deferred.
+
+## v1.7.2 OT05 closure — 5 December 2026
+OT05 formally accepted 5 December 2026; all twelve stages closed, 1,932/1,932 counted checks. v1.7.2-rc.1 is the accepted production baseline; v1.7.1-rc.1 is previous accepted rollback. All safeguards, governance, limitations and deferrals retained; FD01 DuckDB deferred. No stable promotion or v1.8 development authorised. [Release closure](release-closure-v1.7.2-rc.1.md). Earlier pending wording is historical and superseded.
