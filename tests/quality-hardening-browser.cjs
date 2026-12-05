@@ -18,6 +18,12 @@ const probe=String.raw`(async()=>{
  const node=document.createElement("div");document.body.append(node);node.style.width="17px";result.cssom=getComputedStyle(node).width==="17px";
  node.setAttribute("style","width:19px");result.attribute=getComputedStyle(node).width!=="19px";
  const script=document.createElement("script");script.textContent="window.__inlineExecuted=true";document.head.append(script);result.inline=!window.__inlineExecuted;
+ const button=document.createElement("button");button.setAttribute("onclick","window.__handlerExecuted=true");document.body.append(button);button.click();result.handler=!window.__handlerExecuted;
+ const style=document.createElement("style");style.textContent="body{outline:19px solid red}";document.head.append(style);result.inlineStyle=getComputedStyle(document.body).outlineWidth!=="19px";
+ const priorBase=document.baseURI,base=document.createElement("base");base.href=window.__other+"/";document.head.append(base);result.base=document.baseURI===priorBase;
+ const object=document.createElement("object");object.data="/test-sink?object";document.body.append(object);
+ const blob=URL.createObjectURL(new Blob(["postMessage('unexpected')"],{type:"text/javascript"}));
+ result.blobWorker=await new Promise(resolve=>{let w;const finish=value=>{w?.terminate();URL.revokeObjectURL(blob);resolve(value)};try{w=new Worker(blob);w.onmessage=()=>finish(false);w.onerror=()=>finish(true)}catch{finish(true)}});
  const img=document.createElement("img");img.src=window.__other+"/test-sink?img";document.body.append(img);
  const script2=document.createElement("script");script2.src=window.__other+"/test-sink?script";document.head.append(script2);
  const frame=document.createElement("iframe");frame.src="/test-sink?frame";document.body.append(frame);
@@ -61,13 +67,40 @@ async function main(){
     const promise=page.waitForEvent("download");await page.locator("#export-workspace").click();const download=await promise;assert.match(download.suggestedFilename(),/\.json$/);
     await page.keyboard.press("Escape");assert.equal(await page.locator("#settings-dialog").isVisible(),false);
    });
+   await check(label+" keyboard skip, dialog focus and reduced motion",async()=>{
+    await page.goto(origin+scope);await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(()=>document.activeElement.classList.contains("skip")),true);
+    await page.keyboard.press("Enter");assert.equal(await page.evaluate(()=>document.activeElement.id),"directory");
+    await page.locator("#settings").focus();await page.keyboard.press("Enter");
+    assert.equal(await page.locator("#settings-dialog").isVisible(),true);
+    assert.equal(await page.evaluate(()=>document.getElementById("settings-dialog").contains(document.activeElement)),true);
+    await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>document.activeElement.id),"settings");
+    const duration=await page.evaluate(()=>{const e=document.createElement("div");e.style.transitionDuration="10s";document.body.append(e);return parseFloat(getComputedStyle(e).transitionDuration)});
+    assert.ok(duration<=0.001,"Reduced-motion rule did not override transition duration");
+   });
+   await check(label+" representative contrast in both themes and narrow layouts",async()=>{
+    const c=await browser.newContext({viewport:{width:640,height:900},serviceWorkers:"block"});
+    try{const p=await c.newPage();await p.goto(origin+scope);
+     for(const theme of ["dark","light"]){
+      if(theme==="light")await p.locator("#theme").click();
+      assert.equal(await p.locator("html").getAttribute("data-theme"),theme);
+      const ratios=await p.evaluate(()=>{
+       const lum=rgb=>{const m=rgb.match(/[\d.]+/g);if(!m||m.length<3)throw Error("Unexpected colour");const a=m.slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+       const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+       return ["#settings","#search"].map(sel=>{const e=document.querySelector(sel),s=getComputedStyle(e);return {text:ratio(s.color,s.backgroundColor),border:ratio(s.borderTopColor,s.backgroundColor)}});
+      });for(const ratio of ratios){assert.ok(ratio.text>=4.5);assert.ok(ratio.border>=3)}
+      for(const width of [640,320]){await p.setViewportSize({width,height:900});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)}
+      await p.setViewportSize({width:640,height:900});
+     }
+    }finally{await c.close()}
+   });
    await check(label+" local documents, strict CSP and negative network controls",async()=>{
     for(const sub of ["about/","legal/"]){await page.goto(origin+scope+sub);assert.ok(await page.locator("h1").isVisible());assert.equal(await page.locator("html").getAttribute("data-theme"),"light");}
     await page.goto(origin+scope);const before=hits.length;
     await page.evaluate(({cross,src})=>{window.__other=cross;window.__violations=[];document.addEventListener("securitypolicyviolation",e=>window.__violations.push({directive:e.effectiveDirective,uri:e.blockedURI}));const s=document.createElement("script");s.src=src;document.head.append(s)},{cross:otherOrigin,src:origin+scope+"test-probe.js"});
     await page.waitForFunction(()=>!!window.__probe);
     const result=await page.evaluate(()=>window.__probe);
-    assert.deepEqual(result,{eval:true,same:true,cross:true,xhr:true,cssom:true,attribute:true,inline:true});
+    assert.deepEqual(result,{eval:true,same:true,cross:true,xhr:true,cssom:true,attribute:true,inline:true,handler:true,inlineStyle:true,base:true,blobWorker:true});
     await page.waitForFunction(()=>window.__violations.some(v=>v.directive==="connect-src"&&v.uri.includes("?beacon")));await page.waitForTimeout(400);assert.equal(hits.length,before);
    });
    await check(label+" dedicated worker response policy",async()=>{
@@ -97,4 +130,4 @@ async function main(){
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{server.close();other.close();const n=checks.filter(x=>x.pass).length;console.log("QUALITY HARDENING BROWSER: "+n+"/"+checks.length+" passed");if(n!==checks.length||checks.length!==14)process.exitCode=1});
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{server.close();other.close();const n=checks.filter(x=>x.pass).length;console.log("QUALITY HARDENING BROWSER: "+n+"/"+checks.length+" passed");if(n!==checks.length||checks.length!==18)process.exitCode=1});

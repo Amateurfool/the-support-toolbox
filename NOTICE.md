@@ -7,3 +7,5 @@ The application uses local HTML, CSS, JavaScript, browser APIs and project brand
 Technical references in the guides include OWASP, MDN, W3C and Ofcom; references and platform/product names are informational, not endorsements. See the relevant guides for original links. GitHub Pages and Cloudflare Pages are hosting services and are not project sponsors.
 
 Distributions should include the applicable GPL licence, notices and corresponding source as required by the licence. No warranty is provided under the terms of the GPL. This notice does not change the existing licence or grant additional rights.
+
+The v1.7.1 maskable app icon is a padded, opaque 512×512 derivative of the existing project icon, not a new third-party asset. The source icon remains unchanged; the derived artwork is centered within the 40%-radius guaranteed maskable safe zone. The original asset-provenance and independent rights-review limitations remain in force.

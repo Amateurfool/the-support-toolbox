@@ -25,3 +25,6 @@ Stage 1 planning/baseline and branch; stage 2 detailed threat/compatibility desi
 
 ## Initial development checkpoint
 Planning commenced on separate branch. First non-material change: British English document language declarations on four public HTML pages, with a source regression test. No changes to application logic, policies, host configuration, provider arrangements or cache lifecycle. Candidate version coordination and full regression remain outstanding; this branch is not deployable to production. All subsequent release roadmap stages must inherit accepted hardening controls and tests.
+
+## OT01 implementation checkpoint
+Owner accepted OT01 8/8 and selected Cloudflare as canonical. All planned core changes implemented on the development branch; candidate version v1.7.1-rc.1, 106 fixed assets. Actual live baseline public HEAD checks, complete lexical inventory, browser-positive and negative CSP probes and controlled performance measurements added. All runtime functionality and existing safety/governance remain binding. See governance review and final readiness when exact-head verification completes. Do not publish before OT03.

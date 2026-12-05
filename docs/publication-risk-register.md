@@ -92,3 +92,17 @@ Existing governance arrangements and independent assessment limitations retained
 | Offline or retained functionality regression | Fixed 105-asset allowlist, existing consent, local dual-path browser regression and prior-cache failure/retry checks; live and real-device verification separate. |
 
 DuckDB formally deferred FD01; no runtime dependency or new provider. No departure from browser-first/security requirements without explicit prior owner approval. Existing independent assessment limitations and publication gates remain binding.
+
+## v1.7.1 Security, Accessibility and Quality Hardening development risks
+
+| Risk | Control / residual limitation |
+|---|---|
+| Injection or unexpected network activity | Restrictive document CSP, no inline/eval exceptions, no reporting collectors; local workers and explicit Blob downloads retained. Same-origin allowance is origin-wide; CSP does not prove source or browser/OS safety. |
+| Hosting differences or misapplied headers | Cloudflare common response policy and dedicated-worker restriction; GitHub Pages document meta only, no equivalent custom worker/frame response policy. Actual header and cache verification remains mandatory before acceptance. |
+| Stale or incomplete cache | Coordinated candidate version, 106 fixed assets, existing strict canonical fetch/MIME/version/redirect checks, normal waiting and scoped activation, rollback tests. Prior accepted v1.7 snapshot has 105 files. |
+| 404 hash or nested navigation regression | Exact SHA-256 script/style hashes, explicit no-JS host links, no arbitrary URL interpolation or auto-redirect. Tests at both host layouts; actual missing-path responses still require verification. |
+| Accessibility barriers or false assurance | Keyboard and focus checks, forced colours, reduced motion, representative contrast, narrow layout and browser checks; formal accessibility, assistive technology and real-device assessment outstanding. |
+| CI supply-chain risk | All existing action v4 references pinned to verified upstream commit SHAs, read-only permissions retained; pins do not guarantee absence of vulnerabilities. No automated merging or additional scanning permissions authorised. |
+| Metadata, icon and performance | Static canonical/OG metadata, no trackers; derived opaque maskable icon validated against safe-zone geometry, original branding unchanged; small repeated headless samples not real-device or universal performance guarantees. |
+
+No new provider, dependency, processing purpose, expenditure or departure from browser-first safety requirements. Existing lawful-basis, provider/transfer and rights/retention qualifications remain unchanged; no new legal certification. FD01 remains deferred. OT02 final owner acceptance and OT03 explicit publication approval remain distinct mandatory gates. Actual hosting verification after publication remains mandatory.

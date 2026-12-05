@@ -8,7 +8,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-**Development branch only: v1.7.1-rc.1 — Security, Accessibility and Quality Hardening.** OT01 accepted, Cloudflare selected as canonical; candidate verification pending. No publication or stable promotion authorised. See [development plan](docs/quality-hardening-v1.7.1.md) and [security design](docs/quality-hardening-security-design-v1.7.1.md).
+**Development branch only: v1.7.1-rc.1 — Security, Accessibility and Quality Hardening.** OT01 accepted, Cloudflare selected as canonical; candidate verification in progress; 106 fixed application assets (one new derived maskable icon). No publication or stable promotion authorised. See [development plan](docs/quality-hardening-v1.7.1.md) and [security design](docs/quality-hardening-security-design-v1.7.1.md).
 
 **Current deployed and accepted production baseline: v1.7.0-rc.1 — Advanced Data Investigation Workbench.** Published, verified and formally accepted 5 December 2026. OT01–OT07 and all 14 development stages complete. 980/980 candidate, 419/419 automated live checks per host, 24/24 owner checks; 1,842/1,842 combined. Rollback v1.6.0-rc.1. Prerelease status retained; no stable promotion. See [release closure](docs/release-closure-v1.7.0-rc.1.md) and [publication record](docs/publication-plan-v1.7.0-rc.1.md).
 
@@ -79,3 +79,6 @@ See the [Responsible Publication Standard](docs/responsible-publication-standard
 
 ## v1.7 accepted prerelease
 Advanced Data Investigation Workbench adds 27 native browser utility entry points and 18 guided scenarios, giving 200 utilities across ten categories in the published prerelease. Restricted XLSX/ODS inspection, comparison, validation, derived-data transformation and reviewed reports remain local. DuckDB is deferred to [FD01](docs/future-developments.md). Both hosts passed 419/419 automated live checks; OT06 owner verification passed 24/24; OT07 formal closure completed. The accepted baseline is v1.7.0-rc.1 and rollback is v1.6.0-rc.1. See [v1.7 specification](docs/advanced-data-investigation-workbench-v1.7.md), [safe operation](docs/data-investigation-safe-operation-standard.md) and [governance review](docs/data-investigation-governance-review-v1.7.md).
+
+## Security, accessibility and quality hardening candidate
+CSP and Cloudflare response policies, exact-hash 404 fallback, static canonical metadata, forced-colour and reduced-motion media queries, immutable CI action pins, one authoritative Windows registry and a safe-zone maskable icon. Retain the browser-first architecture, all 200 tools and the accepted safeguards. No bundling, new runtime dependency, external reporting, remote processing, telemetry or stable promotion. Cloudflare and GitHub protections differ; independent assessments remain outstanding. See the [governance review](docs/quality-hardening-governance-v1.7.1.md).
