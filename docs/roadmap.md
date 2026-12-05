@@ -17,7 +17,7 @@ Updated 5 December 2026: The Lighter Side of Support v1.7.2-rc.1 published, veri
 | v1.7 | Advanced Data Investigation | Complete — v1.7.0-rc.1, published, verified and accepted |
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
-| v1.8 | Support Case Workbench | Stage 1 closed — OT02 detailed scope decision required; development branch only |
+| v1.8 | Support Case Workbench | Stages 1–2 closed — Stage 3 OT03 and OT03P decisions required; development branch only |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
 
@@ -126,3 +126,6 @@ Owner authorised commencement of planning and development until a specific owner
 
 ## v1.8 OT01 acceptance and Stage 2 scope — 5 December 2026
 OT01 explicitly accepted 8/8 including hybrid temporary-default/opt-in persistent local workspace and mandatory OT03P. Stage 1 closed. [Detailed scope proposal](support-case-scope-v1.8.md) prepared: one new registered utility, twelve views, My Cases dashboard, twelve guided scenarios, nine proposed text routes, bounded capacity and retention contracts. OT02 required before Stage 3; OT03 and OT03P separate mandatory implementation gates. No application code, merge, tag, release or deployment. Accepted production v1.7.2-rc.1 unchanged; all safeguards/limitations and FD01 preserved. Earlier OT01 pending wording superseded.
+
+## v1.8 OT02 accepted; Stage 3 design checkpoint — 5 December 2026
+OT02 explicitly accepted all eight scope requirements; [frozen scope](support-case-scope-v1.8.md). Stage 2 closed. Stage 3 prepared [architecture](support-case-architecture-v1.8.md), [safe operation/governance assessment](support-case-safe-operation-v1.8.md), [OT03P encrypted IndexedDB design](support-case-storage-design-v1.8.md). Recommend native WebCrypto AES-GCM with passphrase-derived nonextractable key, no plaintext fallback, explicit unlock/lock, no stored passphrase or recovery; proposed design decisions not yet owner-approved. Documented same-origin risks, PECR opt-in, retention/withdrawal, concurrency/quotas, deletion failure, independent assessment and testing requirements. OT03 general architecture and OT03P storage approval are distinct mandatory decisions before application implementation; earlier OT02 pending text superseded. No runtime changes, dependency acquisition, merge, tag, release or deployment. Main v1.7.2-rc.1 remains accepted production and rollback; FD01 deferred, all frozen scope and prior safeguards preserved. No publication without separate OT05.
