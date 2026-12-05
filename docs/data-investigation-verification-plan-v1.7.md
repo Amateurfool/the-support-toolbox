@@ -34,3 +34,6 @@ Stage 4 pure model/parser and conditional feasibility review; stages 5–10 pure
 
 ## Owner browser checklist proposal (each host)
 1. Version/homepage/category/quick launch and help; 2. existing legacy data tools; 3. shared session/import and preview; 4. profile/schema/diagnose; 5. comparison/duplicate/reconciliation/relationship; 6. validation/date/hidden characters; 7. file inspection/encoding/byte diff; 8. transformation preview/commit and immutable source; 9. synthetic and guided workflow; 10. notes/review/export/redaction route; 11. reset/leave/cancellation and privacy warning; 12. narrow layout/theme/opted-in offline and conditional spreadsheet feature only if approved. Refine exact checks at candidate freeze, record any unconfirmed or outstanding items explicitly. Owner checks not substitutes for independent assessment.
+
+## Final candidate execution record — 5 December 2026
+Exact candidate `6169e0a04f8da9575fba08cc1d2afc7a2b96ab1b` passed 980/980 counted checks across three workflows and four jobs. Initial browser capacity checks and selected one-over tests passed within overlapping limits, alongside cancellation and simulated deadline checks. Extended targets remain disabled; no live-host or independent certification. See [release readiness](release-readiness-v1.7.0-rc.1.md) for exact evidence and limitations. OT04 pending; OT05 remains separate.
