@@ -1,10 +1,11 @@
 "use strict";
 (function(root){
 const routes=Object.freeze({
- "data-investigation-workbench":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"],
- "integration-investigation-manager":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"],
- "windows-investigation-manager":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"],
- "log-investigation-manager":["log-redaction-workbench","incident-report-builder","escalation-and-handover-builder"],
+ "support-case-workbench":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder","knowledge-base-article-builder"],
+ "data-investigation-workbench":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder","support-case-workbench"],
+ "integration-investigation-manager":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder","support-case-workbench"],
+ "windows-investigation-manager":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder","support-case-workbench"],
+ "log-investigation-manager":["log-redaction-workbench","incident-report-builder","escalation-and-handover-builder","support-case-workbench"],
  "log-redaction-workbench":["escalation-and-handover-builder"],
  "sql-advanced-query-builder":["sql-advanced-formatter","sql-query-explainer","sql-advanced-safety-checker","sql-scratchpad"],
  "sql-advanced-formatter":["sql-query-explainer","sql-advanced-safety-checker","sql-scratchpad"],
@@ -21,7 +22,7 @@ const routes=Object.freeze({
  "har-timeline-workbench":["network-investigation-manager"],
  "packet-export-evidence-inspector":["network-investigation-manager"],
  "network-latency-comparison":["network-investigation-manager"],
- "network-investigation-manager":["escalation-and-handover-builder"],
+ "network-investigation-manager":["escalation-and-handover-builder","support-case-workbench"],
  "sql-query-builder":["sql-formatter","sql-safety-checker"],
  "sql-formatter":["sql-safety-checker"],
  "list-and-data-cleaner":["sql-in-clause-generator","data-redaction-tool"],
@@ -36,8 +37,8 @@ const routes=Object.freeze({
  "data-anonymisation-tool":["escalation-and-handover-builder"]
 });
 for(const v of Object.values(routes))Object.freeze(v);
-const limits=Object.freeze({"log-redaction-workbench":100000,"incident-report-builder":50000,"sql-advanced-formatter":500000,"sql-query-explainer":500000,"sql-advanced-safety-checker":500000,"sql-scratchpad":100000,"network-investigation-manager":200000,"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
-const fields=Object.freeze({"log-redaction-workbench":"Text to redact","incident-report-builder":"Investigation","sql-advanced-formatter":"SQL input; choose matching dialect","sql-query-explainer":"SQL input; choose matching dialect","sql-advanced-safety-checker":"SQL input; choose matching dialect","sql-scratchpad":"Scratchpad SQL; choose matching dialect","network-investigation-manager":"Reviewed evidence JSON (manual addition)","escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
+const limits=Object.freeze({"support-case-workbench":50000,"knowledge-base-article-builder":50000,"log-redaction-workbench":100000,"incident-report-builder":50000,"sql-advanced-formatter":500000,"sql-query-explainer":500000,"sql-advanced-safety-checker":500000,"sql-scratchpad":100000,"network-investigation-manager":200000,"sql-formatter":500000,"sql-safety-checker":500000,"sql-in-clause-generator":500000,"data-format-converter":1000000,"data-redaction-tool":100000,"escalation-and-handover-builder":50000});
+const fields=Object.freeze({"support-case-workbench":"Temporary evidence review staging (manual addition)","knowledge-base-article-builder":"References / review date","log-redaction-workbench":"Text to redact","incident-report-builder":"Investigation","sql-advanced-formatter":"SQL input; choose matching dialect","sql-query-explainer":"SQL input; choose matching dialect","sql-advanced-safety-checker":"SQL input; choose matching dialect","sql-scratchpad":"Scratchpad SQL; choose matching dialect","network-investigation-manager":"Reviewed evidence JSON (manual addition)","escalation-and-handover-builder":"Investigation and evidence","data-redaction-tool":"Original text","data-format-converter":"Input (JSON source, CSV output initially)","sql-formatter":"Input","sql-safety-checker":"Input","sql-in-clause-generator":"Input (text values, one per line initially)"});
 function destinations(source){return Object.hasOwn(routes,source)?routes[source]:[]}
 function validate(source,destination,value){
  if(!destinations(source).includes(destination)||!Object.hasOwn(limits,destination))throw Error("Unsupported transfer.");
@@ -46,9 +47,9 @@ function validate(source,destination,value){
  return value;
 }
 function send({source,destination,readOutput,confirm,deliver}){
- const value=validate(source,destination,readOutput());
+ const value=validate(source,destination,readOutput(destination));
  if(!confirm(value.length))return false;
- if(readOutput()!==value)throw Error("Output changed; review and try again.");
+ if(readOutput(destination)!==value)throw Error("Output changed; review and try again.");
  deliver(value);return true;
 }
 function receive(field,value,invalidate){
@@ -65,7 +66,7 @@ function mount(panel,{source,registry,readOutput,confirm,deliver}){
  select.value=options[0].id;
  const detail=make("p","");detail.className="muted";const refresh=()=>{detail.textContent="Destination field: "+fields[select.value]};select.addEventListener("change",refresh);refresh();
  const button=make("button","Send output to…");button.type="button";const status=make("p");status.setAttribute("role","status");
- button.addEventListener("click",()=>{status.textContent="";const destination=select.value,t=options.find(x=>x.id===destination);if(!t){status.textContent="Choose an available destination.";return}try{const sent=send({source,destination,readOutput,confirm:n=>confirm("Transfer "+n+" characters to "+t.name+" — "+fields[destination]+"? The current utility will be cleared. Review sensitive data first. No automatic processing."),deliver:value=>deliver(destination,value)});if(!sent)status.textContent="Transfer cancelled. Source unchanged."}catch(e){status.textContent=e instanceof Error?e.message:"Transfer failed."}});
+ button.addEventListener("click",()=>{status.textContent="";const destination=select.value,t=options.find(x=>x.id===destination);if(!t){status.textContent="Choose an available destination.";return}try{const sent=send({source,destination,readOutput,confirm:n=>confirm("Transfer "+n+" characters to "+t.name+" — "+fields[destination]+"? The current utility will be cleared. Review sensitive data first. No automatic processing."+ (source==="support-case-workbench"?" Saved encrypted records remain; unsaved and temporary case data are discarded. Export or save first if needed.":"")+""),deliver:value=>deliver(destination,value)});if(!sent)status.textContent="Transfer cancelled. Source unchanged."}catch(e){status.textContent=e instanceof Error?e.message:"Transfer failed."}});
 }
 const api=Object.freeze({destinations,validate,send,receive,mount,limits,fields});
 if(typeof module!=="undefined")module.exports=api;else root.toolboxConnected=api;

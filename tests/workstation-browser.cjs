@@ -41,7 +41,7 @@ async function main(){
     await check(label+" "+theme+" layout, mascot, cards and containment",async()=>{
      const state=await page.evaluate(()=>{const im=document.querySelector(".workstation-art"),search=document.querySelector("#search"),copy=document.querySelector(".workstation-copy"),card=document.querySelector("#home-category-grid button"),r=x=>x.getBoundingClientRect(),over=document.documentElement.scrollWidth>innerWidth+1;return {theme:document.documentElement.dataset.theme,img:im.complete&&im.naturalWidth===903&&im.naturalHeight===348,over,search:r(search).width>0,copy:r(copy).width>0,card:r(card).width>0,cards:document.querySelectorAll("#home-category-grid button").length,order:innerWidth>1050?r(im).left>=r(copy).right-1:r(im).bottom<=r(search).top+1}});
      assert.equal(state.theme,theme);assert.equal(state.img,true);assert.equal(state.over,false);assert.ok(state.search&&state.copy&&state.card&&state.order,JSON.stringify(state));assert.equal(state.cards,10);
-     assert.equal(await page.locator("#home-tool-count").textContent(),"200");
+     assert.equal(await page.locator("#home-tool-count").textContent(),"201");
      assert.equal(await page.locator("#home-category-count").textContent(),"10");
      await page.screenshot({path:path.join(out,label+"-"+theme+".png"),fullPage:true,animations:"disabled"});
     });
@@ -69,7 +69,7 @@ async function main(){
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+    assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
    });
    await check(label+" category cards match registry and open correct directory",async()=>{
     const groups=await page.evaluate(()=>[...new Set(window.toolboxRegistry.map(t=>t.category))].map(name=>({name,count:window.toolboxRegistry.filter(t=>t.category===name&&t.status==="Available").length})));
@@ -89,12 +89,12 @@ async function main(){
    });
    if(label==="root"){
     await page.locator("#home-action-all").click();
-    const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available"&&!t.logMode&&!t.windowsMode&&!t.apiMode).map(({id,name,dataInvestigationMode})=>({id,name,dataInvestigationMode})));
+    const tools=await page.evaluate(()=>window.toolboxRegistry.filter(t=>t.status==="Available"&&!t.logMode&&!t.windowsMode&&!t.apiMode&&!t.caseMode).map(({id,name,dataInvestigationMode})=>({id,name,dataInvestigationMode})));
     assert.equal(tools.length,128);
     for(const t of tools){
      await check("real browser mount/reset/back: "+t.name,async()=>{
       await page.locator("#open-"+t.id).click();assert.ok(await page.locator("#preview").isVisible());assert.equal(await page.locator("#preview-title").textContent(),t.name);
-      const panel=page.locator("#sql-root");if(t.dataInvestigationMode)await panel.getByText("Local data worker ready.",{exact:true}).waitFor();const reset=panel.getByRole("button",{name:t.dataInvestigationMode?"Reset investigation":"Reset",exact:true});assert.equal(await reset.count(),1);await reset.click();if(t.dataInvestigationMode)await panel.getByText("Local data worker ready.",{exact:true}).waitFor();await page.locator("#back").click();assert.equal(await page.locator("#tools article").count(),200);
+      const panel=page.locator("#sql-root");if(t.dataInvestigationMode)await panel.getByText("Local data worker ready.",{exact:true}).waitFor();const reset=panel.getByRole("button",{name:t.dataInvestigationMode?"Reset investigation":"Reset",exact:true});assert.equal(await reset.count(),1);await reset.click();if(t.dataInvestigationMode)await panel.getByText("Local data worker ready.",{exact:true}).waitFor();await page.locator("#back").click();assert.equal(await page.locator("#tools article").count(),201);
      });
      if(await page.locator("#preview").isVisible())await page.locator("#back").click();
     }
@@ -246,7 +246,7 @@ async function main(){
     await context.setOffline(true);
     for(const [href,title] of [["about/","About The Support Toolbox"],["legal/","Terms, privacy & legal notices"]]){
      const pop=context.waitForEvent("page");await page.locator('footer a[href="'+href+'"]').click();const info=await pop;
-     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.7\.2-rc\.1/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
+     try{await info.waitForLoadState("load");assert.equal(await info.locator("h1").textContent(),title);assert.equal(await info.locator("html").getAttribute("data-theme"),"light");assert.ok(await info.locator(".brand-heading img").evaluate(im=>im.complete&&im.naturalWidth>0));assert.match(await info.locator("footer").textContent(),/v1\.8\.0-rc\.1/);assert.equal(await info.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}finally{await info.close()}
     }
     assert.equal(await source.inputValue(),"timestamp converter");await context.setOffline(false);await page.locator("#clear").click();
    });
@@ -293,13 +293,13 @@ async function main(){
     assert.match(await page.locator("footer").textContent(),/v1\.1\.0-rc\.1/);
     assert.equal(await page.locator(".workstation-art").count(),1);
     const prefix="support-toolbox::"+origin+scope+"::";
-    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.7.2-rc.1";
+    const oldCache=prefix+"1.1.0-rc.1",newCache=prefix+"1.8.0-rc.1";
     const installed=await page.evaluate(async ({oldCache,newCache,scopeURL})=>{
      const names=await caches.keys();
      const html=await caches.match(new URL("index.html",scopeURL).href,{cacheName:newCache});
      return {old:names.includes(oldCache),next:names.includes(newCache),html:html&&await html.text()};
     },{oldCache,newCache,scopeURL:origin+scope});
-    assert.ok(installed.old&&installed.next);assert.match(installed.html,/The Lighter Side of Support Release Candidate v1\.7\.2-rc\.1/);
+    assert.ok(installed.old&&installed.next);assert.match(installed.html,/Support Case Workbench Release Candidate v1\.8\.0-rc\.1/);
     await page.close();
     // Wait for normal activation with NO controlled pages. Opening another page
     // during the transition can attach it to the previous worker.
@@ -319,14 +319,14 @@ async function main(){
     assert.ok(activated,"Normal activation not confirmed with all pages closed: "+JSON.stringify(last));
     page=await context.newPage();
     await page.goto(origin+scope,{waitUntil:"load"});
-    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);
+    assert.match(await page.locator("footer").textContent(),/v1\.8\.0-rc\.1/);
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
     await page.locator("#settings").click();assert.equal(await page.locator("#history-enabled").isChecked(),false);await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.reload({waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);
-    assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+    assert.match(await page.locator("footer").textContent(),/v1\.8\.0-rc\.1/);
+    assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());
     await page.locator('#categories button[data-category="Home"]').click();
@@ -351,7 +351,7 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     assert.match(await page.locator("#offline-status").textContent(),/69\/69/);
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
-    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.4.0-rc.1",newCache=prefix+"1.7.2-rc.1";
+    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.4.0-rc.1",newCache=prefix+"1.8.0-rc.1";
     // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
     await page.evaluate(()=>{
      window.__upgradeFailures=[];
@@ -371,7 +371,7 @@ async function main(){
       return {installing:!!r?.installing,waiting:!!r?.waiting,failures:window.__upgradeFailures.slice(),indicator:document.querySelector("#offline-indicator").textContent,detail:document.querySelector("#offline-status").textContent};
      });
      return {...state,failedAssetRequests,trace:upgradeTrace.slice()};
-    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.7.2-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
+    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.8.0-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
     console.log(label+" intended worker failure: "+JSON.stringify(intended.failures));
     console.log(label+" failed-update diagnostic: "+await page.locator("#offline-status").textContent());
     console.log(label+" failed-update request trace: "+JSON.stringify(upgradeTrace));
@@ -401,16 +401,16 @@ async function main(){
     servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     await until(label+" successful retry waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
     assert.match(await page.locator("footer").textContent(),/v1\.4\.0-rc\.1/);assert.match(await other.locator("footer").textContent(),/v1\.4\.0-rc\.1/);
-    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:106});
+    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:113});
     await page.close();assert.ok(await other.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await other.close();
     let activated=false;const deadline=Date.now()+20000;
     while(Date.now()<deadline&&!activated){for(const worker of context.serviceWorkers()){try{activated=await worker.evaluate(async ({oldCache,newCache})=>self.registration.active?.state==="activated"&&!self.registration.waiting&&!(await caches.keys()).includes(oldCache)&&(await caches.keys()).includes(newCache),{oldCache,newCache});if(activated)break}catch{}}if(!activated)await new Promise(r=>setTimeout(r,100))}
     assert.ok(activated,"Candidate did not activate after all controlled tabs closed");
     page=await context.newPage();await page.goto(origin+scope,{waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+    assert.match(await page.locator("footer").textContent(),/v1\.8\.0-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
     assert.equal(await page.evaluate(()=>localStorage.getItem("support-toolbox-offline-enabled")),"1");assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();
-    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.7\.2-rc\.1/);
+    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.8\.0-rc\.1/);
     await page.locator("#search").fill("network investigation manager");await page.locator("#open-network-investigation-manager").click();assert.ok(await page.locator("#investigation-output").isVisible());
    }finally{missingAsset=null;blockFurtherWorkerFetch=false;upgradeTrace=null;servingRoot=root;await context.close()}
   });
@@ -429,7 +429,7 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     assert.match(await page.locator("#offline-status").textContent(),/79\/79/);
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
-    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.5.0-rc.1",newCache=prefix+"1.7.2-rc.1";
+    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.5.0-rc.1",newCache=prefix+"1.8.0-rc.1";
     // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
     await page.evaluate(()=>{
      window.__upgradeFailures=[];
@@ -449,7 +449,7 @@ async function main(){
       return {installing:!!r?.installing,waiting:!!r?.waiting,failures:window.__upgradeFailures.slice(),indicator:document.querySelector("#offline-indicator").textContent,detail:document.querySelector("#offline-status").textContent};
      });
      return {...state,failedAssetRequests,trace:upgradeTrace.slice()};
-    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.7.2-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
+    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.8.0-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
     console.log(label+" intended worker failure: "+JSON.stringify(intended.failures));
     console.log(label+" failed-update diagnostic: "+await page.locator("#offline-status").textContent());
     console.log(label+" failed-update request trace: "+JSON.stringify(upgradeTrace));
@@ -479,16 +479,16 @@ async function main(){
     servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     await until(label+" successful retry waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
     assert.match(await page.locator("footer").textContent(),/v1\.5\.0-rc\.1/);assert.match(await other.locator("footer").textContent(),/v1\.5\.0-rc\.1/);
-    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:106});
+    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:113});
     await page.close();assert.ok(await other.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await other.close();
     let activated=false;const deadline=Date.now()+20000;
     while(Date.now()<deadline&&!activated){for(const worker of context.serviceWorkers()){try{activated=await worker.evaluate(async ({oldCache,newCache})=>self.registration.active?.state==="activated"&&!self.registration.waiting&&!(await caches.keys()).includes(oldCache)&&(await caches.keys()).includes(newCache),{oldCache,newCache});if(activated)break}catch{}}if(!activated)await new Promise(r=>setTimeout(r,100))}
     assert.ok(activated,"Candidate did not activate after all controlled tabs closed");
     page=await context.newPage();await page.goto(origin+scope,{waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+    assert.match(await page.locator("footer").textContent(),/v1\.8\.0-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
     assert.equal(await page.evaluate(()=>localStorage.getItem("support-toolbox-offline-enabled")),"1");assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();
-    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.7\.2-rc\.1/);
+    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.8\.0-rc\.1/);
     await page.locator("#search").fill("network investigation manager");await page.locator("#open-network-investigation-manager").click();assert.ok(await page.locator("#investigation-output").isVisible());
    }finally{missingAsset=null;blockFurtherWorkerFetch=false;upgradeTrace=null;servingRoot=root;await context.close()}
   });
@@ -507,7 +507,7 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     assert.match(await page.locator("#offline-status").textContent(),/91\/91/);
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
-    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.6.0-rc.1",newCache=prefix+"1.7.2-rc.1";
+    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.6.0-rc.1",newCache=prefix+"1.8.0-rc.1";
     // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
     await page.evaluate(()=>{
      window.__upgradeFailures=[];
@@ -527,7 +527,7 @@ async function main(){
       return {installing:!!r?.installing,waiting:!!r?.waiting,failures:window.__upgradeFailures.slice(),indicator:document.querySelector("#offline-indicator").textContent,detail:document.querySelector("#offline-status").textContent};
      });
      return {...state,failedAssetRequests,trace:upgradeTrace.slice()};
-    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.7.2-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
+    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.8.0-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
     console.log(label+" intended worker failure: "+JSON.stringify(intended.failures));
     console.log(label+" failed-update diagnostic: "+await page.locator("#offline-status").textContent());
     console.log(label+" failed-update request trace: "+JSON.stringify(upgradeTrace));
@@ -557,16 +557,16 @@ async function main(){
     servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     await until(label+" successful retry waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
     assert.match(await page.locator("footer").textContent(),/v1\.6\.0-rc\.1/);assert.match(await other.locator("footer").textContent(),/v1\.6\.0-rc\.1/);
-    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:106});
+    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:113});
     await page.close();assert.ok(await other.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await other.close();
     let activated=false;const deadline=Date.now()+20000;
     while(Date.now()<deadline&&!activated){for(const worker of context.serviceWorkers()){try{activated=await worker.evaluate(async ({oldCache,newCache})=>self.registration.active?.state==="activated"&&!self.registration.waiting&&!(await caches.keys()).includes(oldCache)&&(await caches.keys()).includes(newCache),{oldCache,newCache});if(activated)break}catch{}}if(!activated)await new Promise(r=>setTimeout(r,100))}
     assert.ok(activated,"Candidate did not activate after all controlled tabs closed");
     page=await context.newPage();await page.goto(origin+scope,{waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+    assert.match(await page.locator("footer").textContent(),/v1\.8\.0-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
     assert.equal(await page.evaluate(()=>localStorage.getItem("support-toolbox-offline-enabled")),"1");assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();
-    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.7\.2-rc\.1/);
+    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.8\.0-rc\.1/);
     await page.locator("#search").fill("network investigation manager");await page.locator("#open-network-investigation-manager").click();assert.ok(await page.locator("#investigation-output").isVisible());
    }finally{missingAsset=null;blockFurtherWorkerFetch=false;upgradeTrace=null;servingRoot=root;await context.close()}
   });
@@ -585,7 +585,7 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     assert.match(await page.locator("#offline-status").textContent(),/105\/105/);
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
-    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.7.0-rc.1",newCache=prefix+"1.7.2-rc.1";
+    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.7.0-rc.1",newCache=prefix+"1.8.0-rc.1";
     // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
     await page.evaluate(()=>{
      window.__upgradeFailures=[];
@@ -605,7 +605,7 @@ async function main(){
       return {installing:!!r?.installing,waiting:!!r?.waiting,failures:window.__upgradeFailures.slice(),indicator:document.querySelector("#offline-indicator").textContent,detail:document.querySelector("#offline-status").textContent};
      });
      return {...state,failedAssetRequests,trace:upgradeTrace.slice()};
-    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.7.2-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
+    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.8.0-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
     console.log(label+" intended worker failure: "+JSON.stringify(intended.failures));
     console.log(label+" failed-update diagnostic: "+await page.locator("#offline-status").textContent());
     console.log(label+" failed-update request trace: "+JSON.stringify(upgradeTrace));
@@ -635,16 +635,16 @@ async function main(){
     servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     await until(label+" successful retry waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
     assert.match(await page.locator("footer").textContent(),/v1\.7\.0-rc\.1/);assert.match(await other.locator("footer").textContent(),/v1\.7\.0-rc\.1/);
-    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:106});
+    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:113});
     await page.close();assert.ok(await other.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await other.close();
     let activated=false;const deadline=Date.now()+20000;
     while(Date.now()<deadline&&!activated){for(const worker of context.serviceWorkers()){try{activated=await worker.evaluate(async ({oldCache,newCache})=>self.registration.active?.state==="activated"&&!self.registration.waiting&&!(await caches.keys()).includes(oldCache)&&(await caches.keys()).includes(newCache),{oldCache,newCache});if(activated)break}catch{}}if(!activated)await new Promise(r=>setTimeout(r,100))}
     assert.ok(activated,"Candidate did not activate after all controlled tabs closed");
     page=await context.newPage();await page.goto(origin+scope,{waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+    assert.match(await page.locator("footer").textContent(),/v1\.8\.0-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
     assert.equal(await page.evaluate(()=>localStorage.getItem("support-toolbox-offline-enabled")),"1");assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();
-    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.7\.2-rc\.1/);
+    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.8\.0-rc\.1/);
     await page.locator("#search").fill("network investigation manager");await page.locator("#open-network-investigation-manager").click();assert.ok(await page.locator("#investigation-output").isVisible());
    }finally{missingAsset=null;blockFurtherWorkerFetch=false;upgradeTrace=null;servingRoot=root;await context.close()}
   });
@@ -663,7 +663,7 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
     assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
     await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
-    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.7.1-rc.1",newCache=prefix+"1.7.2-rc.1";
+    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.7.1-rc.1",newCache=prefix+"1.8.0-rc.1";
     // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
     await page.evaluate(()=>{
      window.__upgradeFailures=[];
@@ -683,7 +683,7 @@ async function main(){
       return {installing:!!r?.installing,waiting:!!r?.waiting,failures:window.__upgradeFailures.slice(),indicator:document.querySelector("#offline-indicator").textContent,detail:document.querySelector("#offline-status").textContent};
      });
      return {...state,failedAssetRequests,trace:upgradeTrace.slice()};
-    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.7.2-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
+    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.8.0-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
     console.log(label+" intended worker failure: "+JSON.stringify(intended.failures));
     console.log(label+" failed-update diagnostic: "+await page.locator("#offline-status").textContent());
     console.log(label+" failed-update request trace: "+JSON.stringify(upgradeTrace));
@@ -713,20 +713,98 @@ async function main(){
     servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     await until(label+" successful retry waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
     assert.match(await page.locator("footer").textContent(),/v1\.7\.1-rc\.1/);assert.match(await other.locator("footer").textContent(),/v1\.7\.1-rc\.1/);
-    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:106});
+    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:113});
     await page.close();assert.ok(await other.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await other.close();
     let activated=false;const deadline=Date.now()+20000;
     while(Date.now()<deadline&&!activated){for(const worker of context.serviceWorkers()){try{activated=await worker.evaluate(async ({oldCache,newCache})=>self.registration.active?.state==="activated"&&!self.registration.waiting&&!(await caches.keys()).includes(oldCache)&&(await caches.keys()).includes(newCache),{oldCache,newCache});if(activated)break}catch{}}if(!activated)await new Promise(r=>setTimeout(r,100))}
     assert.ok(activated,"Candidate did not activate after all controlled tabs closed");
     page=await context.newPage();await page.goto(origin+scope,{waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
-    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+    assert.match(await page.locator("footer").textContent(),/v1\.8\.0-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
     assert.equal(await page.evaluate(()=>localStorage.getItem("support-toolbox-offline-enabled")),"1");assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();
-    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.7\.2-rc\.1/);
+    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.8\.0-rc\.1/);
+    await page.locator("#search").fill("network investigation manager");await page.locator("#open-network-investigation-manager").click();assert.ok(await page.locator("#investigation-output").isVisible());
+   }finally{missingAsset=null;blockFurtherWorkerFetch=false;upgradeTrace=null;servingRoot=root;await context.close()}
+  });
+ }
+// Test immediate accepted v1.7.2 baseline as well.
+ for(const scope of ["/","/the-support-toolbox/"]){
+  const label=scope==="/"?"root":"subdirectory";
+  await check(label+" accepted v1.7.2-rc.1 failed update preserves complete opted-in cache; successful retry retains consent",async()=>{
+   const baseline=process.env.TOOLBOX_V172_BASELINE_ROOT;assert.ok(baseline&&fs.existsSync(path.join(baseline,"sw.js")),"Current baseline required");
+   servingRoot=baseline;const context=await browser.newContext({viewport:{width:1440,height:1000}});let page;
+   try{
+    page=await context.newPage();await page.goto(origin+scope,{waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
+    await page.locator("#settings").click();await page.locator("#history-enabled").check();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
+    await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload({waitUntil:"load"});
+    await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    assert.match(await page.locator("#offline-status").textContent(),/106\/106/);
+    await page.locator("#theme").click();await page.locator("#home-action-all").click();await page.locator("#fav-timestamp-converter").click();await page.locator("#open-timestamp-converter").click();await page.locator("#back").click();await page.locator('#categories button[data-category="Home"]').click();
+    const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.7.2-rc.1",newCache=prefix+"1.8.0-rc.1";
+    // First use a single controlled tab for the failure case. Opening a new tab can schedule an independent browser update check.
+    await page.evaluate(()=>{
+     window.__upgradeFailures=[];
+     navigator.serviceWorker.addEventListener("message",event=>{
+      const d=event.data;
+      if(d?.type==="TOOLBOX_INSTALL_FAILURE")window.__upgradeFailures.push({version:d.version,code:d.code,asset:d.asset});
+     });
+    });
+    failedAssetRequests=0;blockFurtherWorkerFetch=false;upgradeTrace=[];servingRoot=root;missingAsset="/assets/js/theme.js";
+    await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
+    // Once the intended asset has failed, the server rejects further worker-script
+    // downloads until explicit retry. This prevents automatic update checks from
+    // starting another candidate install while inspecting the failed one.
+    const intended=await until(label+" intended failure not observed",async()=>{
+     const state=await page.evaluate(async()=>{
+      const r=await navigator.serviceWorker.getRegistration();
+      return {installing:!!r?.installing,waiting:!!r?.waiting,failures:window.__upgradeFailures.slice(),indicator:document.querySelector("#offline-indicator").textContent,detail:document.querySelector("#offline-status").textContent};
+     });
+     return {...state,failedAssetRequests,trace:upgradeTrace.slice()};
+    },v=>v.failedAssetRequests>=1&&!v.installing&&!v.waiting&&v.failures.some(f=>f.version==="1.8.0-rc.1"&&f.code==="INVALID_RESPONSE"&&f.asset==="assets/js/theme.js")&&v.indicator==="Offline update failed");
+    console.log(label+" intended worker failure: "+JSON.stringify(intended.failures));
+    console.log(label+" failed-update diagnostic: "+await page.locator("#offline-status").textContent());
+    console.log(label+" failed-update request trace: "+JSON.stringify(upgradeTrace));
+    assert.ok(failedAssetRequests>=1,"No intended asset failure observed by server");
+    assert.match(await page.locator("#offline-status").textContent(),/Unexpected HTTP response.*assets\/js\/theme\.js/);
+    const settled=await page.evaluate(async ({oldCache,newCache})=>{
+     let last=null,stableSince=0;const deadline=Date.now()+15000;
+     while(Date.now()<deadline){
+      const reg=await navigator.serviceWorker.getRegistration(),names=await caches.keys();
+      const size=names.includes(oldCache)?(await (await caches.open(oldCache)).keys()).length:0;
+      last={old:names.includes(oldCache),next:names.includes(newCache),size,installing:!!reg.installing,waiting:!!reg.waiting};
+      if(last.old&&!last.next&&last.size===106&&!last.installing&&!last.waiting){
+       if(!stableSince)stableSince=Date.now();
+       if(Date.now()-stableSince>=500)return last;
+      }else stableSince=0;
+      await new Promise(r=>setTimeout(r,50));
+     }
+     return last;
+    },{oldCache,newCache});
+    assert.deepEqual(settled,{old:true,next:false,size:106,installing:false,waiting:false});
+    console.log(label+" failed upgrade settled: "+JSON.stringify(settled)+"; failed asset requests: "+failedAssetRequests);
+    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);
+    // Reopen offline using the accepted snapshot; serve the accepted version while establishing the second controlled client to avoid an automatic competing candidate install.
+    await context.setOffline(true);const other=await context.newPage();await other.goto(origin+scope,{waitUntil:"load"});assert.match(await other.locator("footer").textContent(),/v1\.7\.2-rc\.1/);
+    servingRoot=baseline;missingAsset=null;blockFurtherWorkerFetch=false;upgradeTrace=null;await context.setOffline(false);
+    await other.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
+    await until(label+" successful retry waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
+    assert.match(await page.locator("footer").textContent(),/v1\.7\.2-rc\.1/);assert.match(await other.locator("footer").textContent(),/v1\.7\.2-rc\.1/);
+    assert.deepEqual(await page.evaluate(async ({oldCache,newCache})=>({old:(await caches.keys()).includes(oldCache),next:(await caches.keys()).includes(newCache),size:(await (await caches.open(newCache)).keys()).length}),{oldCache,newCache}),{old:true,next:true,size:113});
+    await page.close();assert.ok(await other.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await other.close();
+    let activated=false;const deadline=Date.now()+20000;
+    while(Date.now()<deadline&&!activated){for(const worker of context.serviceWorkers()){try{activated=await worker.evaluate(async ({oldCache,newCache})=>self.registration.active?.state==="activated"&&!self.registration.waiting&&!(await caches.keys()).includes(oldCache)&&(await caches.keys()).includes(newCache),{oldCache,newCache});if(activated)break}catch{}}if(!activated)await new Promise(r=>setTimeout(r,100))}
+    assert.ok(activated,"Candidate did not activate after all controlled tabs closed");
+    page=await context.newPage();await page.goto(origin+scope,{waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:20000});
+    assert.match(await page.locator("footer").textContent(),/v1\.8\.0-rc\.1/);assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
+    assert.equal(await page.evaluate(()=>localStorage.getItem("support-toolbox-offline-enabled")),"1");assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+    await page.locator("#home-action-favourites").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();await page.locator("#home-action-recent").click();assert.ok(await page.locator("#open-timestamp-converter").isVisible());await page.locator('#categories button[data-category="Home"]').click();
+    await context.setOffline(true);await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"),{},{timeout:15000});assert.match(await page.locator("#footer-version, footer").last().textContent(),/v1\.8\.0-rc\.1/);
     await page.locator("#search").fill("network investigation manager");await page.locator("#open-network-investigation-manager").click();assert.ok(await page.locator("#investigation-output").isVisible());
    }finally{missingAsset=null;blockFurtherWorkerFetch=false;upgradeTrace=null;servingRoot=root;await context.close()}
   });
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===190?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===192?0:1});

@@ -1,7 +1,7 @@
 name: Lighter Side 404 and hardening browser checks
 on:
   push:
-    branches: ['development/v1.7.2-lighter-side-of-support']
+    branches: ['development/v1.7.2-lighter-side-of-support', 'development/v1.8-support-case']
   workflow_dispatch:
 permissions:
   contents: read

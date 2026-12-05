@@ -130,6 +130,7 @@ const notes=Object.freeze({
 "mock-api-response-generator": "No mock server or external request. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
 "webhook-event-simulator": "No delivery, timer or receiver verification. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
 "api-troubleshooting-workbench": "No live diagnosis or remediation. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use.",
+"support-case-workbench": "Temporary by default; optional passphrase-encrypted local records remain on this origin. No recovery or secure erasure guarantee; exported JSON is plaintext. Never enter live credentials or unnecessary personal data. Use authorised non-sensitive evidence.",
 "integration-investigation-manager": "Private/unselected notes and raw evidence excluded; no original recovery. Use fictional or authorised non-sensitive evidence; independently verify outputs before operational use."
 });
 const heading="Independent security testing recommended";

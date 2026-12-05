@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.7.2-rc.1";
+const VERSION="1.8.0-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -109,7 +109,14 @@ const ASSETS=Object.freeze([
   "assets/js/investigation-data-evidence.js",
   "assets/js/investigation-data-export.js",
   "assets/js/investigation-data-worker.js",
-  "assets/js/investigation-data-ui.js"
+  "assets/js/investigation-data-ui.js",
+  "assets/js/case-model.js",
+  "assets/js/case-package.js",
+  "assets/js/case-crypto.js",
+  "assets/js/case-storage.js",
+  "assets/js/case-session.js",
+  "assets/js/case-workflows.js",
+  "assets/js/case-ui.js"
 ]);
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
 const homeURL=new URL("index.html",SCOPE).href;
@@ -146,7 +153,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("The Lighter Side of Support Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Support Case Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }
