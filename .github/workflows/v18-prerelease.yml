@@ -1,0 +1,36 @@
+name: v1.8.0 approved GitHub prerelease
+on:
+  push:
+    branches: ['operations/v1.8-readonly-preflight']
+    paths: ['.github/workflows/v18-prerelease.yml']
+permissions:
+  contents: read
+jobs:
+  prerelease:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 6ba1313958f13e309fe976d330e2968163cff96b
+          persist-credentials: false
+      - name: Publish exact OT05 approved prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "6ba1313958f13e309fe976d330e2968163cff96b"
+          if gh release view v1.8.0-rc.1 --json tagName >/dev/null 2>&1; then
+            echo "Release already exists; no mutation"
+          else
+            gh release create v1.8.0-rc.1 --target "6ba1313958f13e309fe976d330e2968163cff96b" --prerelease --title "The Support Toolbox v1.8.0-rc.1 — Support Case Workbench" --notes-file - <<'NOTES'
+          The Support Case Workbench adds twelve integrated views and twelve guided pathways for generic support investigations. Temporary by default, optional passphrase-encrypted IndexedDB saved workspace, explicit first save, local autosave, review and deletion. No plaintext storage fallback, cloud sync, accounts or automatic ticket actions. Reviewed JSON and text exports are plaintext; no passphrase recovery, secure erasure or guaranteed backup. Use fictional or authorised minimised non-sensitive data; no live credentials. Shared-origin, unlocked workspace and device compromise risks remain.
+          201 utilities, ten categories, 266 help entries, 222 commands, 60 connected routes (58 text and two structured), 129 advisories and 113 fixed offline assets. Nine new reviewed transfer routes. No new runtime dependency or provider. Preserve all accepted governance, privacy, safety, maintenance, security, accessibility, browser-first requirements, workbench limits and deferrals. FD01 DuckDB deferred.
+          1,115/1,115 counted candidate checks, 5/5 preparation workflows, 214/214 production baseline preflight, successful post-merge regression. Actual-host and owner verification separate. Independent legal, security, formal accessibility, real-device and installed-PWA assessment limitations remain. v1.7.2-rc.1 retained as rollback. Prerelease only; no stable promotion.
+          NOTES
+          fi
+          gh release view v1.8.0-rc.1 --json tagName,isPrerelease,isDraft,url,targetCommitish
+          gh api repos/${{ github.repository }}/git/ref/tags/v1.8.0-rc.1 --jq '.object.sha' | grep -Fx "6ba1313958f13e309fe976d330e2968163cff96b"
+          gh release view v1.8.0-rc.1 --json isPrerelease,isDraft --jq '(.isPrerelease == true and .isDraft == false)' | grep -Fx true
