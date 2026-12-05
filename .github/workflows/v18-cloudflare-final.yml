@@ -21,7 +21,7 @@ jobs:
           expected=pathlib.Path("index.html").read_bytes()
           for attempt in range(24):
               try:
-                  with urllib.request.urlopen(urllib.request.Request("https://the-support-toolbox.pages.dev/",headers={"Cache-Control":"no-cache","User-Agent":"SupportToolbox-ReleaseVerification/1.7.2"}),timeout=15) as r:
+                  with urllib.request.urlopen(urllib.request.Request("https://the-support-toolbox.pages.dev/",headers={"Cache-Control":"no-cache","User-Agent":"SupportToolbox-ReleaseVerification/1.8.0"}),timeout=15) as r:
                       assert r.read()==expected,"homepage not yet exact"
                       assert r.headers.get("Content-Security-Policy"),"CSP response absent"
                       print("Exact approved Cloudflare homepage and CSP present",flush=True)
@@ -58,7 +58,7 @@ jobs:
                   url=host if path=='index.html' else host+path
                   if host=='https://the-support-toolbox.pages.dev/' and path in ('about/index.html','legal/index.html'): url=host+path[:-10]
                   expected=pathlib.Path(path).read_bytes()
-                  with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'SupportToolbox-ReleaseVerification/1.7.2'}),timeout=20) as r:
+                  with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'SupportToolbox-ReleaseVerification/1.8.0'}),timeout=20) as r:
                       assert r.status==200 and r.geturl()==url
                       actual=r.read(len(expected)+1)
                       types={'.js':('javascript','ecmascript'),'.html':('text/html',),'.css':('text/css',),'.json':('json',),'.png':('image/png',),'.webp':('image/webp',),'.svg':('image/svg+xml',),'.ico':('image/',)}
@@ -410,7 +410,7 @@ jobs:
               await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();
               await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:30000});
               assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
-              const policies=await page.evaluate(async()=>{const key=(await caches.keys()).find(k=>k.endsWith("::1.7.2-rc.1"));if(!key)throw Error("Missing candidate cache");const cache=await caches.open(key);const out={};for(const p of ["index.html","assets/js/regex-worker.js"]){const response=await cache.match(new URL(p,document.baseURI));if(!response)throw Error("Missing "+p);out[p]=response.headers.get("content-security-policy")}return out});
+              const policies=await page.evaluate(async()=>{const key=(await caches.keys()).find(k=>k.endsWith("::1.8.0-rc.1"));if(!key)throw Error("Missing candidate cache");const cache=await caches.open(key);const out={};for(const p of ["index.html","assets/js/regex-worker.js"]){const response=await cache.match(new URL(p,document.baseURI));if(!response)throw Error("Missing "+p);out[p]=response.headers.get("content-security-policy")}return out});
               if(scope==="/"){assert.ok(policies["index.html"]?.includes("frame-ancestors"));assert.equal(policies["assets/js/regex-worker.js"],workerHeaders["content-security-policy"])}
               await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent.includes("Offline mode"));
               const blocked=await page.evaluate(async()=>{try{await fetch("/test-sink?offline");return false}catch{return true}});assert.equal(blocked,true);await context.setOffline(false);
