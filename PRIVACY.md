@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-Privacy information for The Support Toolbox v1.7.0-rc.1 published prerelease, revised 5 December 2026. Owner production verification and formal acceptance remain pending; previously accepted baseline v1.6.0-rc.1. See the [website terms and privacy notice](legal/index.html).
+Privacy information for The Support Toolbox v1.7.0-rc.1 published prerelease, revised 5 December 2026. Owner production verification and formal acceptance completed 5 December 2026; accepted production baseline v1.7.0-rc.1. See the [website terms and privacy notice](legal/index.html).
 
 The Toolbox is a static browser application. Utility inputs, outputs, imported file contents and Connected Workbench payloads are designed to be processed locally in the browser, without application-managed transmission to a remote processing service or automatic persistence. No account is required by the application. No third-party runtime analytics library is included. This is an implementation description, not independent verification or a guarantee of confidentiality.
 

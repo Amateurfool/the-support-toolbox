@@ -1,9 +1,9 @@
 # Development Roadmap v1.1
 
-Updated 5 December 2026: API & Integration Workbench v1.6.0-rc.1 published, verified and formally accepted under OT07. All seven owner checkpoints complete. v1.7 Advanced Data Investigation is next, subject to separate approval.
+Updated 5 December 2026: Advanced Data Investigation Workbench v1.7.0-rc.1 published, verified and formally accepted under OT07. All 14 stages closed. v1.8 Support Case Workbench is next, subject to separate approval.
 
 ## Current production baseline
-**API & Integration Workbench v1.6.0-rc.1 — published, verified and formally accepted 5 December 2026.** Immutable application commit `5296c58d9a3bcde692b2628cd78746b24cfac64d`. Both hosts passed automated and owner checks. See [release closure](release-closure-v1.6.0-rc.1.md). Accepted rollback baseline: [Windows & System Administration Workbench v1.5.0-rc.1](release-closure-v1.5.0-rc.1.md), application commit `26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117`. Separate stable v1.0.0 decision remains outstanding; no certification or stable promotion implied.
+**Advanced Data Investigation Workbench v1.7.0-rc.1 — published, verified and formally accepted 5 December 2026.** Immutable application commit `88b956b11a1a679a3fdf5e910ebf765116e5d102`. Both hosts passed automated and owner checks (1,842/1,842 combined). See [release closure](release-closure-v1.7.0-rc.1.md). Accepted rollback baseline: [API & Integration Workbench v1.6.0-rc.1](release-closure-v1.6.0-rc.1.md), application commit `5296c58d9a3bcde692b2628cd78746b24cfac64d`. Separate stable v1.0.0 decision remains outstanding; no certification or stable promotion implied.
 
 | Version | Priority | Status |
 |---|---|---|
@@ -14,8 +14,8 @@ Updated 5 December 2026: API & Integration Workbench v1.6.0-rc.1 published, veri
 | v1.4 | Log Analysis Workbench | Complete — v1.4.0-rc.1, published and accepted |
 | v1.5 | Windows & System Administration | Complete — v1.5.0-rc.1, published, verified and accepted |
 | v1.6 | API & Integration Workbench | Complete — v1.6.0-rc.1, published, verified and accepted |
-| v1.7 | Advanced Data Investigation | Published and verified — OT07 pending |
-| v1.8 | Support Case Workbench | Planned |
+| v1.7 | Advanced Data Investigation | Complete — v1.7.0-rc.1, published, verified and accepted |
+| v1.8 | Support Case Workbench | Next — separate scope approval required |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
 
@@ -79,3 +79,6 @@ Frozen candidate `6169e0a04f8da9575fba08cc1d2afc7a2b96ab1b`, 980/980 counted tes
 OT05 complete: v1.7.0-rc.1 published and automated live verification 419/419 on each host; [publication record](publication-plan-v1.7.0-rc.1.md). Await OT06 and OT07. Stage 14 remains open; v1.6 accepted rollback. FD01 deferred; no stable promotion or v1.8 commencement.
 
 OT06 accepted 5 December 2026: owner 12/12 each host, no outstanding checks or issues; combined 1842/1842 counted checks. OT07 formal closure pending. [Publication and verification record](publication-plan-v1.7.0-rc.1.md). FD01 deferred; no stable promotion or v1.8 commencement.
+
+## OT07 — Formal acceptance and closure, 5 December 2026
+Owner explicitly accepted Advanced Data Investigation Workbench v1.7.0-rc.1 as the new production baseline, closed all 14 stages and authorised roadmap update. OT01–OT07 complete; OT03A/OT03B analytical dependency investigation closed by explicit FD01 deferral, OT03C/OT03D not pursued. Candidate 980/980, actual-host automated 419/419 each, owner 12/12 each: 1842/1842 counted checks (not unique cases or independent certification; repeat CI, preflight and superseded results excluded). No reported issues or unconfirmed owner checks. OT06 documentation commit 052278bb10628433e015b6f6cda72f1466a35673 passed regression CI 47536325761 and Pages deployment 47536324924. Immutable published accepted application 88b956b11a1a679a3fdf5e910ebf765116e5d102, tree ed2816cba5066a42c45407f01f1883d1924e22d7; tag remains published prerelease, not draft. Rollback v1.6.0-rc.1 5296c58d9a3bcde692b2628cd78746b24cfac64d verified unchanged. No rollback required. All approved governance arrangements, privacy safeguards, maintenance fixes, SQL simulator warnings, log analysis limitations and conditional extended capacity targets, Windows administration limitations, API integration limitations, Data Investigation limitations and accepted deferrals, and documented independent assessment limitations retained. DuckDB FD01 deferred; no material departure from browser-first/security without explicit prior owner approval. Closure changes documentation only; no runtime, tests, application, cache, provider or tag changes. No stable promotion. v1.8 Support Case Workbench next, not commenced or authorised; v1.9 reserved, v2.0 Integrated Support Environment planned. [Final closure](release-closure-v1.7.0-rc.1.md). Earlier pending wording is historical and superseded.
