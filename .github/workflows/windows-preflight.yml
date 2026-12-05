@@ -1,0 +1,39 @@
+name: Windows Administration prerelease preflight (read only)
+on:
+  push:
+    branches: ['ops/preflight-windows-v1.5.0-rc.1']
+permissions:
+  contents: read
+  deployments: read
+  pages: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify main, tag absence, and active deployment references
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Amateurfool/the-support-toolbox
+        run: |
+          test "$(gh api repos/Amateurfool/the-support-toolbox/branches/main --jq .commit.sha)" = "4a03a93dd384e4a245982fe4d7001e656582b043"
+          test "$(gh api repos/Amateurfool/the-support-toolbox/commits/v1.4.0-rc.1 --jq .sha)" = "433c5ddb24c88d0329695b4215bc8811b6797866"
+          if gh release view v1.5.0-rc.1 >/dev/null 2>&1; then exit 1; fi
+          if gh api repos/Amateurfool/the-support-toolbox/git/ref/tags/v1.5.0-rc.1 >/dev/null 2>&1; then exit 1; fi
+          gh api repos/Amateurfool/the-support-toolbox/pages --jq '{status,html_url,build_type,source}' || echo "Pages settings API not accessible"
+          gh api 'repos/Amateurfool/the-support-toolbox/deployments?per_page=20' --jq '.[] | {id,sha,environment,ref,creator:.creator.login}' > /tmp/deployments.jsonl
+          cat /tmp/deployments.jsonl
+          jq -r 'select(.sha=="433c5ddb24c88d0329695b4215bc8811b6797866" or .sha=="4a03a93dd384e4a245982fe4d7001e656582b043") | .id' /tmp/deployments.jsonl | while read -r id; do
+            echo "DEPLOYMENT $id"; gh api "repos/Amateurfool/the-support-toolbox/deployments/$id/statuses" --jq '.[] | {state,environment,environment_url,log_url,description}'
+          done
+          git fetch --no-tags --depth=1 origin 433c5ddb24c88d0329695b4215bc8811b6797866
+          mkdir -p "$RUNNER_TEMP/baseline"
+          git archive 433c5ddb24c88d0329695b4215bc8811b6797866 | tar -x -C "$RUNNER_TEMP/baseline"
+          cp tests/windows-preflight-assets.cjs "$RUNNER_TEMP/baseline/"
+          cd "$RUNNER_TEMP/baseline"
+          TOOLBOX_URL=https://amateurfool.github.io/the-support-toolbox/ node windows-preflight-assets.cjs
+          TOOLBOX_URL=https://the-support-toolbox.pages.dev/ node windows-preflight-assets.cjs
