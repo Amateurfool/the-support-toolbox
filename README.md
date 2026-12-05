@@ -4,16 +4,18 @@
 
 **Technical tools. One workspace.**
 
-A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 147 utilities across nine categories without a backend or third-party runtime libraries.
+A local-first, open-source browser toolkit for IT support, system administration and development. It brings together 173 utilities across ten categories in this development preview without a backend or third-party runtime libraries.
 
 ## Release status
+
+**Development branch only:** v1.6.0-rc.1 — API & Integration Workbench, OT01–OT03 accepted; 861/861 candidate checks passed; OT04 accepted 8/8; publication preparation only, OT05 pending. No publication or stable promotion authorised. See [publication plan](docs/publication-plan-v1.6.0-rc.1.md). See [candidate readiness](docs/release-readiness-v1.6.0-rc.1.md). The live baseline remains v1.5.0-rc.1. See [development plan](docs/api-integration-workbench-v1.6.md), [API guide](docs/api-guide.md), [safety standard](docs/api-safe-operation-standard.md) and [governance review](docs/api-governance-review-v1.6.md).
 
 **v1.5.0-rc.1 — Windows & System Administration Workbench** published 5 December 2026 and automated live verification passed on both hosts. Owner production browser verification passed 24/24 and formal acceptance and closure completed under OT07 on 5 December 2026. Accepted production baseline v1.5.0-rc.1; rollback: [v1.4.0-rc.1](docs/release-closure-v1.4.0-rc.1.md). See [release closure](docs/release-closure-v1.5.0-rc.1.md), [release readiness](docs/release-readiness-v1.5.0-rc.1.md), [roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [Windows safety standard](docs/windows-safe-operation-standard.md). Separate stable release decision and independent assessments remain outstanding.
 
 - [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
 - [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
 
-**Release:** [v1.5.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.5.0-rc.1). 762/762 candidate checks and 267/267 automated live checks per host; 27 added Windows modes, 147 utilities and nine categories. Owner live browser confirmation passed 12/12 on each host; no outstanding checks or reported issues. Formally accepted and closed. Next priority v1.6 API & Integration Workbench, subject to separate scope approval.
+**Release:** [v1.5.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.5.0-rc.1). 762/762 candidate checks and 267/267 automated live checks per host; 27 added Windows modes, 147 utilities and nine categories. Owner live browser confirmation passed 12/12 on each host; no outstanding checks or reported issues. Formally accepted and closed. v1.6 development is separately authorised under OT01–OT03; publication remains prohibited without OT05.
 
 ## What is included
 
@@ -24,12 +26,13 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Networking | [Network and diagnostics guide](docs/network-guide.md) |
 | Diagnostics | [Network and diagnostics guide](docs/network-guide.md); [Log Analysis guide](docs/log-guide.md) |
 | Windows & System Administration | [Windows guide](docs/windows-guide.md) |
+| API & Integration | [API guide](docs/api-guide.md) |
 | Service Desk | [Service Desk guide](docs/service-guide.md) |
 | Developer Tools | [Developer guide](docs/developer-guide.md) |
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
 | Security & Privacy | [Security guide](docs/security-guide.md) |
 
-Find utilities by search, category or Quick launch (167 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 43 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 147 utility guides, 24 topics and 40 glossary entries (211 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
+Find utilities by search, category or Quick launch (194 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 46 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 173 utility guides, 25 topics and 40 glossary entries (238 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
 ## Getting started
 
@@ -42,7 +45,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 79 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 91 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 

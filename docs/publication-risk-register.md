@@ -67,3 +67,15 @@ No residual risk accepted solely by automated checks. Independent legal, securit
 | Cache or existing feature regression | Versioned fixed allowlist and automated offline failure/retry checks; real-device installed PWA, broader browsers and live verification remain outstanding. |
 
 No change to adopted provider assessments or operational arrangements. Independent legal, security, accessibility, asset provenance, real-device and vendor compatibility assessment limitations persist. No legal compliance or safety guarantee; high-priority unresolved mandatory conditions cannot be waived by internal testing. Owner review and explicit publication approval remain mandatory.
+
+## v1.6 API & Integration Workbench development risks
+
+| Risk | Control / residual limitation |
+|---|---|
+| Credential or sensitive evidence disclosure | No credential fields, known secret header/parameter rejection, default concealment and minimised reports; heuristic detection incomplete; use non-sensitive authorised data only. |
+| Accidental remote effect | No live requests, delivery, command execution or automatic retry. Generated review-only text may cause effects if run elsewhere; native Windows profiles fictional. |
+| False schema or compatibility verdict | Restricted keyword/construct profiles, unsupported outcome, exact numeric parsing and selected contract comparison; no full conformance or security guarantee. |
+| Resource exhaustion or stale result | Bounded strict parsers, fixed worker, watchdog, revision-bound review, session discard; real-device performance unverified. |
+| Unintended egress/persistence or cache regression | Fixed same-origin application assets only, no new storage schema/provider; exact-commit regression, dual-path browser and offline checks required. |
+
+Existing governance arrangements and independent assessment limitations retained. Internal controls are not legal or security certification. Unresolved mandatory conditions block publication. OT04 and OT05 remain mandatory.

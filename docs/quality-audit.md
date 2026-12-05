@@ -36,3 +36,8 @@ Severity reflects internal impact: high = substantial local resource/availabilit
 
 ## Release gates
 Source and automated regression evidence recorded in docs/testing.md and pull request. Browser acceptance follows approved publication; v1.0.0-rc.1 should not be prepared on an unaccepted baseline. Document unresolved findings rather than claiming comprehensive independent validation.
+
+## v1.6 internal integration checkpoint
+Initial integrated commit 0b14eec36c2847538c89c57d2c57d6c5a0d98f61: existing browser suites succeeded; three regression failures from old inventory assertions and incomplete help-route documentation. Corrected at bd2f3f81be2156d78a593fe3b7ffbea84db5060a with Workbench regression success 47501971292. Fresh exact-commit browser verification and new all-mode API suite required; no independent assessment or final readiness claim. See [API governance review](api-governance-review-v1.6.md).
+
+Final candidate 6669b6cf47563f61165ca680ed02ffff401814d9: 861/861 checks, seven workflows passed. Added synthetic end-to-end API coverage, snapshot integrity fixes and Node capacity boundary checks. All earlier regression and governance limits preserved; see [readiness](release-readiness-v1.6.0-rc.1.md). OT04 owner acceptance pending.

@@ -48,3 +48,6 @@ Explicit opt-in replaces automatic registration for new users. Existing automati
 
 ## v1.3 candidate addition
 Twelve self-hosted JavaScript assets extend the fixed cache from 47 to 59 files. No SQLite, sql.js, database runtime, external script or new storage schema. SQL simulator, metadata review, workspace and generators work locally after the complete snapshot controls the page. Historical cache counts in prior acceptance records describe those specific versions. Verify exact v1.2-to-v1.3 failed-update preservation, waiting activation, both scopes and actual installed-browser behavior; independent installed-PWA assessment remains outstanding.
+
+## v1.6 development preview
+91 fixed versioned application assets, including twelve API modules. No evidence content in precache. All 173 tools designed to operate locally, external documentation/update checks need connectivity. Preserve opt-in, scoped cache, canonical homepage, redirect rejection and waiting activation. Historical v1.1 and v1.4 upgrades and immediate v1.5 failed-update/retry preservation included in browser suites. Exact candidate verification and installed-PWA assessment remain separate.

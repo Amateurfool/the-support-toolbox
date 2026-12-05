@@ -196,3 +196,25 @@ Owner explicitly confirmed GitHub Pages 12/12 passed and Cloudflare Pages 12/12 
 
 ## OT08 — Formal release acceptance and closure
 4 December 2026: explicit owner acceptance received. v1.4.0-rc.1 is the new accepted production baseline, release closed; prior v1.3.0-rc.1 retained as rollback. All approved safeguards, governance, SQL simulator warnings, log analysis limitations, conditional extended capacity and documented independent assessment limitations retained. No application or test changes, stable promotion, provider changes or subsequent development authorised. See [final closure](release-closure-v1.4.0-rc.1.md). Earlier pending/approval wording is historical and superseded by this disposition.
+
+## v1.6.0-rc.1 — frozen development candidate
+
+Exact application/test commit 6669b6cf47563f61165ca680ed02ffff401814d9, 5 December 2026, unpublished.
+
+| Suite | Checks | Run |
+|---|---:|---|
+| Node regression and syntax | 553/553 | [47502467129](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467129) |
+| Workstation browser | 157/157 | [47502467152](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467152) |
+| SQL interface | 39/39 | [47502467176](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467176) |
+| Log parser browser | 14/14 | [47502467125](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467125) |
+| Log integrated browser | 12/12 | [47502467184](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467184) |
+| Windows isolated browser | 12/12 | [47502467116](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467116) |
+| Windows integrated browser | 14/14 | same Windows run |
+| API integrated browser | 60/60 (30 per simulated path) | [47502467113](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502467113) |
+| Total | 861/861 | seven workflows passed |
+
+See [candidate readiness](release-readiness-v1.6.0-rc.1.md) for coverage and limitations. Prior accepted live baseline v1.5.0-rc.1 unchanged. Repeat documentation-only CI separate, actual live and owner checks after explicit OT05 only.
+
+OT04 accepted 5 December 2026, 8/8: revised About; Terms, Conditions and Legal Notices; Privacy Notice; API governance and risk review; implemented scope, documented limitations and deferrals; technical verification and preservation of existing functionality; residual risks and independent assessment limitations understood and accepted; candidate accepted for publication preparation only. Preserve all existing functionality, privacy safeguards, maintenance fixes, approved governance arrangements, SQL simulator warnings, log analysis limitations and conditional extended capacity targets, Windows administration limitations, API integration limitations and accepted deferrals, and documented independent assessment limitations. No publication until explicit OT05, subject to final checks. No stable promotion, new expenditure or material scope change.
+
+Frozen application/test commit 6669b6cf47563f61165ca680ed02ffff401814d9 passed 861/861 counted checks. Documentation-only checkpoint 685f170b97e8e818b696f243302ad5117818978b changes eight repository documentation files only; all seven repeat workflows succeeded: [Node](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502684788), [API](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502684723), [log UI](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502684876), [Windows](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502684748), [log parser](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502684699), [SQL](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502684724), [workstation](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47502684743). Counts are not independent certification. Repeat CI on the preparation documentation head required.

@@ -43,3 +43,6 @@ Advanced Query Builder → Advanced Formatter, Explainer, Safety Checker, Scratc
 
 ## Log Analysis Workbench
 Log Investigation Manager → Log Redaction Workbench, Incident Report Builder (Investigation field), Escalation and Handover Builder. Log Redaction Workbench → Escalation and Handover Builder. Exact preview review required; external transfer clears entire investigation. Internal mode switching shares session instead of raw bulk transfer; bookmark an event in Explorer and use the generated ID in the manager. Synthetic import is explicit. No raw automatic transfer or persistent queue.
+
+## API & Integration Workbench v1.6 development
+Integration Investigation Manager → Data Redaction Tool, Incident Report Builder (Investigation field), Escalation and Handover Builder. Only the exact reviewed minimised text report is transferable. No raw request, source body, private note, command or JSON snapshot transfer. Internal API mode switching retains the mounted temporary session; confirmed external transfer clears it. Existing destination limits and confirmation retained. Total 46 text and two structured routes; previous counts are historical. Browser verification pending.

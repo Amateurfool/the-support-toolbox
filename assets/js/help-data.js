@@ -593,3 +593,162 @@ window.toolboxHelpData=Object.freeze({...window.toolboxHelpData,...{
     "limits": "Examples are not verified for your schema or database version."
   }
 }});
+
+window.toolboxHelpData=Object.freeze({...window.toolboxHelpData,...{
+  "rest-api-request-builder": {
+    "steps": "Choose method, canonical endpoint, ordered parameters, headers and body; preview locally.",
+    "example": "GET example.test; page=1",
+    "result": "Local request structure.",
+    "limits": "No live request, credentials or wire-equivalence guarantee."
+  },
+  "request-header-builder": {
+    "steps": "Add names and values; inspect duplicates.",
+    "example": "Accept: application/json",
+    "result": "Validated selected pairs.",
+    "limits": "Restricted headers, controls and known credential fields rejected."
+  },
+  "query-parameter-builder": {
+    "steps": "Add ordered pairs and select query or form encoding.",
+    "example": "q=example value",
+    "result": "Percent-encoded text.",
+    "limits": "No secret values, requests or universal server-decoding guarantee."
+  },
+  "authentication-configuration-inspector": {
+    "steps": "Choose a scheme and inspect guidance.",
+    "example": "Bearer placeholder",
+    "result": "Reference guidance.",
+    "limits": "No live tokens, acquisition or verification."
+  },
+  "soap-request-builder": {
+    "steps": "Choose version, namespace, action, operation and synthetic fields.",
+    "example": "Find; Name=Example",
+    "result": "Inert envelope and headers.",
+    "limits": "No WSDL, signing, sending or compatibility proof."
+  },
+  "curl-command-builder": {
+    "steps": "Choose profile and review request configuration.",
+    "example": "POSIX curl; example.test",
+    "result": "Review-only command text.",
+    "limits": "No execution, executable downloads, credentials or safety guarantee; Windows template only."
+  },
+  "powershell-rest-builder": {
+    "steps": "Choose 5.1 or 7.x and generate illustrative template.",
+    "example": "PowerShell 7.x; GET",
+    "result": "Fixed Invoke-RestMethod example.",
+    "limits": "No supplied endpoint/payload substitution, native verification or execution."
+  },
+  "webhook-payload-builder": {
+    "steps": "Enter fictional type, ID, UTC and JSON object.",
+    "example": "order.created; example-1",
+    "result": "Synthetic JSON.",
+    "limits": "No signing, live identifiers or delivery."
+  },
+  "api-response-viewer": {
+    "steps": "Enter response fields; optionally confirm preview.",
+    "example": "200; application/json",
+    "result": "Minimised report and optional non-exported preview.",
+    "limits": "No server verification; incomplete secret masking."
+  },
+  "api-response-comparison": {
+    "steps": "Enter two responses; compare status, headers and body.",
+    "example": "Two fictional items",
+    "result": "Selected differences without raw values.",
+    "limits": "Ordered arrays, exact bounded numbers; text positions not XML equivalence."
+  },
+  "http-status-troubleshooter": {
+    "steps": "Enter status and inspect guidance.",
+    "example": "429",
+    "result": "Meaning and possible checks.",
+    "limits": "No diagnosis, retry or provider guarantee."
+  },
+  "api-error-response-inspector": {
+    "steps": "Supply reported status and JSON error.",
+    "example": "400; fictional problem details",
+    "result": "Field types and body-status mismatch.",
+    "limits": "Details and identifiers withheld; no vendor guarantee."
+  },
+  "api-pagination-inspector": {
+    "steps": "Enter page/offset/limit, fictional cursor and restricted Link.",
+    "example": "page=1; rel=next",
+    "result": "Presence and relation metadata.",
+    "limits": "No URL/cursor disclosure, traversal or completeness inference."
+  },
+  "rate-limit-and-retry-inspector": {
+    "steps": "Enter status, Retry-After and explicit UTC if date.",
+    "example": "429; 60",
+    "result": "Reported delay or date difference.",
+    "limits": "No live rate measurement, retry schedule or retry-safety assurance."
+  },
+  "json-schema-validator": {
+    "steps": "Supply schema and instance; review outcome.",
+    "example": "Required integer id",
+    "result": "Supported-profile outcome.",
+    "limits": "No full conformance, refs, regex, combinators or ignored assertions."
+  },
+  "xml-schema-subset-checker": {
+    "steps": "Supply restricted XSD and XML instance.",
+    "example": "Order with integer Id and boolean Ready",
+    "result": "Supported-profile outcome.",
+    "limits": "No full XSD, DTD, external entities, imports or complex derivation."
+  },
+  "api-data-mapping-workbench": {
+    "steps": "Supply JSON and from/to path arrays.",
+    "example": "id → item.id",
+    "result": "Mapped JSON and missing references.",
+    "limits": "No expressions, execution or submission; review sensitive values."
+  },
+  "content-type-inspector": {
+    "steps": "Enter Content-Type, selected kind and local body.",
+    "example": "application/json; charset=utf-8",
+    "result": "Media and selected syntax observation.",
+    "limits": "No MIME sniffing or security guarantee."
+  },
+  "api-contract-comparison": {
+    "steps": "Supply two supported documents.",
+    "example": "200 versus 201 response key",
+    "result": "Observed metadata changes.",
+    "limits": "No definitive compatibility or breaking-change determination."
+  },
+  "openapi-viewer": {
+    "steps": "Supply JSON and page offset/size.",
+    "example": "GET /items",
+    "result": "Paged catalogue and selected ref markers.",
+    "limits": "No YAML, full validation, ref resolution or server access."
+  },
+  "api-authentication-reference": {
+    "steps": "Choose Basic, Bearer, API key or OAuth 2.0.",
+    "example": "Bearer",
+    "result": "Concepts and authorised checks.",
+    "limits": "No credential acquisition or verification."
+  },
+  "api-and-integration-tools-directory": {
+    "steps": "View publisher references and suitability warnings.",
+    "example": "curl, PowerShell, Chrome DevTools, Postman",
+    "result": "Static official references.",
+    "limits": "External tools may transmit data or change state; no endorsement."
+  },
+  "mock-api-response-generator": {
+    "steps": "Choose status, seed and count.",
+    "example": "200; seed 42; 3 items",
+    "result": "Synthetic response.",
+    "limits": "No mock server or external request."
+  },
+  "webhook-event-simulator": {
+    "steps": "Supply bounded fictional events and outcomes.",
+    "example": "Repeated example ID",
+    "result": "Duplicate/order/outcome observations.",
+    "limits": "No delivery, timer or receiver verification."
+  },
+  "api-troubleshooting-workbench": {
+    "steps": "Choose one of thirteen scenarios.",
+    "example": "Browser-only failure",
+    "result": "Observations, possible explanations and checks.",
+    "limits": "No live diagnosis or remediation."
+  },
+  "integration-investigation-manager": {
+    "steps": "Import evidence, add notes, select and review report.",
+    "example": "Fictional observation referencing api-1",
+    "result": "Minimised TXT/JSON and explicit transfer.",
+    "limits": "Private/unselected notes and raw evidence excluded; no original recovery."
+  }
+}});

@@ -187,3 +187,15 @@ GitHub Pages 12/12 and Cloudflare Pages 12/12 passed; none outstanding, no issue
 ### OT07 formal acceptance and closure — 5 December 2026
 
 Accepted production baseline v1.5.0-rc.1, application 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117. 1320/1320 combined candidate, automated live and owner checks, no reported issues. Prior accepted v1.4.0-rc.1 retained as rollback. All safeguards, limitations, accepted deferrals and independent assessment qualifications retained. See [formal closure](docs/release-closure-v1.5.0-rc.1.md). Next v1.6 API & Integration Workbench, separate scope approval required. No stable promotion.
+
+## v1.6.0-rc.1 — API & Integration Workbench (development only)
+
+OT01–OT03 accepted 5 December 2026. Added 26 local modes across request construction, response investigation, restricted schema/contract inspection, references and synthetic investigation; existing JWT Inspector reused. 173 utilities, ten categories, 238 help entries, 194 commands, 46 text and two structured routes, 101 advisories, 91 fixed cache assets. Shared ephemeral worker session, exact output review and minimised snapshot projection. No live API request, credential use, delivery, execution, full schema conformance or definitive compatibility claims. Windows command templates remain fictional pending native verification. Initial regression discrepancies corrected; exact-commit browser checks and governance/release review pending. No publication or production changes.
+
+Candidate checkpoint: exact application/test commit 6669b6cf47563f61165ca680ed02ffff401814d9 passed all seven workflows, 861/861 checks. Earlier snapshot-reference and numeric metadata defects corrected; capacity checks pass. OT04 pending; see readiness. Not published.
+
+### OT04 — 5 December 2026
+
+OT04 accepted 5 December 2026, 8/8: revised About; Terms, Conditions and Legal Notices; Privacy Notice; API governance and risk review; implemented scope, documented limitations and deferrals; technical verification and preservation of existing functionality; residual risks and independent assessment limitations understood and accepted; candidate accepted for publication preparation only. Preserve all existing functionality, privacy safeguards, maintenance fixes, approved governance arrangements, SQL simulator warnings, log analysis limitations and conditional extended capacity targets, Windows administration limitations, API integration limitations and accepted deferrals, and documented independent assessment limitations. No publication until explicit OT05, subject to final checks. No stable promotion, new expenditure or material scope change.
+
+All seven repeat CI workflows passed at 685f170b97e8e818b696f243302ad5117818978b. Frozen candidate unchanged. See [publication plan](docs/publication-plan-v1.6.0-rc.1.md). Final preflight and OT05 pending.

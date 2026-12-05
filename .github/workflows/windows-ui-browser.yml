@@ -1,7 +1,7 @@
 name: Windows workbench isolated browser checks
 on:
   push:
-    branches: ['development/windows-system-administration-v1.5']
+    branches: ['development/windows-system-administration-v1.5', 'development/v1.6-api-integration']
   workflow_dispatch:
 permissions:
   contents: read
