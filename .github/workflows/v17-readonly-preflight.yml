@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/v17-readonly-preflight.yml']
 permissions:
   contents: read
+  pages: read
 jobs:
   baseline:
     runs-on: ubuntu-latest
@@ -14,6 +15,14 @@ jobs:
       matrix:
         host: ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
     steps:
+      - name: Verify GitHub Pages deployment source
+        if: matrix.host == 'https://amateurfool.github.io/the-support-toolbox/'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/pages --jq '{status,source,build_type,html_url}' > /tmp/pages.json
+          cat /tmp/pages.json
+          python3 -c 'import json; x=json.load(open("/tmp/pages.json")); assert x["source"]["branch"]=="main" and x["source"]["path"]=="/" and x["build_type"]=="legacy"'
       - uses: actions/checkout@v4
         with:
           ref: 5296c58d9a3bcde692b2628cd78746b24cfac64d
