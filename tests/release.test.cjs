@@ -4,9 +4,9 @@ const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 test("release footer and both offline version constants agree with the strict worker marker",()=>{
  const worker=read("sw.js"),ui=read("assets/js/offline-ui.js"),html=read("index.html");
  const version=worker.match(/const VERSION="([^"]+)"/)[1];
- assert.equal(version,"1.7.0-rc.1");assert.equal(ui.match(/const VERSION="([^"]+)"/)[1],version);
- assert.ok(html.includes("Advanced Data Investigation Workbench Release Candidate v"+version+" ·"));
- assert.ok(worker.includes('"Advanced Data Investigation Workbench Release Candidate v"+VERSION+" ·"'));
+ assert.equal(version,"1.7.1-rc.1");assert.equal(ui.match(/const VERSION="([^"]+)"/)[1],version);
+ assert.ok(html.includes("Security, Accessibility and Quality Hardening Release Candidate v"+version+" ·"));
+ assert.ok(worker.includes('"Security, Accessibility and Quality Hardening Release Candidate v"+VERSION+" ·"'));
  assert.ok(html.includes("not an independently security-audited application"));
 });
 test("release keeps 105 local cache assets and relative PWA identity",()=>{
