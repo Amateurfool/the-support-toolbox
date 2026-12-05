@@ -16,7 +16,7 @@ Updated 5 December 2026: Security, Accessibility & Quality Hardening v1.7.1-rc.1
 | v1.6 | API & Integration Workbench | Complete — v1.6.0-rc.1, published, verified and accepted |
 | v1.7 | Advanced Data Investigation | Complete — v1.7.0-rc.1, published, verified and accepted |
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
-| v1.7.2 | The Lighter Side of Support | Next planned — humorous 404 enhancement, separate scope approval required |
+| v1.7.2 | The Lighter Side of Support | Development — OT01 accepted, candidate verification pending |
 | v1.8 | Support Case Workbench | Planned after v1.7.2 acceptance — separate scope approval required |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
@@ -110,3 +110,6 @@ Stage 10 accepted, stage 11 preparation completed subject to final preparation-h
 Owner explicitly accepted v1.7.1-rc.1 as the new production baseline. All five owner gates and twelve stages closed. Immutable application 33a1d9e49bb899648b283c42feaccf9f938c8f83, prior rollback 88b956b11a1a679a3fdf5e910ebf765116e5d102. Candidate 1,010/1,010, automated actual host 446/446 each, owner 12/12 each, combined 1,926/1,926 counted checks (not unique cases or independent certification; repeat CI, baseline preflight, readiness and superseded results excluded). Cloudflare final successful run 47547729393; descriptive verification client identification corrected HTTP 403 without production/configuration changes. Owner dashboard screenshot confirmed correct deployment; all owner checks passed, no outstanding items. See [release closure](release-closure-v1.7.1-rc.1.md). All earlier pending wording is historical and superseded. All approved governance, privacy, security, maintenance, safety, browser-first, hosting-specific and independent assessment limitations and prior workbench warnings/limits/deferrals retained. FD01 deferred. No stable promotion. v1.7.2 — The Lighter Side of Support is next planned enhancement before v1.8; separate scope and publication approval required. No new runtime change authorised.
 
 Proposed v1.7.2 scope: local collection of at least 50 light-hearted IT/technology jokes, random selection on each visit, another-joke control, approved branding/mascot, accessible responsive page and clear no-JS navigation. Preserve static architecture, exact CSP hash policy and all host safeguards; no data persistence or external resources. Version/cache coordination and both-host nested 404 verification required as applicable. Separate scope/implementation and publication approval; no work commenced.
+
+## v1.7.2 development checkpoint — 5 December 2026
+OT01 design accepted; development only. Coordinated v1.7.2-rc.1 version markers, full regression and candidate readiness in progress. [Development plan and evidence](lighter-side-of-support-v1.7.2.md). Accepted production and rollback remain v1.7.1-rc.1. OT02 final candidate acceptance and OT03 separate publication approval required; no stable promotion or v1.8 development.
