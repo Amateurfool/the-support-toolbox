@@ -68,7 +68,13 @@ function request(input){
   });
   if(query(pairs,"form").text!==bodyText)fail("NON_CANONICAL_FORM");
  }
- if(bodyKind==="xml")fail("XML_BODY_PROFILE_PENDING");
+ if(bodyKind==="xml"){
+  const xml=typeof module!=="undefined"&&module.exports?require("./api-xml.js"):root.toolboxApiXML;
+  if(!xml)fail("XML_ENGINE_UNAVAILABLE");
+  const tree=xml.parseXML(bodyText,{maxBytes:limits.bodyBytes});
+  function inspect(node){if(secret(node.local)||node.attributes.some(a=>secret(a.local)))fail("POTENTIAL_SECRET_FIELD");for(const child of node.children)inspect(child)}
+  inspect(tree);
+ }
  const warnings=["Local preview only; no request sent.","All methods can have effects if executed elsewhere.","Use synthetic or authorised non-sensitive data; secret detection is incomplete."];
  if(h.duplicates.length)warnings.push("Duplicate header names retained; wire equivalence not established.");
  if(auth.mode!=="none")warnings.push("Authentication is reference-only; no credential header generated.");
