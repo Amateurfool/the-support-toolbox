@@ -75,3 +75,12 @@ test("system accessibility modes use explicit media queries and retain focus out
   assert.match(css,/@media \(forced-colors: active\)/);
   assert.match(css,/:focus-visible/);
 });
+
+test("Windows test preview uses the one authoritative production registry",()=>{
+ const vm=require("node:vm"),ctx={window:{}};
+ vm.runInNewContext(read("assets/js/tools.js"),ctx);
+ assert.equal(ctx.window.toolboxRegistry.filter(t=>t.windowsMode).length,27);
+ assert.match(read("tests/windows-preview.html"),/src="assets\/js\/tools\.js"/);
+ assert.match(read("tests/windows-preview.js"),/toolboxRegistry\.filter\(t=>t\.windowsMode\)/);
+ assert.equal(fs.existsSync(path.join(__dirname,"..","assets/js/windows-modes.js")),false);
+});

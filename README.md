@@ -8,16 +8,18 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
+**Development branch only: v1.7.1-rc.1 — Security, Accessibility and Quality Hardening.** OT01 accepted, Cloudflare selected as canonical; candidate verification pending. No publication or stable promotion authorised. See [development plan](docs/quality-hardening-v1.7.1.md) and [security design](docs/quality-hardening-security-design-v1.7.1.md).
+
 **Current deployed and accepted production baseline: v1.7.0-rc.1 — Advanced Data Investigation Workbench.** Published, verified and formally accepted 5 December 2026. OT01–OT07 and all 14 development stages complete. 980/980 candidate, 419/419 automated live checks per host, 24/24 owner checks; 1,842/1,842 combined. Rollback v1.6.0-rc.1. Prerelease status retained; no stable promotion. See [release closure](docs/release-closure-v1.7.0-rc.1.md) and [publication record](docs/publication-plan-v1.7.0-rc.1.md).
 
 **Previous accepted release and rollback: v1.6.0-rc.1 — API & Integration Workbench.** Published, verified and formally accepted 5 December 2026; OT01–OT07 complete. 861/861 candidate checks, 354/354 automated live checks per host and 12/12 owner checks per host, 1,593/1,593 combined. Rollback: v1.5.0-rc.1. Prerelease status retained; no stable promotion. See [release closure](docs/release-closure-v1.6.0-rc.1.md), [release readiness](docs/release-readiness-v1.6.0-rc.1.md), [publication and verification](docs/publication-plan-v1.6.0-rc.1.md), [API guide](docs/api-guide.md) and [governance review](docs/api-governance-review-v1.6.md).
 
 **v1.5.0-rc.1 — Windows & System Administration Workbench** published 5 December 2026 and automated live verification passed on both hosts. Owner production browser verification passed 24/24 and formal acceptance and closure completed under OT07 on 5 December 2026. Historical accepted production baseline v1.5.0-rc.1; its previous rollback: [v1.4.0-rc.1](docs/release-closure-v1.4.0-rc.1.md). See [release closure](docs/release-closure-v1.5.0-rc.1.md), [release readiness](docs/release-readiness-v1.5.0-rc.1.md), [roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [Windows safety standard](docs/windows-safe-operation-standard.md). Separate stable release decision and independent assessments remain outstanding.
 
-- [GitHub Pages](https://amateurfool.github.io/the-support-toolbox/)
-- [Cloudflare Pages](https://the-support-toolbox.pages.dev/)
+- [Cloudflare Pages — canonical website](https://the-support-toolbox.pages.dev/)
+- [GitHub Pages — supported mirror](https://amateurfool.github.io/the-support-toolbox/)
 
-**Release:** [v1.6.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.6.0-rc.1). 26 additional modes, 173 utilities, ten categories, 238 help entries, 194 quick commands, 46 reviewed text and two structured routes, 101 advisories and 91 fixed cache assets. Owner live browser verification passed 12/12 on each host, no outstanding checks or reported issues; formally accepted and closed under OT07. v1.7 Advanced Data Investigation is next, subject to separate scope approval.
+**Accepted release:** [v1.7.0-rc.1 on GitHub](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.7.0-rc.1). 200 utilities, ten categories, 265 help entries, 221 quick commands, 49 reviewed text and two structured routes, 128 advisories and 105 fixed cache assets. See the release closure above.
 
 ## What is included
 
@@ -34,7 +36,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 | Calculators | [Calculators guide](docs/calculators-guide.md) |
 | Security & Privacy | [Security guide](docs/security-guide.md) |
 
-Find utilities by search, category or Quick launch (194 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 46 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 173 utility guides, 25 topics and 40 glossary entries (238 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
+Find utilities by search, category or Quick launch (221 commands). Pin tools, order favourites, maintain personal collections and optionally record recent tools. The Connected Workbench offers 49 explicitly confirmed text routes and two structured simulator transfers; it does not run destination tools automatically. The integrated Help Centre has 200 utility guides, 25 topics and 40 glossary entries (265 total). Contextual help, dark/light themes, session-only focus/layout controls and optional discard confirmation are available.
 
 ## Getting started
 
@@ -47,7 +49,7 @@ To self-host or develop, serve the repository root via a static web server (for 
 
 ## Offline operation
 
-A complete, versioned snapshot of 91 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
+A complete, versioned snapshot of 105 application assets can be cached. Offline access is off by default; enable it explicitly in Settings, wait for readiness and reload as instructed. Once a complete snapshot controls the page, disconnect and use the cached application. Optional PWA installation depends on the browser. Initial caching and update checks require internet access; finish work and close all Toolbox tabs and installed windows to activate a waiting update. Unsaved utility work is not recovered after reload. Browser storage can be evicted. See [offline guide](docs/offline-guide.md), including recovery and the Cloudflare redirect fix.
 
 ## Privacy, safety and limitations
 

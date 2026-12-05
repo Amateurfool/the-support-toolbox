@@ -14,9 +14,9 @@ const probe=String.raw`(async()=>{
  result.same=await blocked(()=>fetch("/test-sink?same"));
  result.cross=await blocked(()=>fetch(window.__other+"/test-sink?cross"));
  result.xhr=await new Promise(resolve=>{try{const x=new XMLHttpRequest();x.open("GET","/test-sink?xhr");x.onload=()=>resolve(false);x.onerror=()=>resolve(true);x.send()}catch{resolve(true)}});
- result.beacon=!navigator.sendBeacon("/test-sink?beacon","fictional");
- const node=document.createElement("div");document.body.append(node);node.style.color="rgb(1, 2, 3)";result.cssom=getComputedStyle(node).color==="rgb(1, 2, 3)";
- node.setAttribute("style","color:rgb(4, 5, 6)");result.attribute=getComputedStyle(node).color!=="rgb(4, 5, 6)";
+ navigator.sendBeacon("/test-sink?beacon","fictional"); // Return value reports queuing, not network delivery; recorder and violation events verify blocking.
+ const node=document.createElement("div");document.body.append(node);node.style.width="17px";result.cssom=getComputedStyle(node).width==="17px";
+ node.setAttribute("style","width:19px");result.attribute=getComputedStyle(node).width!=="19px";
  const script=document.createElement("script");script.textContent="window.__inlineExecuted=true";document.head.append(script);result.inline=!window.__inlineExecuted;
  const img=document.createElement("img");img.src=window.__other+"/test-sink?img";document.body.append(img);
  const script2=document.createElement("script");script2.src=window.__other+"/test-sink?script";document.head.append(script2);
@@ -49,7 +49,7 @@ async function main(){
   const context=await browser.newContext({reducedMotion:"reduce",forcedColors:"active",acceptDownloads:true});
   try{
    const page=await context.newPage();
-   await check(label+" request recorder positive control",async()=>{await page.goto(origin+"/test-unprotected");const before=hits.length;await page.evaluate(()=>fetch("/test-sink?control"));assert.equal(hits.length,before+1);});
+   await check(label+" request recorder positive control",async()=>{await page.goto(origin+"/test-unprotected");const before=hits.length;await page.evaluate(async()=>{await fetch("/test-sink?control");navigator.sendBeacon("/test-sink?beacon-control","fictional")});for(let i=0;i<30&&hits.length<before+2;i++)await page.waitForTimeout(100);assert.equal(hits.length,before+2);assert.ok(hits.includes("?beacon-control"));});
    await check(label+" local application, canonical metadata, focus, theme and download",async()=>{
     await page.goto(origin+scope);assert.equal(await page.locator("html").getAttribute("lang"),"en-GB");
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://the-support-toolbox.pages.dev/");
@@ -64,11 +64,11 @@ async function main(){
    await check(label+" local documents, strict CSP and negative network controls",async()=>{
     for(const sub of ["about/","legal/"]){await page.goto(origin+scope+sub);assert.ok(await page.locator("h1").isVisible());assert.equal(await page.locator("html").getAttribute("data-theme"),"light");}
     await page.goto(origin+scope);const before=hits.length;
-    await page.evaluate(({cross,src})=>{window.__other=cross;const s=document.createElement("script");s.src=src;document.head.append(s)},{cross:otherOrigin,src:origin+scope+"test-probe.js"});
+    await page.evaluate(({cross,src})=>{window.__other=cross;window.__violations=[];document.addEventListener("securitypolicyviolation",e=>window.__violations.push({directive:e.effectiveDirective,uri:e.blockedURI}));const s=document.createElement("script");s.src=src;document.head.append(s)},{cross:otherOrigin,src:origin+scope+"test-probe.js"});
     await page.waitForFunction(()=>!!window.__probe);
     const result=await page.evaluate(()=>window.__probe);
-    assert.deepEqual(result,{eval:true,same:true,cross:true,xhr:true,beacon:true,cssom:true,attribute:true,inline:true});
-    await page.waitForTimeout(400);assert.equal(hits.length,before);
+    assert.deepEqual(result,{eval:true,same:true,cross:true,xhr:true,cssom:true,attribute:true,inline:true});
+    await page.waitForFunction(()=>window.__violations.some(v=>v.directive==="connect-src"&&v.uri.includes("?beacon")));await page.waitForTimeout(400);assert.equal(hits.length,before);
    });
    await check(label+" dedicated worker response policy",async()=>{
     const before=hits.length;const denied=await page.evaluate(src=>new Promise((resolve,reject)=>{const w=new Worker(src);w.onmessage=e=>{w.terminate();resolve(e.data)};w.onerror=reject}),origin+scope+"test-worker.js");
