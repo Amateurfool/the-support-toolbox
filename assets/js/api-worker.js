@@ -33,6 +33,7 @@ function makeSession(){
   for(const k of keys)if(m.own(a,k))out[k]=textKeys.includes(k)?text(a[k]):a[k];
   return out;
  }
+ function config(value){if(typeof value!=="string")return value;parseJSON(value,{maxBytes:65536,maxNodes:2000});try{return JSON.parse(value.replace(/^\ufeff/,""))}catch{fail("INVALID_CONFIG")}}
  const requestArgs=a=>materialize(a,["method","url","queryPairs","headerPairs","bodyKind","bodyText","authPlaceholder"],["bodyText"]);
  const responseArgs=a=>materialize(a,["status","headers","bodyKind","bodyText","origin","reportedTiming"],["bodyText"]);
  async function dispatch(message){
@@ -61,13 +62,13 @@ function makeSession(){
     case "xsd":fields(a,["schema","instance"]);payload=x.checkXSD(text(a.schema),text(a.instance));break;
     case "openapi":payload=o.catalogue(materialize(a,["text","offset","pageSize"],["text"]));break;
     case "contract":payload=o.compare(materialize(a,["a","b"],["a","b"]));break;
-    case "mapping":payload=o.mapping(materialize(a,["source","mappings"],["source"]));break;
+    case "mapping":{const z=materialize(a,["source","mappings"],["source"]);z.mappings=config(z.mappings);payload=o.mapping(z);break}
     case "http-status":fields(a,["code"]);payload=f.httpStatus(a.code);break;
     case "auth-reference":fields(a,["id"]);payload=f.authenticationReference(a.id);break;
     case "directory":fields(a,[]);payload=f.toolsDirectory();break;
     case "webhook":payload=y.webhook(materialize(a,["eventType","id","timestamp","payload"],["payload"]));break;
     case "mock":payload=y.mock(a);break;
-    case "simulate":payload=y.simulate(a);break;
+    case "simulate":fields(a,["events"]);payload=y.simulate({events:config(a.events)});break;
     case "workflow":fields(a,["id"]);payload=i.workflow(a.id);break;
     case "scenario-list":fields(a,[]);payload=i.scenarioList();break;
     case "notes":fields(a,[]);payload=investigation.list(active());break;
@@ -76,7 +77,9 @@ function makeSession(){
     case "note-remove":fields(a,["id"]);payload=investigation.remove(a.id,active());revision++;break;
     case "prepare-report":fields(a,["selected"]);payload=investigation.prepare(active(),a.selected);break;
     case "restore":{
-     fields(a,["text"]);const restored=investigation.restore(a.text,active());restoredSources=restored.restoredSources;
+     fields(a,["text","blob"]);if(m.own(a,"text")===m.own(a,"blob"))fail("SELECT_ONE_SNAPSHOT");
+     let snapshotText=a.text;if(m.own(a,"blob")){if(!(a.blob instanceof Blob)||a.blob.size>limits.reportBytes)fail("SNAPSHOT_LIMIT");snapshotText=decode(new Uint8Array(await a.blob.arrayBuffer()),limits.reportBytes)}
+     const restored=investigation.restore(snapshotText,active());restoredSources=restored.restoredSources;
      next=Math.max(next,investigation.restoredMax()+1);revision++;payload={...restored,summary:summary()};break;
     }
     case "import":{
