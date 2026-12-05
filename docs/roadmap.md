@@ -17,7 +17,7 @@ Updated 5 December 2026: The Lighter Side of Support v1.7.2-rc.1 published, veri
 | v1.7 | Advanced Data Investigation | Complete — v1.7.0-rc.1, published, verified and accepted |
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
-| v1.8 | Support Case Workbench | Stage 1 direction proposed — OT01 owner decision required; development branch only |
+| v1.8 | Support Case Workbench | Stage 1 closed — OT02 detailed scope decision required; development branch only |
 | v1.9 | Reserved | Unallocated |
 | v2.0 | Integrated Support Environment | Planned |
 
@@ -123,3 +123,6 @@ OT05 formally accepted 5 December 2026; all twelve stages closed, 1,932/1,932 co
 
 ## v1.8 commencement — 5 December 2026
 Owner authorised commencement of planning and development until a specific owner decision, no publication. Stage 1 direction proposed on `development/v1.8-support-case`, base 6c0965e3be43552ad7ecbe3e07d39a8701f4c362. [Direction and OT01 decision](support-case-workbench-v1.8.md). OT01 initial direction, OT02 detailed scope freeze and OT03 architecture/implementation approval remain required. No runtime changes, merge, release or production deployment. v1.7.2-rc.1 remains accepted production and rollback baseline for v1.8; FD01 deferred and all prior requirements preserved. Earlier not-started language is historical.
+
+## v1.8 OT01 acceptance and Stage 2 scope — 5 December 2026
+OT01 explicitly accepted 8/8 including hybrid temporary-default/opt-in persistent local workspace and mandatory OT03P. Stage 1 closed. [Detailed scope proposal](support-case-scope-v1.8.md) prepared: one new registered utility, twelve views, My Cases dashboard, twelve guided scenarios, nine proposed text routes, bounded capacity and retention contracts. OT02 required before Stage 3; OT03 and OT03P separate mandatory implementation gates. No application code, merge, tag, release or deployment. Accepted production v1.7.2-rc.1 unchanged; all safeguards/limitations and FD01 preserved. Earlier OT01 pending wording superseded.
