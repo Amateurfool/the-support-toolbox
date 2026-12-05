@@ -87,3 +87,15 @@ test("API worker validates revisions and transactional evidence import",async()=
  const reset=await send("reset",{},3);assert.equal(reset.revision,4);assert.equal(reset.payload.sources.length,0);
  assert.equal((await send("fetch",{},4)).payload.code,"UNSUPPORTED_OPERATION");
 });
+
+test("API worker initial source envelope and one-over rejection preserve evidence",async()=>{
+ const {makeSession}=require("../assets/js/api-worker.js"),s=makeSession();let seq=0,rev=0;
+ const send=async(op,args={})=>{const r=await s.dispatch({v:1,generation:1,requestId:++seq,expectedRevision:rev,op,args});rev=r.revision;return r};
+ await send("init");const text="x".repeat(2097152);
+ for(let n=1;n<=4;n++){const r=await send("import",{kind:"manual",origin:"synthetic",text});assert.equal(r.type,"result");assert.equal(r.payload.totalBytes,n*2097152)}
+ const excess=await send("import",{kind:"manual",origin:"synthetic",text:"x"});assert.equal(excess.payload.code,"TOTAL_LIMIT");assert.equal(excess.revision,4);
+ assert.equal((await send("status")).payload.totalBytes,8388608);
+ await send("reset");assert.equal((await send("import",{kind:"manual",origin:"synthetic",blob:new Blob([text+"x"])})).payload.code,"BLOB_LIMIT");
+ for(let n=0;n<8;n++)assert.equal((await send("import",{kind:"json",origin:"synthetic",text:"{}"})).type,"result");
+ assert.equal((await send("import",{kind:"json",origin:"synthetic",text:"{}"})).payload.code,"UNSUPPORTED_OR_SOURCE_LIMIT");assert.equal((await send("status")).payload.sources.length,8);
+});
