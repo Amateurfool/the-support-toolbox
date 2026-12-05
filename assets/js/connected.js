@@ -1,6 +1,7 @@
 "use strict";
 (function(root){
 const routes=Object.freeze({
+ "data-investigation-workbench":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"],
  "integration-investigation-manager":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"],
  "windows-investigation-manager":["data-redaction-tool","incident-report-builder","escalation-and-handover-builder"],
  "log-investigation-manager":["log-redaction-workbench","incident-report-builder","escalation-and-handover-builder"],

@@ -79,3 +79,16 @@ No change to adopted provider assessments or operational arrangements. Independe
 | Unintended egress/persistence or cache regression | Fixed same-origin application assets only, no new storage schema/provider; exact-commit regression, dual-path browser and offline checks required. |
 
 Existing governance arrangements and independent assessment limitations retained. Internal controls are not legal or security certification. Unresolved mandatory conditions block publication. OT04 and OT05 remain mandatory.
+
+## v1.7 Advanced Data Investigation development risks
+
+| Risk | Control / residual limitation |
+|---|---|
+| Unauthorised evidence disclosure | Temporary local worker, explicit review before copy/download/report transfer, private and raw data excluded by default; outputs may still contain sensitive data. |
+| Misleading or destructive operations | Exact typed comparison, duplicate-key ambiguity, bounded validation, preview and revision-bound commit to derived datasets only; not source-system verification. |
+| Malicious archives or excessive resources | Restricted ZIP/XML profiles, byte/ratio/row/cell bounds, worker watchdog and termination; no macro/formula execution; no full vendor compatibility or guarantee against exhaustion. |
+| Spreadsheet export formula injection | Safer CSV profile prefixes formula-like text, faithful option carries warning; neither guarantees safety in all downstream consumers. |
+| Overreliance on report or snapshot | Selected summaries, explicit limitations, no reconstruction of source evidence, unresolved references; not forensic provenance or proof of authenticity. |
+| Offline or retained functionality regression | Fixed 105-asset allowlist, existing consent, local dual-path browser regression and prior-cache failure/retry checks; live and real-device verification separate. |
+
+DuckDB formally deferred FD01; no runtime dependency or new provider. No departure from browser-first/security requirements without explicit prior owner approval. Existing independent assessment limitations and publication gates remain binding.

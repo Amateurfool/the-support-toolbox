@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.6.0-rc.1";
+const VERSION="1.7.0-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const CACHE=PREFIX+VERSION;
@@ -94,7 +94,21 @@ const ASSETS=Object.freeze([
   "assets/js/api-simulation.js",
   "assets/js/api-investigation.js",
   "assets/js/api-worker.js",
-  "assets/js/api-ui.js"
+  "assets/js/api-ui.js",
+  "assets/js/investigation-data-model.js",
+  "assets/js/investigation-data-parser.js",
+  "assets/js/investigation-data-session.js",
+  "assets/js/investigation-data-explore.js",
+  "assets/js/investigation-data-compare.js",
+  "assets/js/investigation-data-quality.js",
+  "assets/js/investigation-data-file.js",
+  "assets/js/investigation-data-transform.js",
+  "assets/js/investigation-data-zip.js",
+  "assets/js/investigation-data-spreadsheet.js",
+  "assets/js/investigation-data-evidence.js",
+  "assets/js/investigation-data-export.js",
+  "assets/js/investigation-data-worker.js",
+  "assets/js/investigation-data-ui.js"
 ]);
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
 const homeURL=new URL("index.html",SCOPE).href;
@@ -131,7 +145,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("API & Integration Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Advanced Data Investigation Workbench Release Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="CACHE_STORAGE";
    await cache.put(url,response);
   }
