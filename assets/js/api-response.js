@@ -38,6 +38,22 @@ function response(input){
 function summary(input){
  const a=response(input);return {status:a.status,origin:a.origin,headerNames:Object.keys(a.h.selected),headerCounts:Object.fromEntries(Object.entries(a.h.selected).map(([k,v])=>[k,v.length])),headerPresence:a.h.presence,sensitiveHeaderCount:a.h.sensitiveHeaderCount,otherHeaderCount:a.h.otherHeaderCount,bodyKind:a.bodyKind,bodyBytes:a.size,jsonRoot:a.json?.kind||null,reportedTiming:a.reportedTiming,limitations:["Imported or user-reported evidence; no live server verification.","Header values and payload excluded from summary; XML syntax not assessed by this view."]};
 }
+function view(input,reveal=false){
+ const a=response(input),report=summary(input);
+ if(typeof reveal!=="boolean")fail("INVALID_PREVIEW_CHOICE");
+ if(!reveal)return {report,preview:null};
+ function mask(n){
+  if(n.kind==="object"){const out=Object.create(null);for(const k of Object.keys(n.value)){out[k]=r.secret(k)?{kind:"string",value:"[redacted]"}:mask(n.value[k])}return {kind:"object",value:out}}
+  if(n.kind==="array")return {kind:"array",value:n.value.map(mask)};
+  return n;
+ }
+ const body=a.json?m.stringify(mask(a.json)):a.bodyText;
+ const bodyPreview=body.length>limits.fieldUnits?body.slice(0,limits.fieldUnits):body;
+ const headerPreview=Object.entries(a.h.selected).map(([name,values])=>({name,values:values.map(v=>v.length>512?v.slice(0,512)+" [preview truncated]":v)}));
+ const preview={body:bodyPreview,bodyTruncated:body.length>bodyPreview.length,headers:headerPreview,limitations:["Explicit local preview only. Known sensitive JSON field values masked heuristically; text and XML may still expose secrets. Preview is not included in the report."]};
+ if(new TextEncoder().encode(JSON.stringify(preview)).length>limits.pageBytes)fail("PREVIEW_OUTPUT_LIMIT");
+ return {report,preview};
+}
 function compare(aInput,bInput){
  const a=response(aInput),b=response(bInput);let count=0;const differences=[];
  const add=(path,kind)=>{if(++count>limits.differences)fail("DIFFERENCE_LIMIT");differences.push({path,kind})};
@@ -120,6 +136,6 @@ function contentType(input){
  const expected=media==="application/json"||media.endsWith("+json")?"json":media==="application/xml"||media==="text/xml"||media.endsWith("+xml")?"xml":media.startsWith("text/")?"text":null;
  return {media,parameterNames:Object.keys(params),charset:params.charset||null,declaredBodyKind:input.bodyKind,expectedBodyKind:expected,consistent:expected===null?null:expected===input.bodyKind,syntax,limitations:["Declared media type and selected syntax only; no MIME sniffing or security guarantee."]};
 }
-const api=Object.freeze({responseHeaders,statusValue,response,summary,compare,errorInspector,pagination,retry,contentType});
+const api=Object.freeze({responseHeaders,statusValue,response,summary,view,compare,errorInspector,pagination,retry,contentType});
 if(node)module.exports=api;else root.toolboxApiResponse=api;
 })(typeof self!=="undefined"?self:globalThis);
