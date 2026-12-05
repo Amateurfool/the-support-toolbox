@@ -25,3 +25,6 @@ Exact application/test candidate `b9168e571b3172a9f1d452a047d0c1dd4edc181f`. Fou
 
 ## OT02 accepted — 5 December 2026
 Owner explicitly accepted the frozen v1.7.2-rc.1 candidate, approved 404 design, humour, accessibility and security, and 1,016/1,016 counted verification checks. Stage 08 complete. Stage 09 publication preparation only authorised. [Publication plan](publication-plan-v1.7.2-rc.1.md) prepared, separate OT03 required. All accepted safeguards, governance, maintenance, limitations and deferrals retained. FD01 deferred. No production publication, stable promotion or v1.8 authorised.
+
+## OT05 formal acceptance and closure — 5 December 2026
+OT05 formally accepted 5 December 2026; all twelve stages closed, 1,932/1,932 counted checks. v1.7.2-rc.1 is the accepted production baseline; v1.7.1-rc.1 is previous accepted rollback. All safeguards, governance, limitations and deferrals retained; FD01 DuckDB deferred. No stable promotion or v1.8 development authorised. See [release closure](release-closure-v1.7.2-rc.1.md) for publication, actual-host and owner verification evidence. All earlier pending wording is historical and superseded. Closure is documentation-only; immutable tag remains unchanged.
