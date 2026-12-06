@@ -161,3 +161,8 @@ Owner formally accepted and closed the v1.9.2 documentary security audit, retain
 ## OT08 — v1.9.3 privacy, legal and compliance audit — 6 December 2026
 
 All 68 accepted records (FD01 and DA-002–068) retained with original statuses, reasons and approval boundaries. [Audit](v1.9.3-privacy-legal-compliance-audit.md) identifies no additional optional product addition requiring a new record. Complaints handling and other applicable legal/operational obligations are corrective assurance actions in AF-048–054, not optional deferred feature scope. DA-020/021/022/023/025/028 and DA-065–068 unchanged; no scanner/dependency acquisition, key recovery, encrypted package, inactivity lock or new transfer authority. FD01 DuckDB remains deferred. No dispositions approved.
+
+
+## OT09 — Owner acceptance of working register — 6 December 2026
+
+Owner formally accepted and closed the v1.9.3 documentary audit and retained all 68 entries (FD01 and DA-002–068) for appropriate investigation, verification and formal disposition. All original decisions, reasons, exclusions, limitations, candidates and statuses remain unchanged. AF-048 remains a high-priority statutory corrective requirement, not an optional deferred addition; no applicable legal obligation waived. No individual addition or disposition, tooling acquisition, corrective application implementation, publication, stable promotion or v2.0 development authorised. All previously approved governance, security and privacy safeguards remain binding. FD01 DuckDB remains deferred. See [audit closure](v1.9.3-privacy-legal-compliance-audit.md).
