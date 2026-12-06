@@ -1,6 +1,6 @@
 # Development Roadmap v1.7
 
-Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1 and closed AF-048. v1.9.0–v1.9.4 closed (5/10); OT16 accepted v1.9.4 evidence-limited accessibility/usability review; v1.9.5 awaits separate OT17 authority. v2.0 planned only.
+Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1 and closed AF-048. v1.9.0–v1.9.4 closed (5/10); OT16 accepted v1.9.4 evidence-limited accessibility/usability review; v1.9.5 commenced under OT17; first functional probes recorded. v2.0 planned only.
 
 ## Current production baseline
 **Privacy Compliance Correction v1.8.1-rc.1 — published, verified and formally accepted 6 December 2026 under OT14.** Published merge/tag `b9df7e80372001a327d4990cbba183cc713f8010`. Previous accepted rollback v1.8.0-rc.1 `6ba1313958f13e309fe976d330e2968163cff96b`; historical v1.7.2-rc.1 retained. [Release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md). No stable promotion or independent certification.
@@ -19,7 +19,7 @@ Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
 | v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
 | v1.8.1 | Privacy Compliance Correction | Complete — accepted under OT14 |
-| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 5/10 stages closed; v1.9.5 awaiting OT17 |
+| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 5/10 stages closed; v1.9.5 in progress under OT17 |
 | v2.0 | Integrated Support Environment | Planned; pending formal v1.9 completion |
 
 ## Future maintenance requirements
@@ -369,3 +369,8 @@ Owner separately authorised review, design, documentation and non-destructive ve
 
 ## OT16 — v1.9.4 formal closure
 6 December 2026: owner accepted and closed [Accessibility & Usability Review](v1.9.4-accessibility-usability-review.md) at documented evidence level, retaining source screening, verified archive, reconstructed browser tests, identified findings and outstanding actual-origin, dynamic, assistive-technology, real-device, wider-browser and independent WCAG assessment limitations. 57 AF and 68 DA retained; AF-055–057 open, AF-048 closed under OT14, FD01 deferred. All binding safeguards and prior dispositions retained. Accepted production v1.8.1-rc.1 and rollback v1.8.0-rc.1 unchanged. Five of ten stages closed; separate OT17 commencement authority required for v1.9.5 Functional Accuracy & Reliability. No correction, publication, stable promotion or v2.0 development authorised. Historical in-progress statuses superseded.
+
+
+## OT17 — v1.9.5 Functional Accuracy & Reliability commencement
+
+6 December 2026: owner authorised assessment and testing. [First checkpoint](v1.9.5-functional-accuracy-reliability.md): exact baseline calculator module verified by Git blob hash, 35 fresh independent Node probes, 32 matched and three extreme-value underflow discrepancies (provisional AF-058 Low). 58 AF and 68 DA retained, prior dispositions unchanged, FD01 deferred. Full archive not available in this session; fresh whole-suite and actual-origin tests outstanding. Production v1.8.1-rc.1 and rollback v1.8.0-rc.1 unchanged. Five of ten stages closed, review in progress; no implementation, publication, stable promotion or v2.0 authorised. Separate closure decision required; historical pending authority wording superseded.
