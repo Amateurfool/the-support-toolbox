@@ -240,3 +240,17 @@ Owner expressly accepted and closed the documentary [Workflow & Integration Revi
 | v1.9.3–v1.9.9 | Not started — separate programme gates retained |
 
 Accepted production v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged. Documentation-only planning branch. No corrective implementation, production publication, stable release promotion or v2.0 development authorised. Next gate: separate owner commencement authority for v1.9.2; OT05 is not that authority.
+
+
+## OT06 — v1.9.2 Security Audit & Hardening commencement and documentary checkpoint — 6 December 2026
+
+Owner explicitly authorised security review, non-destructive verification and documentation following OT05. [Security audit and hardening review](v1.9.2-security-audit-hardening.md) completed within available documentary evidence: 102/102 application JS modules lexically screened at immutable v1.8 application SHA, 12 tracked CI workflows inspected, targeted security-critical source, four document policies, worker/cache controls, prior release and actual-host job logs examined. Coverage is not an exhaustive semantic or behavioural security test. Re-read historic 639/639 post-merge Node log, both 6/6-job final host runs, case and hardening logs, actual header rows showing host differences. No fresh runtime or independent test results claimed. Direct local clone/HTTP verification blocked by DNS; complete history secret/CVE scan, private provider/account configuration and independent assessment outstanding. Four provisional findings AF-044–047 and one future candidate DA-068 appended: 47 central findings and 68 deferred records. Retain all prior findings, deferrals, governance and limitations; no severity downgrade or implementation authority. FD01 DuckDB remains deferred. Existing high risk families retained, no new critical/high vulnerability established; no assurance of absence.
+
+| Stage | Status |
+|---|---|
+| v1.9.0 | Formally accepted and closed — OT03 |
+| v1.9.1 | Formally accepted and closed — OT05 |
+| v1.9.2 | Documentary review checkpoint ready for explicit owner decision; not formally closed |
+| v1.9.3–v1.9.9 | Not commenced or authorised |
+
+Specific owner decision: accept documentary security assessment and limitations for formal stage closure with residual verification and separate corrective gates retained, or require further owner-only/private independent security evidence before closure. Subsequent v1.9.3 needs distinct explicit commencement authority. No application correction, production publication, tag/release, stable promotion, new tooling/dependency or provider changes, or v2.0 development authorised. Accepted production v1.8.0-rc.1 and rollback v1.7.2-rc.1 retained; documentation-only planning branch. Earlier v1.9.2 not-started wording superseded.
