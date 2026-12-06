@@ -283,3 +283,19 @@ Owner expressly authorised comprehensive privacy/legal/compliance review, non-de
 | v1.9.4–v1.9.9 | Not commenced or authorised |
 
 Specific owner decision: accept documentary audit with limitations and all open corrective/assurance obligations retained, or require additional owner-only/professional evidence before closure. Separately decide prompt complaints-procedure corrective authority; no statutory obligation waived. v1.9.4 requires separate commencement. Production v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged. Documentation-only planning branch; no corrective application implementation, production publication, account changes, stable promotion or v2.0. Earlier v1.9.3 not-started wording superseded.
+
+
+## OT09 — v1.9.3 formally accepted and closed — 6 December 2026
+
+Owner expressly accepted and closed [Privacy, Legal & Compliance Audit](v1.9.3-privacy-legal-compliance-audit.md), including documentary assessments of data processing, storage and consent, encrypted case storage, notices, providers and international transfers, ICO fee, governance, licensing and attribution, both registers and corrective priorities. Retain all 54 [Audit Findings Register](audit-findings-register-v1.9.md) entries and 68 [Deferred Additions Register](deferred-additions-register-v1.9.md) entries for investigation, verification and formal disposition. Accepted evidence limitations (fresh dynamic privacy testing, private provider/account verification, international transfer registry verification, independent professional legal/compliance and independent copyright/provenance assessment) remain outstanding assurance requirements. AF-048 remains open, High priority, a statutory complaints-handling requirement requiring prompt separate corrective authorisation; acceptance waives no applicable legal obligation. All previously approved binding requirements, governance, security controls, privacy safeguards, accepted limitations and deferrals retained; FD01 DuckDB deferred. OT08 awaiting-decision wording superseded.
+
+| Stage | Status |
+|---|---|
+| v1.9.0 Comprehensive Development Review | Formally accepted and closed — OT03 |
+| v1.9.1 Workflow & Integration Review | Formally accepted and closed — OT05 |
+| v1.9.2 Security Audit & Hardening | Formally accepted and closed — OT07 |
+| v1.9.3 Privacy, Legal & Compliance Audit | Formally accepted and closed — OT09 |
+| v1.9.4 Accessibility & Usability Review | Not started — separate explicit owner commencement authority required |
+| v1.9.5–v1.9.9 | Not started — separate programme gates retained |
+
+Production v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged. Documentation-only planning branch. No corrective application implementation, production publication, stable promotion or v2.0 development authorised. Next gates: prompt separate AF-048 corrective authority and distinct owner commencement authority for v1.9.4. Neither is granted by OT09.
