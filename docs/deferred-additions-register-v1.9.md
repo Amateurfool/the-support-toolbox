@@ -156,3 +156,8 @@ All 67 accepted records retained. [Security audit](v1.9.2-security-audit-hardeni
 ## OT07 — Owner acceptance of working register
 
 Owner formally accepted and closed the v1.9.2 documentary security audit, retaining all 68 records (FD01 and DA-002–068) for appropriate investigation, verification and formal disposition. All original decisions, reasons, exclusions, limitations, candidate recommendations and statuses remain unchanged. DA-068 remains an unapproved future candidate; DA-020/021/022/023/025 approval boundaries retained. FD01 DuckDB remains deferred. No addition, tooling acquisition, corrective implementation, production publication, stable promotion or v2.0 development authorised. Register acceptance does not dispose of individual entries. See [security audit closure](v1.9.2-security-audit-hardening.md).
+
+
+## OT08 — v1.9.3 privacy, legal and compliance audit — 6 December 2026
+
+All 68 accepted records (FD01 and DA-002–068) retained with original statuses, reasons and approval boundaries. [Audit](v1.9.3-privacy-legal-compliance-audit.md) identifies no additional optional product addition requiring a new record. Complaints handling and other applicable legal/operational obligations are corrective assurance actions in AF-048–054, not optional deferred feature scope. DA-020/021/022/023/025/028 and DA-065–068 unchanged; no scanner/dependency acquisition, key recovery, encrypted package, inactivity lock or new transfer authority. FD01 DuckDB remains deferred. No dispositions approved.
