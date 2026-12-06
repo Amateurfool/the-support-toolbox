@@ -121,3 +121,7 @@ Owner approved the wording of [Mailbox autoresponse v1.0](af-048-mailbox-autores
 
 ## OT11 — owner acceptance and adoption
 6 December 2026: OT11 approved corrective framework, operational adoption and scoped corrective implementation. Historical OT10 pending wording superseded. Publication and disposition remain separate; AF-048 open High. Autoresponse activation pending. Owner confirmations remain owner evidence. See implementation checkpoint on planning branch.
+
+
+## OT14 — Formal closure — 6 December 2026
+Owner explicitly accepted v1.8.1-rc.1 as production baseline and closed AF-048 as corrected and operationally verified at the documented evidence level. Residual autoresponse limitations and mitigation accepted; no further IONOS assurance prerequisite. Original 8/9 and subsequent 7/7 evidence retained; full v1.0 preferred longer term. Provider-side loop suppression remains unverified; monitor both routes and disable automation if uncontrolled looping occurs, preserving manual statutory handling. All continuing duties and independent assessment limitations remain binding. AF-003 and wider AF-049 remain open; all 54 AF and 68 DA records retained. Previous accepted rollback v1.8.0-rc.1; FD01 deferred. No stable promotion, further implementation or v2.0; separate OT15 required for v1.9.4. [Formal release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md).
