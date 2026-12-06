@@ -272,3 +272,8 @@ Additional specialist engine assertions 296/296 matched: JSON Schema 192 and XSD
 ## OT17 — checkpoint 5
 
 83/83 additional sampled assertions across 53 newly associated utility IDs: legacy data, developer, service, security, diagnostics/log correlation, SQL generated templates and API request/response. Git check-ref-format used only for branch-name validation; no actual generated command, SQL or HTTP execution. Two malformed/incomplete synthetic harness inputs corrected before final reruns; no new product defect established. Crosswalk now 91/201 explicit sampled associations, 110 outstanding; not comprehensive functional coverage. AF-006/007/033 remain open, AF-014 simulator/engine limitation retained, prior AF-035/042/058 discrepancies and other assurance limitations unchanged. 58 AF and 68 DA retained; FD01 deferred. No correction or publication. [Checkpoint](v1.9.5-functional-accuracy-reliability.md).
+
+
+## OT17 — checkpoint 6
+
+318/318 additional sampled engine/contract groups matched across 60 newly associated registered IDs (Networking 13, Data/File 25, Windows 22). Includes 258 independent Python ipaddress IPv6 reference cases across all prefixes and two addresses, plus manually derived specialist processing/contract expectations. One initial duplicate-detector fixture option corrected and final harness rerun; no product defect established. Crosswalk 151/201 individually attributed fresh sampled associations, 50 remaining; not comprehensive operation, actual browser, vendor or native verification. AF-006/007/033 remain open, all previous discrepancies and evidence gaps retained; 58 AF and 68 DA unchanged, FD01 deferred. [Assessment](v1.9.5-functional-accuracy-reliability.md). No correction or production publication.
