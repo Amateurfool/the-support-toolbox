@@ -1,8 +1,8 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
-const host=process.env.BASE_URL, baseline=process.env.AF048_BASELINE,candidate=process.env.AF048_CANDIDATE,profile=process.env.AF048_PROFILE;
-assert.ok(["https://amateurfool.github.io/the-support-toolbox/","https://the-support-toolbox.pages.dev/"].includes(host));
-const version="1.8.1-rc.1",prev="1.8.0-rc.1",cloud=host.includes("pages.dev"),sha=b=>crypto.createHash("sha256").update(b).digest("hex"),read=(root,p)=>fs.readFileSync(path.join(root,p));
+let host=process.env.BASE_URL; const rehearsal=process.argv[2]==="rehearse"; const baseline=process.env.AF048_BASELINE,candidate=process.env.AF048_CANDIDATE,profile=process.env.AF048_PROFILE;
+assert.ok(rehearsal||["https://amateurfool.github.io/the-support-toolbox/","https://the-support-toolbox.pages.dev/"].includes(host));
+const version="1.8.1-rc.1",prev="1.8.0-rc.1",cloud=rehearsal?process.env.DIAG_SCOPE==="/":host.includes("pages.dev"),sha=b=>crypto.createHash("sha256").update(b).digest("hex"),read=(root,p)=>fs.readFileSync(path.join(root,p));
 const assetList=root=>JSON.parse("["+read(root,"sw.js").toString().match(/const ASSETS=Object.freeze\(\[([\s\S]*?)\]\);/)[1]+"]");
 async function get(url){return fetch(url,{redirect:"manual",signal:AbortSignal.timeout(20000),headers:{"Cache-Control":"no-cache","User-Agent":"SupportToolbox-ReleaseVerification/1.8.1"}})}
 async function asset(root,p){const u=new URL(p.endsWith("index.html")?p.slice(0,-10):p,host),r=await get(u);assert.equal(r.status,200,p);assert.equal(sha(Buffer.from(await r.arrayBuffer())),sha(read(root,p)),p+" byte mismatch");const mime={".html":"text/html",".js":"javascript",".css":"text/css",".json":"json",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/"};assert.ok(r.headers.get("content-type")?.includes(mime[path.extname(p)]),p+" MIME");}
@@ -18,17 +18,77 @@ async function ready(p,v){await p.waitForFunction(()=>document.querySelector("#o
 async function save(p){return p.evaluate(async({scope,pass})=>{const a=toolboxCaseStorage.createAdapter({scope});await a.setup(pass,true);const c=toolboxCaseModel.create("Synthetic AF048 release case");await a.save(c,null);a.dispose();return c.id},{scope:host,pass})}
 async function intact(p,id){assert.equal(await p.evaluate(async({scope,id,pass})=>{const a=toolboxCaseStorage.createAdapter({scope});try{await a.unlock(pass);return (await a.load(id)).title==="Synthetic AF048 release case"}finally{a.dispose()}},{scope:host,id,pass}),true)}
 async function prepare(p,v){await settings(p);await p.locator("#offline-enable").click();await p.waitForFunction(()=>["Offline cache prepared","Ready for offline use"].includes(document.querySelector("#offline-indicator").textContent),null,{timeout:60000});await p.reload({waitUntil:"load"});await ready(p,v);assert.deepEqual(Object.values(await cache(p)),[113])}
-async function seed(){await allAssets(baseline);await headers(baseline);const c=await setup(),p=dialogs(c.pages()[0]||await c.newPage());try{await p.goto(host);assert.match(await p.locator("footer").textContent(),/v1\.8\.0-rc\.1/);await prepare(p,prev);const id=await save(p);await intact(p,id);await p.evaluate(()=>{toolboxPreferences.toggle(toolboxRegistry[0].id);localStorage.setItem("toolbox-theme","light")});fs.writeFileSync(profile+"-id",id);console.log("BASELINE SEEDED "+host+" 113 assets, fictional case and preferences");}finally{await c.close()}}
-async function observe(){const expected=sha(read(candidate,"index.html"));await wait(async()=>{try{const r=await get(host);return r.status===200&&sha(Buffer.from(await r.arrayBuffer()))===expected}catch{return false}},360000);
-await wait(async()=>{try{await allAssets(candidate);return true}catch(e){console.log("Deployment still settling: "+e.message);return false}},180000);await headers(candidate);
+async function seed(){await allAssets(baseline);await headers(baseline);await validators(baseline,true);const c=await setup(),p=dialogs(c.pages()[0]||await c.newPage());try{await p.goto(host);assert.match(await p.locator("footer").textContent(),/v1\.8\.0-rc\.1/);await prepare(p,prev);const id=await save(p);await intact(p,id);await p.evaluate(()=>{toolboxPreferences.toggle(toolboxRegistry[0].id);localStorage.setItem("toolbox-theme","light")});fs.writeFileSync(profile+"-id",id);console.log("BASELINE SEEDED "+host+" 113 assets, fictional case and preferences");}finally{await c.close()}}
+
+const watched=["index.html","about/index.html","legal/index.html","sw.js","assets/js/offline-ui.js"];
+const urlFor=p=>new URL(p.endsWith("index.html")?p.slice(0,-10):p,host).href;
+const meta=r=>Object.fromEntries(["etag","cache-control","age","cf-cache-status","last-modified","vary","content-type"].map(k=>[k,r.headers.get(k)]));
+async function validators(root,seedPhase=false){
+ const old=seedPhase?{}:JSON.parse(fs.readFileSync(profile+"-validators","utf8")),out={};
+ for(const p of watched){
+  const url=urlFor(p),r=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(15000)}),body=Buffer.from(await r.arrayBuffer());assert.equal(r.status,200,p);assert.equal(sha(body),sha(read(root,p)),p+" ordinary response mismatch");out[p]=meta(r);
+  if(!seedPhase&&old[p]?.etag){
+   const q=await fetch(url,{redirect:"manual",headers:{"If-None-Match":old[p].etag,"Cache-Control":"no-cache"},signal:AbortSignal.timeout(15000)});assert.equal(q.status,200,p+" changed resource must not revalidate as old representation");assert.equal(sha(Buffer.from(await q.arrayBuffer())),sha(read(root,p)),p+" conditional mismatch");console.log("OT12B CONDITIONAL "+JSON.stringify({p,old:old[p],status:q.status,new:meta(q)}));
+  }
+  console.log("OT12B ORDINARY "+JSON.stringify({p,phase:seedPhase?"baseline":"candidate",status:r.status,headers:out[p]}));
+ }
+ if(seedPhase)fs.writeFileSync(profile+"-validators",JSON.stringify(out));
+}
+async function stableDeployment(){let last="",consecutive=0,end=Date.now()+360000;while(Date.now()<end){try{await allAssets(candidate);await validators(candidate);await headers(candidate);consecutive++;console.log("OT12B STABLE SWEEP "+consecutive+"/2 "+host);if(consecutive===2)return;await new Promise(r=>setTimeout(r,3000))}catch(e){consecutive=0;last=e.message;console.log("OT12B DEPLOYMENT NOT SETTLED "+last);await new Promise(r=>setTimeout(r,5000))}}throw Error("Stable deployment not verified: "+last)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function attachDiagnostics(c,p){
+ const events=[],record=(type,x)=>{const item={time:new Date().toISOString(),type,...x};events.push(item);console.log("OT12B EVENT "+JSON.stringify(item))};
+ await c.addInitScript(()=>{window.__ot12bFailures=[];navigator.serviceWorker.addEventListener("message",e=>{if(e.data?.type==="TOOLBOX_INSTALL_FAILURE")window.__ot12bFailures.push({version:e.data.version,code:e.data.code,asset:e.data.asset})})});
+ c.on("response",r=>{const u=r.url();if(watched.some(x=>u===urlFor(x))){const h=r.headers();record("browser-response",{url:u,status:r.status(),worker:!!r.request().serviceWorker(),fromServiceWorker:r.fromServiceWorker(),etag:h.etag||null,cacheControl:h["cache-control"]||null,cfCache:h["cf-cache-status"]||null})}});
+ c.on("requestfailed",r=>{if(r.url().startsWith(host))record("browser-request-failure",{url:r.url(),error:r.failure()?.errorText})});
+ c.on("serviceworker",w=>record("worker-target",{url:w.url()}));
+ p.on("console",m=>{if(m.text().startsWith("Toolbox offline setup failed:"))record("worker-console",{message:m.text()})});
+ try{const cdp=await c.newCDPSession(p);cdp.on("ServiceWorker.workerVersionUpdated",({versions})=>{for(const w of versions)record("lifecycle",{versionId:w.versionId,status:w.status,runningStatus:w.runningStatus,scriptURL:w.scriptURL})});cdp.on("ServiceWorker.workerErrorReported",({errorMessage:e})=>record("worker-error",{message:e.errorMessage,sourceURL:e.sourceURL}));await cdp.send("ServiceWorker.enable");console.log("OT12B CDP lifecycle enabled; worker-script network events may not be observable in page/context telemetry")}catch(e){console.log("OT12B CDP lifecycle unavailable: "+e.message)}
+ return events;
+}
+const prefix=()=> "support-toolbox::"+host+"::";
+async function state(p){return p.evaluate(async({prefix})=>{const r=await navigator.serviceWorker.getRegistration(),w=x=>x?{state:x.state,scriptURL:x.scriptURL}:null;return {online:navigator.onLine,controller:w(navigator.serviceWorker.controller),active:w(r?.active),waiting:w(r?.waiting),installing:w(r?.installing),updateViaCache:r?.updateViaCache,caches:Object.fromEntries(await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)).map(async k=>[k,(await(await caches.open(k)).keys()).length]))),consent:localStorage.getItem("support-toolbox-offline-enabled"),indicator:document.querySelector("#offline-indicator")?.textContent,detail:document.querySelector("#offline-status")?.textContent,failures:window.__ot12bFailures||[]}}, {prefix:prefix()})}
+async function exactSnapshot(p,root,v){const expected=Object.fromEntries(assetList(root).map(x=>[new URL(x,host).href,sha(read(root,x))]));const actual=await p.evaluate(async({name,expected})=>{const names=await caches.keys();if(!names.includes(name))return {error:"missing cache"};const c=await caches.open(name),keys=await c.keys(),out={};for(const k of keys){if(!Object.hasOwn(expected,k.url)){out[k.url]="unexpected";continue}const b=await(await c.match(k,{ignoreVary:true})).arrayBuffer();out[k.url]=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),x=>x.toString(16).padStart(2,"0")).join("")}return out},{name:prefix()+v,expected});assert.equal(Object.keys(actual).length,113,"snapshot key count");for(const [u,h] of Object.entries(expected))assert.equal(actual[u],h,"snapshot mismatch "+u);console.log("OT12B SNAPSHOT exact keys and SHA256 "+v+" 113/113 "+host)}
+async function preserved(p,id){await intact(p,id);assert.equal(await p.evaluate(()=>toolboxPreferences.get().favourites.length),1);assert.equal(await p.evaluate(()=>localStorage.getItem("toolbox-theme")),"light");assert.equal(await p.evaluate(()=>localStorage.getItem("support-toolbox-offline-enabled")),"1")}
+async function upgrade(p,id){
+ const start=Date.now(),overall=start+480000,oldName=prefix()+prev,newName=prefix()+version;
+ const waiting=s=>s.waiting?.state==="installed"&&!s.installing&&s.caches[oldName]===113&&s.caches[newName]===113&&Object.keys(s.caches).length===2;
+ await exactSnapshot(p,baseline,prev);await preserved(p,id);
+ let finalState=null;
+ for(let attempt=1;attempt<=3&&Date.now()<overall;attempt++){
+  const begin=Date.now(),end=Math.min(overall,begin+180000);
+  const prior=await state(p);console.log("OT12B ATTEMPT "+JSON.stringify({attempt,prior}));
+  const failureCount=prior.failures.length;let stable=0,last="",lastChange=Date.now();
+  // Do not issue a second update while one is installing or waiting.
+  if(!prior.installing&&!prior.waiting){
+   // Launch update asynchronously so observation deadline includes a slow network/update promise.
+   await p.evaluate(()=>{window.__ot12bUpdate="pending";navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>window.__ot12bUpdate="resolved",e=>window.__ot12bUpdate=e.name+": "+e.message)});
+  }
+  while(Date.now()<end){
+   const s=await state(p);finalState=s;const result=await p.evaluate(()=>window.__ot12bUpdate||"not called");
+   const sig=JSON.stringify({s,result});if(sig!==last){console.log("OT12B PROGRESS "+JSON.stringify({attempt,elapsed:Date.now()-begin,state:s,update:result}));last=sig;lastChange=Date.now()}
+   assert.equal(s.caches[oldName],113,"accepted cache lost/incomplete before activation");assert.equal(s.consent,"1","offline consent changed");assert.equal(await p.evaluate(()=>document.querySelector("footer").textContent.includes("1.8.0-rc.1")),true,"old controlled page changed");
+   if(waiting(s)){if(!stable)stable=Date.now();if(Date.now()-stable>=500){await exactSnapshot(p,baseline,prev);await exactSnapshot(p,candidate,version);await preserved(p,id);console.log("OT12B WAITING VERIFIED "+JSON.stringify({attempt,elapsed:Date.now()-start,state:s}));return}}else stable=0;
+   if(!s.installing&&!s.waiting&&result!=="pending"&&Date.now()-lastChange>=5000){console.log("OT12B SETTLED WITHOUT WAITING "+JSON.stringify({attempt,classification:s.failures.length>failureCount?"installation rejection":"no new worker / update error",state:s,update:result}));break}
+   await sleep(250);
+  }
+  const s=await state(p);console.log("OT12B ATTEMPT END "+JSON.stringify({attempt,state:s,elapsed:Date.now()-start}));await preserved(p,id);await exactSnapshot(p,baseline,prev);
+  // Retry only after settled worker and stable exact deployment; ongoing installs are observed, not replaced.
+  if(attempt<3&&Date.now()<overall&&!s.installing&&!s.waiting){await allAssets(candidate);await validators(candidate);await sleep(1000)}
+ }
+ console.log("OT12B FINAL UNCONFIRMED "+JSON.stringify(finalState));throw Error("Mandatory complete waiting snapshot not verified within bounded attempts")
+}
+
+async function observe(){await stableDeployment();
 let n=0;const check=async(name,fn)=>{await fn();n++;console.log("PASS LIVE "+name)};
 let c=await setup(),p=dialogs(c.pages()[0]||await c.newPage()),id=fs.readFileSync(profile+"-id","utf8");
 try{
+await attachDiagnostics(c,p);
 await check("accepted cached version accessible offline on actual origin",async()=>{await c.setOffline(true);await p.goto(host);assert.match(await p.locator("footer").textContent(),/v1\.8\.0-rc\.1/);await intact(p,id);await c.setOffline(false)});
-await check("real origin candidate update waits with both complete snapshots",async()=>{await settings(p);await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});await wait(async()=>{const r=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {waiting:r?.waiting?.state,installing:!!r?.installing}}),counts=await cache(p);return r.waiting==="installed"&&!r.installing&&Object.keys(counts).length===2&&Object.values(counts).every(v=>v===113)},60000);await intact(p,id);assert.match(await p.locator("footer").textContent(),/v1\.8\.0-rc\.1/)});
+await check("real origin candidate update waits with both complete snapshots",async()=>{await settings(p);await upgrade(p,id)});
 await check("second controlled tab retains old version",async()=>{const q=dialogs(await c.newPage());await c.setOffline(true);await q.goto(host);assert.match(await q.locator("footer").textContent(),/v1\.8\.0-rc\.1/);await c.setOffline(false);await q.close()});
-await c.close();c=await setup();p=dialogs(c.pages()[0]||await c.newPage());await p.goto(host);
-await check("new version activates, preserves encrypted case and preferences",async()=>{await p.waitForFunction(()=>document.querySelector("footer").textContent.includes("1.8.1-rc.1"),null,{timeout:60000});await ready(p,version);const counts=await cache(p);assert.ok(Object.entries(counts).some(([k,v])=>k.endsWith(version)&&v===113));assert.equal(Object.keys(counts).length,1);await intact(p,id);assert.equal(await p.evaluate(()=>toolboxPreferences.get().favourites.length),1);assert.equal(await p.evaluate(()=>localStorage.getItem("toolbox-theme")),"light")});
+await c.close();c=await setup();p=dialogs(c.pages()[0]||await c.newPage());await attachDiagnostics(c,p);await p.goto(host);
+await check("new version activates, preserves encrypted case and preferences",async()=>{await p.waitForFunction(()=>document.querySelector("footer").textContent.includes("1.8.1-rc.1"),null,{timeout:60000});await ready(p,version);const counts=await cache(p);assert.ok(Object.entries(counts).some(([k,v])=>k.endsWith(version)&&v===113));assert.equal(Object.keys(counts).length,1);await intact(p,id);assert.equal(await p.evaluate(()=>toolboxPreferences.get().favourites.length),1);assert.equal(await p.evaluate(()=>localStorage.getItem("toolbox-theme")),"light");await preserved(p,id);await exactSnapshot(p,candidate,version)});
 await check("corrected legal notice offline",async()=>{await c.setOffline(true);await p.goto(host+"legal/");const s=await p.locator("body").innerText();for(const w of ["113 fixed application assets","Saved cases may be lost","Data protection complaints","30 days","without completing an internal review","do not guarantee secure erasure"])assert.ok(s.includes(w),w);await p.goto(host+"about/");assert.match(await p.locator("footer").textContent(),/1\.8\.1-rc\.1/);await c.setOffline(false)});
 await check("removing only cache preserves case across reload",async()=>{await p.goto(host);await settings(p);await p.locator("#offline-remove").click();await p.waitForFunction(()=>document.querySelector("#offline-status").textContent.includes("Application cache removed"));assert.deepEqual(await cache(p),{});await intact(p,id);await p.reload();await intact(p,id)});
 }finally{await c.close()}
@@ -36,7 +96,7 @@ const browser=await chromium.launch({channel:"chrome",headless:true});const ctx=
 try{await f.goto(host);
 await check("fresh privacy defaults",async()=>assert.equal(await f.evaluate(async()=>!navigator.serviceWorker.controller&&(await navigator.serviceWorker.getRegistrations()).length===0&&(await caches.keys()).length===0&&!toolboxPreferences.get().historyEnabled&&(await indexedDB.databases()).length===0),true));
 await check("fresh notice links and reflow",async()=>{await f.goto(host+"legal/");assert.ok(await f.locator('a[href="mailto:the-support-toolbox@amateur-fools.co.uk"]').count());assert.ok(await f.locator('a[href="https://ico.org.uk/make-a-complaint/"]').count());assert.equal(await f.locator("form,input,iframe").count(),0);for(const w of [320,390,1280]){await f.setViewportSize({width:w,height:800});assert.ok(await f.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}await f.keyboard.press("Tab");assert.equal(await f.evaluate(()=>document.activeElement.getAttribute("href")),"#content")});
-await check("fresh 113 asset opt-in",async()=>{await f.goto(host);await prepare(f,version)});
+await check("fresh 113 asset opt-in",async()=>{await f.goto(host);await prepare(f,version);await exactSnapshot(f,candidate,version)});
 await check("fresh offline legal notice and no unintended egress",async()=>{await ctx.setOffline(true);await f.goto(host+"legal/");assert.ok((await f.locator("body").innerText()).includes("Data protection complaints"));await ctx.setOffline(false);assert.deepEqual(external,[]);assert.deepEqual(errs,[])});
 }finally{await ctx.close();await browser.close()}console.log("LIVE BROWSER RESULT "+host+" "+n+"/10");assert.equal(n,10)}
 async function rollback(){
@@ -58,4 +118,21 @@ async function rollback(){
  }finally{await c.close()}
  console.log("ROLLBACK BROWSER RESULT "+host+" "+n+"/6");assert.equal(n,6)
 }
-(async()=>{if(process.argv[2]==="seed")await seed();else if(process.argv[2]==="observe")await observe();else if(process.argv[2]==="rollback")await rollback();else throw Error("invalid mode")})().catch(e=>{console.error(e);process.exitCode=1});
+
+async function rehearse(){
+ const http=require("node:http"),scope=process.env.DIAG_SCOPE||"/";let tree=baseline,staleWorker=scope==="/" ? 1:0;
+ const rules=fs.readFileSync(path.join(candidate,"_headers"),"utf8").trim().split(/\n(?=\/)/).map(b=>b.trim().split("\n"));
+ const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon"};
+ const server=http.createServer((req,res)=>{const u=new URL(req.url,"http://localhost"),route=u.pathname.slice(scope.length-1);let p=route.endsWith("/")?route+"index.html":route;
+  if(cloud&&route.endsWith("/index.html")){res.writeHead(302,{Location:u.pathname.slice(0,-10)}).end();return}
+  let root=tree;if(tree===candidate&&p==="/sw.js"&&req.headers["service-worker"]==="script"&&staleWorker>0){root=baseline;staleWorker--;console.log("REHEARSAL deliberately stale worker response")}
+  const f=path.resolve(root,"."+p);if(!f.startsWith(root+path.sep)||!mime[path.extname(f)]||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404).end();return}
+  const bytes=fs.readFileSync(f),etag='"'+sha(bytes)+'"',h={"Content-Type":mime[path.extname(f)],"Cache-Control":"public, max-age=0, must-revalidate","ETag":etag};
+  if(cloud)for(const [rule,...lines] of rules)if(rule==="/*"||rule===p)for(const l of lines){const i=l.indexOf(":"),k=l.slice(0,i).trim(),v=l.slice(i+1).trim();h[k]=h[k]?h[k]+", "+v:v}
+  const status=req.headers["if-none-match"]===etag?304:200;res.writeHead(status,h).end(status===304?undefined:bytes)
+ });
+ await new Promise(r=>server.listen(0,"127.0.0.1",r));host="http://127.0.0.1:"+server.address().port+scope;
+ try{await seed();tree=candidate;await observe();if(scope==="/")assert.equal(staleWorker,0,"stale-worker rehearsal not reached");console.log("OT12B REHEARSAL PASSED "+scope)}finally{server.close()}
+}
+
+(async()=>{if(rehearsal)await rehearse();else if(process.argv[2]==="seed")await seed();else if(process.argv[2]==="observe")await observe();else if(process.argv[2]==="rollback")await rollback();else throw Error("invalid mode")})().catch(e=>{console.error(e);process.exitCode=1});
