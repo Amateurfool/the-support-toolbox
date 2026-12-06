@@ -25,3 +25,7 @@ Only include information necessary to describe the concern. All fields are optio
 
 ## Internal governance of candidate
 Proposed policy owner: project controller/maintainer, not a named DPO or staffed service desk. No promise of continuous 24/7 monitoring, specific outcome deadline, independent second reviewer or technical capability not established. Internal review available by same maintainer with fresh consideration and documented conflict; seek independent advice where necessary with separate expenditure authority. Do not represent self-review as independent. Review policy on legal/provider/material changes and at least annually; operational records reviewed as in existing Email Retention Policy. Implementation and publication require separate gates. See [operating procedure](af-048-complaints-operations.md) and [verification and publication plan](af-048-correction-verification.md).
+
+
+## OT11 — Formal adoption
+Owner approved and adopted this policy on 6 December 2026. The historical proposed-status wording above is superseded; applicable obligations continue regardless of software publication. Adopted copy in isolated v1.8.1-rc.1 candidate. No wider publication or AF-048 disposition authorised.
