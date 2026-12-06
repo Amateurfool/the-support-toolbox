@@ -1,0 +1,78 @@
+# The Support Toolbox — Mailbox autoresponse v1.0
+
+Owner approved wording on 6 December 2026. Activation pending; owner intends to add to mailbox at earliest opportunity, provisionally 7 December 2026. No activation, test delivery or wider AF-048 operational adoption confirmed. Copy the subject and body below into the existing dedicated mailbox autoresponder.
+
+## Subject
+
+Thank you for contacting The Support Toolbox
+
+## Body
+
+Thank you for contacting **The Support Toolbox**.
+
+This is an automatic acknowledgement confirming that your email has been received.
+
+**About the project**
+
+The Support Toolbox is an independent, non-commercial, open-source project, developed and maintained voluntarily in my own time. Its purpose is to provide useful, freely accessible tools and resources for IT professionals, support engineers and anyone interested in technology.
+
+Although the project is operated on a voluntary basis, I recognise the responsibilities that come with making software and information publicly available. I take the safety, privacy, security and accessibility of the project seriously and recognise my duty of care towards its users.
+
+**Responding to your message**
+
+All correspondence is reviewed as soon as reasonably practicable. As the project is maintained by an individual rather than a dedicated support team, response times for general enquiries, suggestions and technical support may vary.
+
+However, the voluntary nature of the project does not diminish my responsibilities under applicable legislation or your statutory rights.
+
+**Privacy and data protection**
+
+If your message concerns a data protection complaint, this email acknowledges its receipt. I will take appropriate steps to investigate your concerns without undue delay, keep you informed of progress and communicate the outcome.
+
+Data protection rights requests and other matters subject to statutory requirements will be handled within the applicable legal timescales.
+
+The project recognises its obligations under applicable UK data protection legislation, including the UK GDPR, the Data Protection Act 2018, the Data (Use and Access) Act 2025 and the Privacy and Electronic Communications Regulations.
+
+If you require assistance communicating your concerns, an accessible format or a safer means of providing information, please let me know.
+
+**Security and confidentiality**
+
+For your protection, please do not send passwords, access tokens, confidential customer records, sensitive personal information or identity documents by ordinary email.
+
+If additional sensitive information is genuinely necessary to investigate your concern, an appropriate method of communication can be discussed separately.
+
+Suspected security vulnerabilities and personal data breaches will be prioritised according to their nature, urgency and potential impact.
+
+**Useful information and documentation**
+
+- The Support Toolbox: https://the-support-toolbox.pages.dev/
+- About the project: https://the-support-toolbox.pages.dev/about/
+- Terms, privacy and legal notices: https://the-support-toolbox.pages.dev/legal/
+- Privacy documentation: https://github.com/Amateurfool/the-support-toolbox/blob/main/PRIVACY.md
+- Security and responsible vulnerability reporting: https://github.com/Amateurfool/the-support-toolbox/security
+- Source code and project documentation: https://github.com/Amateurfool/the-support-toolbox
+- Information Commissioner's Office: https://ico.org.uk/
+- Data protection complaints: https://ico.org.uk/make-a-complaint/
+
+You have the right to raise a data protection complaint with the Information Commissioner's Office. You do not need to complete an internal review before exercising that right.
+
+Thank you for your patience, your interest in the project and for taking the time to get in touch.
+
+Kind regards,
+
+Paul Thompson
+Independent Developer and Maintainer
+The Support Toolbox
+
+Free • Open Source • Local-first • Independently Maintained
+
+the-support-toolbox@amateur-fools.co.uk
+
+---
+
+## Owner-only activation and verification notes — not part of the email
+
+- Use existing dedicated mailbox. No new provider or account. Configure only under owner control; enable replies to external correspondents, avoid original-message quotation, attachments, marketing or disclosure of private mailbox identity. Prevent reply loops and use frequency controls where supported.
+- Verify reply From/Reply-To identity: do not enable an autoresponder which reveals the private receiving Gmail address or changes the approved sender/routing arrangements. If the current configuration cannot meet this requirement, stop and assess an alternative under separate authority.
+- Verify public links, including legal and About pages, before activation. Repository PRIVACY.md main link previously verified; live Cloudflare legal page not directly verified in prior review.
+- Use a fictional ordinary enquiry from a controlled external address to check receipt, delivery, sender identity, content, links and loop/duplicate behaviour. No genuine complaint or sensitive data, no submission to ICO. Record anonymous pass/fail evidence only. Automated receipt is not a substitute for identifying, recording and investigating complaints; repeat messages/spam suppression and failed delivery require manual attention. Statutory deadlines run from actual receipt.
+- Owner to confirm activation and results. Approval of wording is not approval of OT11, the entire policy or production publication; AF-048 remains open High.
