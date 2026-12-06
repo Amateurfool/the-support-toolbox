@@ -42,3 +42,7 @@ E. Safe public response (only if no additional disclosure): Thank you for raisin
 F. Independent-provider issue: [Explain provider's independent activity and route, acknowledge our own role and any enquiries.] We will address the aspects for which the project is responsible. We will not forward identifiable details without an appropriate basis, safeguards and necessity.
 G. Late acknowledgement: [Acknowledge immediately; actual receipt date, explain delay and apologise if appropriate; next steps and updates; don't backdate, don't imply deadline reset.]
 H. Rights response/notice footer: You can complain about how the project has handled your personal information directly to the-support-toolbox@amateur-fools.co.uk or to the ICO at https://ico.org.uk/make-a-complaint/. You can contact the ICO at any point. [Where applicable explain judicial remedy.] Do not include sensitive information in your initial message. [Attach or link approved privacy notice at point of collection; no unverified publication link.]
+
+
+## Owner-approved supporting autoresponse — 6 December 2026
+[Mailbox autoresponse v1.0](af-048-mailbox-autoresponse-v1.0.md) wording approved separately by owner. Actual mailbox activation and verification remain pending, provisionally 7 December 2026. This supporting acknowledgement does not replace complaint-specific handling, acknowledgement where automation is suppressed or fails, or statutory deadlines. No operational adoption of this wider candidate procedure or production publication implied.
