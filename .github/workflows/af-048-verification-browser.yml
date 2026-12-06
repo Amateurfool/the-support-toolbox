@@ -19,11 +19,50 @@ jobs:
           node-version: '22'
       - name: Extract exact immutable candidate and accepted baseline
         run: |
-          git fetch --no-tags --depth=1 origin 168dcc40bbc199166ef5dbf86a5e2d13c9fe39d7 6ba1313958f13e309fe976d330e2968163cff96b
+          git fetch --no-tags --depth=1 origin 0819e40bf742d5522c4db2e87df64323f4cb5294 6ba1313958f13e309fe976d330e2968163cff96b
           mkdir -p "$RUNNER_TEMP/af048-candidate" "$RUNNER_TEMP/af048-baseline"
-          git archive 168dcc40bbc199166ef5dbf86a5e2d13c9fe39d7 | tar -x -C "$RUNNER_TEMP/af048-candidate"
+          git archive 0819e40bf742d5522c4db2e87df64323f4cb5294 | tar -x -C "$RUNNER_TEMP/af048-candidate"
           git archive 6ba1313958f13e309fe976d330e2968163cff96b | tar -x -C "$RUNNER_TEMP/af048-baseline"
-          git rev-parse 168dcc40bbc199166ef5dbf86a5e2d13c9fe39d7 6ba1313958f13e309fe976d330e2968163cff96b
+          git rev-parse 0819e40bf742d5522c4db2e87df64323f4cb5294 6ba1313958f13e309fe976d330e2968163cff96b
+      - name: Read-only existing preview and production baseline probe
+        env:
+          AF048_CANDIDATE: ${{ runner.temp }}/af048-candidate
+          AF048_BASELINE: ${{ runner.temp }}/af048-baseline
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),crypto=require('crypto');
+          const sites=[
+            ['possible Cloudflare preview','https://development-af-048-v1-8-1-rc-1.the-support-toolbox.pages.dev/',process.env.AF048_CANDIDATE,true],
+            ['Cloudflare production baseline','https://the-support-toolbox.pages.dev/',process.env.AF048_BASELINE,false],
+            ['GitHub production baseline','https://amateurfool.github.io/the-support-toolbox/',process.env.AF048_BASELINE,false]
+          ];
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const get=async(url)=>fetch(url,{redirect:'manual',signal:AbortSignal.timeout(10000),headers:{'User-Agent':'Support Toolbox release verification'}});
+          const keys=['content-security-policy','x-content-type-options','referrer-policy','x-frame-options','permissions-policy','x-robots-tag','content-type'];
+          async function check(base,root,file){
+            const route=file.endsWith('index.html')?file.slice(0,-10):file;
+            const r=await get(new URL(route,base));
+            if(r.status!==200)return {file,status:r.status,match:false};
+            const body=Buffer.from(await r.arrayBuffer());
+            return {file,status:r.status,match:sha(body)===sha(fs.readFileSync(path.join(root,file))),headers:Object.fromEntries(keys.map(k=>[k,r.headers.get(k)]))};
+          }
+          async function probe([label,base,root,preview]){
+            try{
+              const home=await check(base,root,'index.html');
+              console.log('HOST PROBE '+JSON.stringify({label,home}));
+              if(home.status!==200){console.log('HOST RESULT '+JSON.stringify({label,result:'unconfirmed'}));return}
+              const paths=['about/index.html','legal/index.html','sw.js','assets/js/offline-ui.js','assets/js/case-storage.js','assets/js/regex-worker.js'];
+              const r=await Promise.all(paths.map(file=>check(base,root,file).catch(e=>({file,error:e.message,match:false}))));
+              for(const x of r)console.log('HOST PROBE '+JSON.stringify({label,...x}));
+              if(!preview||!home.match||!r.every(x=>x.match)){console.log('HOST RESULT '+JSON.stringify({label,matched:[home,...r].filter(x=>x.match).length,total:7,preview}));return}
+              const assets=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const ASSETS=Object.freeze\(\[([\s\S]*?)\]\);/)[1].match(/"[^"]+"/g).map(JSON.parse);
+              let passed=0,failures=[];
+              for(let i=0;i<assets.length;i+=8){const rows=await Promise.all(assets.slice(i,i+8).map(file=>check(base,root,file).catch(e=>({file,match:false,error:e.message}))));for(const x of rows){if(x.match)passed++;else failures.push(x.file)}}
+              console.log('HOST RESULT '+JSON.stringify({label,matched:passed,total:assets.length,failures,preview}));
+            }catch(e){console.log('HOST RESULT '+JSON.stringify({label,result:'unconfirmed',error:e.message,cause:e.cause?.code||null}))}
+          }
+          Promise.all(sites.map(probe)).catch(e=>{console.error(e);process.exitCode=1});
+          NODE
       - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
       - name: Targeted AF-048 and AF-049 browser verification
         env:
@@ -42,12 +81,11 @@ jobs:
           export NODE_PATH="$GITHUB_WORKSPACE/node_modules"
           cd "$RUNNER_TEMP/af048-candidate"
           node tests/case-storage-browser.cjs
-      - name: Existing integrated case checks with candidate-specific version assertion
+      - name: Existing integrated case checks — exact candidate
         if: always()
         run: |
           export NODE_PATH="$GITHUB_WORKSPACE/node_modules"
           cd "$RUNNER_TEMP/af048-candidate"
-          node -e 'const fs=require("fs"),p="tests/case-integrated-browser.cjs",s=fs.readFileSync(p,"utf8"),a=String.fromCharCode(34)+"1.8.0-rc.1"+String.fromCharCode(34),b=String.fromCharCode(34)+"1.8.1-rc.1"+String.fromCharCode(34);if(s.split(a).length!==2)throw Error("Unexpected legacy version assertion");fs.writeFileSync(p,s.replace(a,b));console.log("Temporary test copy: one exact cache version assertion updated; no runtime files modified")'
           node tests/case-integrated-browser.cjs
       - name: Existing case route browser checks
         if: always()
