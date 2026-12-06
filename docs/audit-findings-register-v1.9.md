@@ -173,3 +173,7 @@ Owner expressly authorised review/design/preparation/non-destructive verificatio
 
 ## OT10 — Autoresponse approval follow-up
 Owner approved [standalone autoresponse v1.0](af-048-mailbox-autoresponse-v1.0.md) wording on 6 December 2026; owner activation and delivery/sender-identity verification pending, provisionally 7 December 2026. Six operational confirmations retained. AF-048 remains open High, 54 findings and 68 deferred entries retained; no other disposition, policy adoption, corrective implementation or publication authorised by this wording approval. See [verification report](af-048-correction-verification.md).
+
+
+## OT11 — AF-048 implementation checkpoint
+Owner adopted approved framework; scoped v1.8.1-rc.1 candidate implemented from accepted v1.8.0-rc.1 baseline. Exact candidate 37765dac53d0640a91ab96911a1805f1841f3dfd, 644/644 regression and syntax checks passed. [Checkpoint](af-048-implementation-checkpoint.md). AF-048 remains open High; actual candidate browser/host verification, provider/transfer and fee applicability review, mandatory risk conditions and separate publication and disposition remain. AF-049 known notice inaccuracies (105/113 and encrypted case clearing risk) deliberately retained pending specific scope decision; AF-050/051/054 remain open; no new distinct audit finding or disposition. 54 entries retained. No stable promotion, production publication or v2.0 authorised; FD01 deferred.
