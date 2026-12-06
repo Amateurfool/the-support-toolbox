@@ -174,3 +174,7 @@ All 68 accepted records (FD01 and DA-002–068) retained unchanged. AF-048 is st
 
 ## OT16 — Owner acceptance of working register — 6 December 2026
 Owner accepted and closed v1.9.4 Accessibility & Usability Review at its documented evidence level. Retain all 68 records (FD01 and DA-002–068) with original reasons, statuses, exclusions, limitations and approval boundaries. No new optional addition identified; AF-055–057 are corrective/refinement findings, not approved feature scope. FD01 DuckDB remains deferred. No individual disposition, implementation, tooling acquisition, production publication, stable promotion or v2.0 authorised. See [review closure](v1.9.4-accessibility-usability-review.md).
+
+## OT18 — Owner acceptance of working register — 6 December 2026
+
+Owner formally accepted and closed v1.9.5 Functional Accuracy & Reliability at its documented evidence level. All 68 entries (FD01 and DA-002–068) retained with original reasons, dispositions, exclusions, constraints and approval boundaries unchanged. FD01 DuckDB remains deferred. Corrective findings and proposed priorities are not new feature authorisations. No implementation, dependency acquisition, production publication, stable promotion or v2.0 authorised. [Formal closure](v1.9.5-functional-accuracy-reliability.md).
