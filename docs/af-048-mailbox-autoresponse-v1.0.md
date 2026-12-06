@@ -76,3 +76,36 @@ the-support-toolbox@amateur-fools.co.uk
 - Verify public links, including legal and About pages, before activation. Repository PRIVACY.md main link previously verified; live Cloudflare legal page not directly verified in prior review.
 - Use a fictional ordinary enquiry from a controlled external address to check receipt, delivery, sender identity, content, links and loop/duplicate behaviour. No genuine complaint or sensitive data, no submission to ICO. Record anonymous pass/fail evidence only. Automated receipt is not a substitute for identifying, recording and investigating complaints; repeat messages/spam suppression and failed delivery require manual attention. Statutory deadlines run from actual receipt.
 - Owner to confirm activation and results. Approval of wording is not approval of OT11, the entire policy or production publication; AF-048 remains open High.
+
+---
+
+## Addendum — Mailbox Autoresponse v1.1 (IONOS constrained version)
+
+**Owner decision — 6 December 2026:** Approved for addition to this record as a shorter alternative for the current IONOS autoresponder, which has a 1,000-character message limit. The original owner-approved v1.0 wording above remains unchanged and is the preferred longer-term version, to be used when circumstances and provider capabilities allow. This addendum does not supersede or withdraw that wording.
+
+**Status:** Activation and operational verification pending. The v1.1 body is 973 characters with LF line endings (990 with CRLF), excluding subject and any provider-added text. Verify the actual provider field and delivery. The existing owner-only activation and verification safeguards remain applicable, including forwarding, external delivery, public From/Reply-To identity, link verification and loop/duplicate controls. AF-048 remains open High pending appropriate operational evidence and formal disposition. No application changes, production release acceptance or closure of AF-048 are authorised by this record update.
+
+### Subject
+
+Thank you for contacting The Support Toolbox
+
+### Body
+
+Thank you for contacting The Support Toolbox. This automatically acknowledges receipt.
+
+The Support Toolbox is an independent, non-commercial, open-source project maintained voluntarily. I take my duty of care, safety, privacy, security and accessibility seriously.
+
+Correspondence is reviewed as soon as reasonably practicable. Voluntary operation does not diminish your statutory rights.
+
+Data protection complaints will be investigated without undue delay, with progress and outcomes communicated. Rights requests will be handled within statutory timescales.
+
+Please do not email passwords, tokens, confidential records or sensitive personal data. Ask if you need an accessible format or safer communication method. Security and breach reports are prioritised by risk.
+
+Privacy and legal notices:
+https://the-support-toolbox.pages.dev/legal/
+
+You may complain directly to the ICO without an internal review:
+https://ico.org.uk/make-a-complaint/
+
+Paul Thompson
+Maintainer
