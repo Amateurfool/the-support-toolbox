@@ -1,6 +1,6 @@
 # Development Roadmap v1.7
 
-Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1 and closed AF-048. v1.9.0–v1.9.3 closed (4/10); OT15 commenced v1.9.4 accessibility/usability review. v2.0 planned only.
+Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1 and closed AF-048. v1.9.0–v1.9.4 closed (5/10); OT16 accepted v1.9.4 evidence-limited accessibility/usability review; v1.9.5 awaits separate OT17 authority. v2.0 planned only.
 
 ## Current production baseline
 **Privacy Compliance Correction v1.8.1-rc.1 — published, verified and formally accepted 6 December 2026 under OT14.** Published merge/tag `b9df7e80372001a327d4990cbba183cc713f8010`. Previous accepted rollback v1.8.0-rc.1 `6ba1313958f13e309fe976d330e2968163cff96b`; historical v1.7.2-rc.1 retained. [Release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md). No stable promotion or independent certification.
@@ -19,7 +19,7 @@ Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
 | v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
 | v1.8.1 | Privacy Compliance Correction | Complete — accepted under OT14 |
-| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 4/10 stages closed; v1.9.4 in progress under OT15 |
+| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 5/10 stages closed; v1.9.5 awaiting OT17 |
 | v2.0 | Integrated Support Environment | Planned; pending formal v1.9 completion |
 
 ## Future maintenance requirements
@@ -366,3 +366,6 @@ Owner separately authorised review, design, documentation and non-destructive ve
 
 ## OT15 — verified archive and browser evidence checkpoint
 6 December 2026: owner supplied v1.8.1-rc.1 ZIP, complete 342-file Git tree hash matches immutable accepted commit. [Evidence](v1.9.4-verified-archive-browser-evidence.md): local Node 645/646, known Windows-1252 discrepancy; actual localhost blocked by browser policy, reconstructed document fixtures instead. 201/201 preview mounts and focus at each 1280/320px, 7/11 targeted keyboard assertions, 4 discrepancies against AF-055–057, 16 static page/theme/width combinations and limited media checks. AF-055 reproduced in temporary mode, AF-056/057 corroborated; no new findings/dispositions; 57 AF, 68 DA retained, FD01 deferred. Actual origin, dynamic/AT, real device, independent WCAG assurance remain outstanding. No production changes, no corrective implementation, publication, stable promotion, v1.9.5 or v2.0. Four of ten stages closed; v1.9.4 review in progress, eligible for separate evidence-limited owner closure decision with remaining verification retained, not conformance certification.
+
+## OT16 — v1.9.4 formal closure
+6 December 2026: owner accepted and closed [Accessibility & Usability Review](v1.9.4-accessibility-usability-review.md) at documented evidence level, retaining source screening, verified archive, reconstructed browser tests, identified findings and outstanding actual-origin, dynamic, assistive-technology, real-device, wider-browser and independent WCAG assessment limitations. 57 AF and 68 DA retained; AF-055–057 open, AF-048 closed under OT14, FD01 deferred. All binding safeguards and prior dispositions retained. Accepted production v1.8.1-rc.1 and rollback v1.8.0-rc.1 unchanged. Five of ten stages closed; separate OT17 commencement authority required for v1.9.5 Functional Accuracy & Reliability. No correction, publication, stable promotion or v2.0 development authorised. Historical in-progress statuses superseded.
