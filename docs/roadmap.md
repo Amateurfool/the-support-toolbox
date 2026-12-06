@@ -268,3 +268,18 @@ Owner explicitly accepted and closed [Security Audit & Hardening](v1.9.2-securit
 | v1.9.4–v1.9.9 | Not started — separate programme gates retained |
 
 Accepted production v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged. Documentation-only planning branch. No corrective implementation, production publication, stable promotion or v2.0 development authorised. Next gate: explicit owner authorisation to commence v1.9.3; OT07 does not supply it.
+
+
+## OT08 — v1.9.3 Privacy, Legal & Compliance Audit commencement and documentary checkpoint — 6 December 2026
+
+Owner expressly authorised comprehensive privacy/legal/compliance review, non-destructive verification and documentation following OT07. [Audit report](v1.9.3-privacy-legal-compliance-audit.md) reconciles local data flows, choice/migration/storage, encrypted case lifecycle, notices, provider roles, transfer safeguards, ICO fee, rights/retention, DUAA complaints, incident and vulnerability handling, licensing and accountability. Targeted accepted-tag source and documentary inspection, current ICO and public provider evidence, previous automated/historical results and owner/provider evidence distinguished. Direct DPF pages remain JS-only; no fresh dynamic/browser/network, private account/contract/correspondence, full licence/provenance or independent professional verification claimed. Seven provisional AF-048–054 added; 54 audit entries, 68 deferred records retained. AF-048 new statutory complaints workflow documentary gap merits prompt separate corrective authority; no actual mishandling or new data breach demonstrated. Existing High publication risks and all safeguards remain; FD01 deferred.
+
+| Stage | Status |
+|---|---|
+| v1.9.0 | Formally accepted and closed — OT03 |
+| v1.9.1 | Formally accepted and closed — OT05 |
+| v1.9.2 | Formally accepted and closed — OT07 |
+| v1.9.3 | Documentary review ready for explicit owner decision; not formally closed |
+| v1.9.4–v1.9.9 | Not commenced or authorised |
+
+Specific owner decision: accept documentary audit with limitations and all open corrective/assurance obligations retained, or require additional owner-only/professional evidence before closure. Separately decide prompt complaints-procedure corrective authority; no statutory obligation waived. v1.9.4 requires separate commencement. Production v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged. Documentation-only planning branch; no corrective application implementation, production publication, account changes, stable promotion or v2.0. Earlier v1.9.3 not-started wording superseded.
