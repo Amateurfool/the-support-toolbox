@@ -109,3 +109,25 @@ https://ico.org.uk/make-a-complaint/
 
 Paul Thompson
 Maintainer
+
+---
+
+## Owner verification — 6 December 2026
+
+**Activation:** Confirmed by owner. IONOS constrained v1.1 autoresponse operational. **Verification: 8/9 passed; 1 failed.**
+
+| Check | Owner result |
+| --- | --- |
+| Incoming email received in dedicated Gmail mailbox | Passed |
+| Automatic acknowledgement received by external sender | Passed |
+| Approved v1.1 wording displayed correctly | Passed |
+| Public project address displayed in From/Reply-To | Passed |
+| Private Gmail address not disclosed | Passed |
+| Privacy and legal notices link works | Passed |
+| ICO complaints link works | Passed |
+| Duplicate replies and automatic reply loops prevented | Failed |
+| Normal manual replies continue to function | Passed |
+
+**Observations:** None reported by owner. The combined duplicate/loop prevention check does not establish whether the failure involved repeated replies to separate messages, duplicate replies to a single message, an actual automatic reply loop, or another condition. Investigation and separate verification are required; no root cause or provider limitation has yet been established. If actual uncontrolled automatic reply loops occur, disable the autoresponder pending mitigation. Preserve manual correspondence handling and statutory response obligations.
+
+**Disposition:** Activation confirmed; full operational verification incomplete. AF-048 remains open High. No formal release acceptance, finding closure or additional application changes authorised. Both approved wording versions remain unchanged; full v1.0 remains preferred longer term.
