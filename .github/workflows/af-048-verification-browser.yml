@@ -1,0 +1,46 @@
+name: AF-048 exact candidate browser verification
+on:
+  push:
+    branches: ['verification/af-048-browser']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Extract exact immutable candidate and accepted baseline
+        run: |
+          git fetch --no-tags --depth=1 origin 168dcc40bbc199166ef5dbf86a5e2d13c9fe39d7 6ba1313958f13e309fe976d330e2968163cff96b
+          mkdir -p "$RUNNER_TEMP/af048-candidate" "$RUNNER_TEMP/af048-baseline"
+          git archive 168dcc40bbc199166ef5dbf86a5e2d13c9fe39d7 | tar -x -C "$RUNNER_TEMP/af048-candidate"
+          git archive 6ba1313958f13e309fe976d330e2968163cff96b | tar -x -C "$RUNNER_TEMP/af048-baseline"
+          git rev-parse 168dcc40bbc199166ef5dbf86a5e2d13c9fe39d7 6ba1313958f13e309fe976d330e2968163cff96b
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Targeted AF-048 and AF-049 browser verification
+        env:
+          AF048_CANDIDATE: ${{ runner.temp }}/af048-candidate
+          AF048_BASELINE: ${{ runner.temp }}/af048-baseline
+        run: node tests/af-048-verification-browser.cjs
+      - name: Existing candidate security and accessibility browser checks
+        if: always()
+        run: |
+          export NODE_PATH="$GITHUB_WORKSPACE/node_modules"
+          cd "$RUNNER_TEMP/af048-candidate"
+          node tests/quality-hardening-browser.cjs
+      - name: Existing candidate encrypted workspace browser checks
+        if: always()
+        run: |
+          export NODE_PATH="$GITHUB_WORKSPACE/node_modules"
+          cd "$RUNNER_TEMP/af048-candidate"
+          node tests/case-storage-browser.cjs
+          node tests/case-integrated-browser.cjs
+          node tests/case-routes-browser.cjs
