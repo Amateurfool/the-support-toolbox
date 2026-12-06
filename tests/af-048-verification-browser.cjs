@@ -63,5 +63,5 @@ for(const scope of ["/","/the-support-toolbox/"]){
  }}
  }finally{await up.close()}
 }
-}finally{await browser.close();server.close();console.log("AF048 TARGETED BROWSER: "+results.filter(Boolean).length+"/"+results.length+" passed");if(results.length!==38||results.some(x=>!x))process.exitCode=1}
+}finally{await browser.close();server.close();console.log("AF048 TARGETED BROWSER: "+results.filter(Boolean).length+"/"+results.length+" passed");if(results.length!==40||results.some(x=>!x))process.exitCode=1}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
