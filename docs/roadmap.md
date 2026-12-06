@@ -254,3 +254,17 @@ Owner explicitly authorised security review, non-destructive verification and do
 | v1.9.3–v1.9.9 | Not commenced or authorised |
 
 Specific owner decision: accept documentary security assessment and limitations for formal stage closure with residual verification and separate corrective gates retained, or require further owner-only/private independent security evidence before closure. Subsequent v1.9.3 needs distinct explicit commencement authority. No application correction, production publication, tag/release, stable promotion, new tooling/dependency or provider changes, or v2.0 development authorised. Accepted production v1.8.0-rc.1 and rollback v1.7.2-rc.1 retained; documentation-only planning branch. Earlier v1.9.2 not-started wording superseded.
+
+## OT07 — v1.9.2 formally accepted and closed
+
+Owner explicitly accepted and closed [Security Audit & Hardening](v1.9.2-security-audit-hardening.md), including documentary assessment, automated source screening, targeted manual inspection, encryption/storage, hosting, repository/dependency and historical verification evidence, registers and recommended hardening priorities. All 47 [Audit Findings Register](audit-findings-register-v1.9.md) entries and 68 [Deferred Additions Register](deferred-additions-register-v1.9.md) entries retained for appropriate investigation, verification and formal disposition. Fresh dynamic security testing, private provider/repository configuration verification, complete dependency/history scanning and independent security assessment remain outstanding assurance requirements. No new runtime results or independent certification implied. All approved binding requirements, governance, safeguards, accepted limitations and deferrals retained; FD01 DuckDB remains deferred. Earlier OT06 awaiting-decision wording superseded.
+
+| Stage | Status |
+|---|---|
+| v1.9.0 Comprehensive Development Review | Formally accepted and closed — OT03 |
+| v1.9.1 Workflow & Integration Review | Formally accepted and closed — OT05 |
+| v1.9.2 Security Audit & Hardening | Formally accepted and closed — OT07 |
+| v1.9.3 Privacy, Legal & Compliance Audit | Not started — separate explicit owner commencement authority required |
+| v1.9.4–v1.9.9 | Not started — separate programme gates retained |
+
+Accepted production v1.8.0-rc.1 and rollback v1.7.2-rc.1 unchanged. Documentation-only planning branch. No corrective implementation, production publication, stable promotion or v2.0 development authorised. Next gate: explicit owner authorisation to commence v1.9.3; OT07 does not supply it.
