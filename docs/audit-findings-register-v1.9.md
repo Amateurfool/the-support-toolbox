@@ -169,3 +169,7 @@ Owner expressly authorised review/design/preparation/non-destructive verificatio
 
 ## OT10 — Owner operational verification follow-up
 6 December 2026: owner confirmed 6/6 operational checklist items, including retrospective review completion, with no limitation or concern reported. No separate complaint count/outcome supplied. See [verification report](af-048-correction-verification.md). This is owner-confirmed evidence, not independent or dynamic verification. Provider/transfer and other applicable outstanding assurance requirements retained. AF-048 remains open High; all 54 findings and 68 deferrals unchanged. Autoresponse requested for draft only; no adoption, activation, publication or disposition approved.
+
+
+## OT10 — Autoresponse approval follow-up
+Owner approved [standalone autoresponse v1.0](af-048-mailbox-autoresponse-v1.0.md) wording on 6 December 2026; owner activation and delivery/sender-identity verification pending, provisionally 7 December 2026. Six operational confirmations retained. AF-048 remains open High, 54 findings and 68 deferred entries retained; no other disposition, policy adoption, corrective implementation or publication authorised by this wording approval. See [verification report](af-048-correction-verification.md).
