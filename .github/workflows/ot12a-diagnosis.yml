@@ -1,0 +1,50 @@
+name: OT12a offline upgrade diagnosis
+on:
+  push:
+    branches: ['verification/af-003-ot12a-diagnosis']
+    paths: ['.github/workflows/ot12a-diagnosis.yml']
+permissions:
+  contents: read
+jobs:
+  diagnosis:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: root simulation
+            scope: '/'
+            host: ''
+          - label: subpath simulation
+            scope: '/the-support-toolbox/'
+            host: ''
+          - label: Cloudflare live baseline
+            scope: ''
+            host: 'https://the-support-toolbox.pages.dev/'
+          - label: GitHub live baseline
+            scope: ''
+            host: 'https://amateurfool.github.io/the-support-toolbox/'
+    name: ${{ matrix.label }}
+    env:
+      DIAG_SCOPE: ${{ matrix.scope }}
+      DIAG_HOST: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Extract exact baseline and candidate
+        run: |
+          export AF048_BASELINE="$RUNNER_TEMP/af048-baseline" AF048_CANDIDATE="$RUNNER_TEMP/af048-candidate"
+          printf 'AF048_BASELINE=%s\nAF048_CANDIDATE=%s\n' "$AF048_BASELINE" "$AF048_CANDIDATE" >> "$GITHUB_ENV"
+          git fetch --no-tags --depth=1 origin 0819e40bf742d5522c4db2e87df64323f4cb5294 6ba1313958f13e309fe976d330e2968163cff96b
+          mkdir -p "$AF048_BASELINE" "$AF048_CANDIDATE"
+          git archive 0819e40bf742d5522c4db2e87df64323f4cb5294 | tar -x -C "$AF048_CANDIDATE"
+          git archive 6ba1313958f13e309fe976d330e2968163cff96b | tar -x -C "$AF048_BASELINE"
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Run diagnostics without deployment
+        run: node tests/af-003-ot12a-diagnosis.cjs
