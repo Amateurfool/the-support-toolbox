@@ -131,3 +131,13 @@ Maintainer
 **Observations:** None reported by owner. The combined duplicate/loop prevention check does not establish whether the failure involved repeated replies to separate messages, duplicate replies to a single message, an actual automatic reply loop, or another condition. Investigation and separate verification are required; no root cause or provider limitation has yet been established. If actual uncontrolled automatic reply loops occur, disable the autoresponder pending mitigation. Preserve manual correspondence handling and statutory response obligations.
 
 **Disposition:** Activation confirmed; full operational verification incomplete. AF-048 remains open High. No formal release acceptance, finding closure or additional application changes authorised. Both approved wording versions remain unchanged; full v1.0 remains preferred longer term.
+
+### Follow-up investigation — 6 December 2026
+
+Owner clarified that each subsequent email from the same sender received another autoresponse. This establishes repeated acknowledgement of separate messages, not multiple replies to a single message or an actual automatic reply loop. Preserve the original 8/9 historical result; disaggregate the failed combined check for follow-up:
+
+- Repeat-sender frequency suppression: not demonstrated (repeated acknowledgements observed).
+- Multiple acknowledgements to one incoming message: not reported; separate confirmation pending.
+- Automatic reply loop prevention: unverified; separate evidence required.
+
+IONOS UK control-panel guidance describes automatic responses to incoming emails (https://www.ionos.co.uk/help/email/managing-mail-basic/setting-up-an-autoresponder-for-your-email-account-in-the-control-panel/). Its separate Mail Business Webmail guidance documents a 24-hour same-sender interval (https://www.ionos.co.uk/help/email/managing-mail-business/enable-an-automatic-reply-for-mail-business-accounts/). Neither establishes the applicable loop-prevention controls for the current forwarding-only configuration. Do not infer a provider defect or a verified safeguard from these sources. Recommend retaining the existing autoresponse subject to owner oversight, confirming provider handling of automated incoming messages and frequency controls, and disabling the responder if an actual uncontrolled loop occurs. Avoid deliberately creating an uncontrolled two-responder loop. Repeated acknowledgement of separate legitimate messages is not itself an established compliance failure. Formal acceptance of any provider limitation and AF-048 disposition remain pending.
