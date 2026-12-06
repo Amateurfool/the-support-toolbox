@@ -141,3 +141,14 @@ All 67 records retained (64 from v1.9.0 plus DA-065–067). No additional candid
 ## OT05 — owner acceptance of working register — 6 December 2026
 
 Owner formally accepted the v1.9.1 documentary review and retained all 67 Deferred Additions Register entries (FD01 and DA-002–067) for appropriate investigation, verification and formal disposition. Preserve original decisions, rationale, limitations, candidates and statuses, including all prior accepted deferrals and FD01 DuckDB. Register acceptance does not approve any proposed addition, retire any record or change an individual disposition. No implementation, publication, stable promotion or v2.0 development authorised. Previous awaiting-acceptance wording superseded.
+
+
+## OT06 — v1.9.2 security review, 6 December 2026
+
+All 67 accepted records retained. [Security audit](v1.9.2-security-audit-hardening.md) confirms DA-020/021 tooling/dependency approval boundary, DA-022 rotation, DA-023 encrypted packages and DA-025 no recovery/stored-key exclusion remain binding. GitHub's current lockfile guidance is a candidate for DA-021 assessment, not implementation or acquisition approval. No external assessment ordered. FD01 remains deferred, with no research or acquisition.
+
+| ID | Addition | Origin / evidence and reason | Dependencies / benefit and risk | Recommended disposition |
+|---|---|---|---|---|
+| DA-068 | Optional explicit inactivity-lock policy for encrypted case workspace | v1.9.2 OT06 opportunity; [approved design](support-case-storage-design-v1.8.md) deliberately specifies explicit lock/on leaving, no silent automatic lock discarding work and no background lock promise. Not a previously agreed feature or defect. | Threat model, opt-in, predictable warning, pending/unsaved form and temporary buffer handling, browser suspension/visibility behaviour, no plaintext persistence or hidden recovery, accessible controls and synthetic adverse tests. Potential unattended-device exposure reduction; availability and data-loss risks. | Future separately scoped candidate only; retain current explicit lock and no silent auto-discard. Owner decision pending. |
+
+68 unique deferred records (FD01 + DA-002–068). No new feature or corrective implementation authorised.
