@@ -30,3 +30,24 @@ test("AF-048 adopted framework, private blank templates and pending autoresponse
  assert.match(read("docs/af-048-complaints-operations.md"),/Blank private register template/);
  assert.match(read("docs/af-048-mailbox-autoresponse-v1.0.md"),/Activation pending/);
 });
+
+test("OT11a legal and privacy cache counts match the fixed worker allowlist",()=>{
+ const assets=read("sw.js").match(/const ASSETS=Object.freeze\(\[([\s\S]*?)\]\);/)[1].match(/"[^"]+"/g);
+ assert.equal(assets.length,113);
+ assert.equal(new Set(assets).size,113);
+ assert.match(legal,/cache contains 113 fixed application assets/);
+ assert.match(privacy,/Fixed 113 application assets/);
+ assert.doesNotMatch(legal,/cache contains 105 fixed application assets/);
+});
+test("OT11a site-data clearing warnings distinguish encrypted records from cache removal",()=>{
+ for(const s of [legal,privacy]){
+  assert.match(s,/Clearing browser site data may remove [^.]*encrypted Support Case Workbench records, subject to browser behaviour/);
+  assert.match(s,/Saved cases may be lost/);
+  assert.match(s,/Removing only the Toolbox offline cache does not remove saved cases/);
+  assert.match(s,/do not guarantee secure erasure|cannot guarantee secure erasure/);
+ }
+ const guide=read("docs/offline-guide.md");
+ assert.match(guide,/Clearing all site data may also remove workspace preferences and encrypted Support Case Workbench records/);
+ assert.match(guide,/Do not clear all browser site data unless necessary, as this may remove workspace preferences and encrypted Support Case Workbench records/);
+ assert.match(guide,/Removing the cache retains preferences and case DB/);
+});
