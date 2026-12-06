@@ -3,14 +3,16 @@
 // No genuine correspondence, data or production host requests.
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
 const candidate=path.resolve(process.env.AF048_CANDIDATE),baseline=path.resolve(process.env.AF048_BASELINE);
-let tree=candidate,stale=false,staleHits=0;
+let tree=candidate,stale=false,staleHits=0,blockWorker=false,trace=[];
 const rules=fs.readFileSync(path.join(candidate,"_headers"),"utf8").trim().split(/\n(?=\/)/).map(x=>x.trim().split("\n"));
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml"};
 const server=http.createServer((req,res)=>{
  const p=new URL(req.url,"http://localhost").pathname,sub=p.startsWith("/the-support-toolbox/"),route=sub?p.slice("/the-support-toolbox".length):p;
+ if(route==="/sw.js"&&blockWorker){trace.push({route,blocked:true});res.writeHead(503).end();return}
  if(!sub&&route.endsWith("/index.html")){res.writeHead(302,{Location:p.slice(0,-10)}).end();return}
  const filePath=route.endsWith("/")?route+"index.html":route,root=stale&&filePath==="/legal/index.html"?baseline:tree,f=path.resolve(root,"."+filePath);
- if(root===baseline&&stale&&filePath==="/legal/index.html")staleHits++;
+ if(stale&&["/sw.js","/index.html","/about/index.html","/legal/index.html"].includes(filePath))trace.push({route,filePath,tree:root===baseline?"baseline":"candidate"});
+ if(root===baseline&&stale&&filePath==="/legal/index.html"){staleHits++;blockWorker=true;}
  if(!f.startsWith(root+path.sep)||!mime[path.extname(f)]||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404).end();return}
  const h={"Content-Type":mime[path.extname(f)],"Cache-Control":"no-store"};
  if(!sub)for(const [pattern,...lines] of rules)if(pattern==="/*"||pattern===filePath)for(const line of lines){const i=line.indexOf(":"),k=line.slice(0,i).trim(),v=line.slice(i+1).trim();h[k]=h[k]?h[k]+", "+v:v}
@@ -53,15 +55,29 @@ for(const scope of ["/","/the-support-toolbox/"]){
  try{await p.goto(url);
  if(await test("immutable accepted baseline 113-asset installation",()=>prepare(p,"1.8.0-rc.1"))){
  const id=await save(p,url);await p.evaluate(()=>{toolboxPreferences.toggle(toolboxRegistry[0].id);localStorage.setItem("toolbox-theme","light")});
- tree=candidate;stale=true;const prior=staleHits;
- await test("mixed-release legal response fails closed; old cache and case retained",async()=>{await settings(p);await p.locator("#offline-check").click();await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return document.querySelector("#offline-indicator").textContent==="Offline update failed"&&!r.installing&&!r.waiting},null,{timeout:30000});assert.ok(staleHits>prior);const c=await cache(p);assert.equal(Object.keys(c).length,1);assert.ok(Object.entries(c).some(([k,v])=>k.endsWith("1.8.0-rc.1")&&v===113));await intact(p,url,id)});
- stale=false;
- if(await test("successful retry waits with both complete snapshots",async()=>{await settings(p);await p.locator("#offline-check").click();await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,null,{timeout:30000});const c=await cache(p);assert.equal(Object.keys(c).length,2);assert.ok(Object.values(c).every(v=>v===113));assert.match(await p.locator("footer").textContent(),/v1\.8\.0-rc\.1/)})){
- const q=dialog(await up.newPage());await q.goto(url);await test("second controlled tab stays on accepted version",async()=>assert.match(await q.locator("footer").textContent(),/v1\.8\.0-rc\.1/));await p.close();await q.close();await new Promise(r=>setTimeout(r,1000));p=dialog(await up.newPage());await p.goto(url);
+ await p.evaluate(()=>{window.__af048Failures=[];navigator.serviceWorker.addEventListener("message",e=>{if(e.data?.type==="TOOLBOX_INSTALL_FAILURE")window.__af048Failures.push({version:e.data.version,code:e.data.code,asset:e.data.asset})})});
+ tree=candidate;stale=true;blockWorker=false;trace=[];const prior=staleHits;
+ const failureOK=await test("mixed-release legal response fails closed; old cache and case retained",async()=>{try{
+ await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
+ const deadline=Date.now()+30000;let observed=null;
+ while(Date.now()<deadline){observed=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {installing:!!r?.installing,waiting:!!r?.waiting,failures:window.__af048Failures.slice(),indicator:document.querySelector("#offline-indicator").textContent,detail:document.querySelector("#offline-status").textContent}});if(staleHits>prior&&!observed.installing&&!observed.waiting&&observed.failures.some(f=>f.version==="1.8.1-rc.1"&&f.code==="VERSION_MISMATCH"&&f.asset==="legal/index.html")&&observed.indicator==="Offline update failed")break;await new Promise(r=>setTimeout(r,100))}
+ console.log(label+" intended failure "+JSON.stringify({staleHits:staleHits-prior,observed,trace}));
+ assert.ok(staleHits>prior,"No intended stale legal response observed");
+ assert.ok(observed?.failures.some(f=>f.version==="1.8.1-rc.1"&&f.code==="VERSION_MISMATCH"&&f.asset==="legal/index.html"),JSON.stringify(observed));
+ assert.equal(observed.indicator,"Offline update failed");assert.match(observed.detail,/Application release mismatch.*legal\/index\.html/);
+ let settled=null,stableSince=0;
+ const stop=Date.now()+15000;
+ while(Date.now()<stop){const r=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {installing:!!r?.installing,waiting:!!r?.waiting}}),c=await cache(p);settled={...r,c};if(!r.installing&&!r.waiting&&Object.keys(c).length===1&&Object.entries(c).some(([k,v])=>k.endsWith("1.8.0-rc.1")&&v===113)){if(!stableSince)stableSince=Date.now();if(Date.now()-stableSince>=500)break}else stableSince=0;await new Promise(r=>setTimeout(r,50))}
+ assert.ok(stableSince&&Date.now()-stableSince>=500,JSON.stringify(settled));await intact(p,url,id);
+ }finally{console.log(label+" stale response trace "+JSON.stringify(trace))}});
+ stale=false;blockWorker=false;
+ if(await test("successful retry waits with both complete snapshots",async()=>{assert.ok(failureOK,"Intended prior failure not established");await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,null,{timeout:30000});const c=await cache(p);assert.equal(Object.keys(c).length,2,JSON.stringify(c));assert.ok(Object.values(c).every(v=>v===113),JSON.stringify(c));assert.match(await p.locator("footer").textContent(),/v1\.8\.0-rc\.1/)})){
+ const q=dialog(await up.newPage());await up.setOffline(true);await q.goto(url);await up.setOffline(false);await test("second controlled tab stays on accepted version",async()=>assert.match(await q.locator("footer").textContent(),/v1\.8\.0-rc\.1/));await p.close();assert.ok(await q.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await q.close();
+ const deadline=Date.now()+20000;let activated=false;while(Date.now()<deadline&&!activated){for(const w of up.serviceWorkers()){try{activated=await w.evaluate(async()=>self.registration.active?.state==="activated"&&!self.registration.waiting&&(await caches.keys()).length===1&&(await caches.keys()).some(n=>n.endsWith("1.8.1-rc.1")));if(activated)break}catch{}}if(!activated)await new Promise(r=>setTimeout(r,100))}assert.ok(activated,"Candidate did not activate after all controlled tabs closed");p=dialog(await up.newPage());await p.goto(url);
  await test("activation removes old cache, preserves preferences and case",async()=>{await ready(p,"1.8.1-rc.1");const c=await cache(p);assert.equal(Object.keys(c).length,1);assert.ok(Object.entries(c).some(([k,v])=>k.endsWith("1.8.1-rc.1")&&v===113));await intact(p,url,id);assert.equal(await p.evaluate(()=>toolboxPreferences.get().favourites.length),1);assert.equal(await p.evaluate(()=>localStorage.getItem("toolbox-theme")),"light")});
  await test("corrected legal notice accessible offline after update",async()=>{try{await up.setOffline(true);await p.goto(url+"legal/");assert.ok((await p.locator("body").innerText()).includes("Saved cases may be lost"));assert.ok((await p.locator("body").innerText()).includes("Data protection complaints"));assert.match(await p.locator("footer").textContent(),/v1\.8\.1-rc\.1/)}finally{await up.setOffline(false)}});
  }}
- }finally{await up.close()}
+ }finally{stale=false;blockWorker=false;await up.close()}
 }
 }finally{await browser.close();server.close();console.log("AF048 TARGETED BROWSER: "+results.filter(Boolean).length+"/"+results.length+" passed");if(results.length!==40||results.some(x=>!x))process.exitCode=1}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
