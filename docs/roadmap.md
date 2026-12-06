@@ -1,6 +1,6 @@
 # Development Roadmap v1.7
 
-Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1 and closed AF-048. v1.9.0–v1.9.4 closed (5/10); OT16 accepted v1.9.4 evidence-limited accessibility/usability review; v1.9.5 assessment complete at documented evidence level under OT17; OT18 owner decision pending. v2.0 planned only.
+Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1 and closed AF-048. v1.9.0–v1.9.5 closed (6/10); OT18 formally accepted v1.9.5 Functional Accuracy & Reliability at the documented evidence level; separate v1.9.6 commencement authority pending. v2.0 planned only.
 
 ## Current production baseline
 **Privacy Compliance Correction v1.8.1-rc.1 — published, verified and formally accepted 6 December 2026 under OT14.** Published merge/tag `b9df7e80372001a327d4990cbba183cc713f8010`. Previous accepted rollback v1.8.0-rc.1 `6ba1313958f13e309fe976d330e2968163cff96b`; historical v1.7.2-rc.1 retained. [Release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md). No stable promotion or independent certification.
@@ -19,7 +19,7 @@ Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
 | v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
 | v1.8.1 | Privacy Compliance Correction | Complete — accepted under OT14 |
-| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 5/10 stages closed; v1.9.5 assessment complete, OT18 pending |
+| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 6/10 stages closed; v1.9.6 awaiting separate commencement authority |
 | v2.0 | Integrated Support Environment | Planned; pending formal v1.9 completion |
 
 ## Future maintenance requirements
@@ -384,3 +384,7 @@ Owner separately authorised review, design, documentation and non-destructive ve
 ## OT17 — final assessment complete at documented evidence level; OT18 pending
 
 6 December 2026: final evidence reconciliation and [closure recommendation](v1.9.5-functional-accuracy-reliability.md) prepared. Raw stored results confirm 1010/1013 independent engine/contract groups and 16/29 isolated browser groups, local regression 645/646 and repeated historical quality suite 86/86; earlier syntax 103/103 retained. 201/201 sampled utility associations; not full operation/host/independent certification. 59 AF and 68 DA retained, AF-048 scoped closure and FD01 deferral unchanged. AF-059/042/035 recommended corrective priorities, AF-034/041/044 outstanding assurance, AF-058 Low retained. All other limitations and programme exit criteria binding. Five of ten stages closed until explicit OT18; separate commencement authority required for v1.9.6. Production v1.8.1-rc.1 and rollback v1.8.0-rc.1 unchanged; no corrective implementation, publication, stable promotion or v2.0 authorised.
+
+## OT18 — v1.9.5 formally accepted and closed — 6 December 2026
+
+Owner explicitly approved the proposed formal acceptance statement in full, exactly as stated. [Functional Accuracy & Reliability assessment and formal closure](v1.9.5-functional-accuracy-reliability.md) accepted at its documented evidence level, including 201/201 sampled utility associations, all regression/functional/isolated-browser evidence, discrepancies and retained limitations. All 59 AF and 68 DA records retained; corrective priorities accepted as planning only; individual dispositions unchanged, AF-048 scoped closure retained and FD01 DuckDB deferred. Production v1.8.1-rc.1 b9df7e80372001a327d4990cbba183cc713f8010 and rollback v1.8.0-rc.1 6ba1313958f13e309fe976d330e2968163cff96b unchanged. All binding requirements and programme exit criteria remain. Six of ten stages formally closed; v1.9.6–v1.9.9 not commenced. OT18 does not authorise corrective application implementation, production publication, stable promotion or v2.0 development. Separate owner commencement authority required for v1.9.6 Performance, Offline & Technical Maintenance. Earlier pending OT18 language superseded.
