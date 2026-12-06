@@ -10,7 +10,7 @@ See [Privacy](PRIVACY.md) for storage, hosting and offline behaviour, and [secur
 
 ## Reporting a vulnerability
 
-Do not submit customer data, credentials, confidential logs, exploit details or sensitive screenshots in public issues. Use GitHub's private vulnerability reporting for this repository if enabled: https://github.com/Amateurfool/the-support-toolbox/security. If it is unavailable, email [the-support-toolbox@amateur-fools.co.uk](mailto:the-support-toolbox@amateur-fools.co.uk) to arrange secure disclosure. Do not include sensitive details, credentials or customer data in your initial email or disclose them publicly. Include affected version, browser, synthetic reproduction steps, expected and actual behaviour, and potential impact. No response-time or support guarantee is made.
+Do not submit customer data, credentials, confidential logs, exploit details or sensitive screenshots in public issues. Use GitHub's private vulnerability reporting for this repository if enabled: https://github.com/Amateurfool/the-support-toolbox/security. If it is unavailable, email [the-support-toolbox@amateur-fools.co.uk](mailto:the-support-toolbox@amateur-fools.co.uk) to arrange secure disclosure. Do not include sensitive details, credentials or customer data in your initial email or disclose them publicly. Include affected version, browser, synthetic reproduction steps, expected and actual behaviour, and potential impact. No response-time or support guarantee is made for general technical support or vulnerability reports. Applicable statutory data protection complaint, rights and breach duties are unaffected; see [Data Protection Complaints Handling Policy](docs/af-048-complaints-policy-v1.0.md).
 
 ## Supported versions
 
