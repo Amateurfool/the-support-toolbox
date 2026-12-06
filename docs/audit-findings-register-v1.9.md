@@ -277,3 +277,12 @@ Additional specialist engine assertions 296/296 matched: JSON Schema 192 and XSD
 ## OT17 — checkpoint 6
 
 318/318 additional sampled engine/contract groups matched across 60 newly associated registered IDs (Networking 13, Data/File 25, Windows 22). Includes 258 independent Python ipaddress IPv6 reference cases across all prefixes and two addresses, plus manually derived specialist processing/contract expectations. One initial duplicate-detector fixture option corrected and final harness rerun; no product defect established. Crosswalk 151/201 individually attributed fresh sampled associations, 50 remaining; not comprehensive operation, actual browser, vendor or native verification. AF-006/007/033 remain open, all previous discrepancies and evidence gaps retained; 58 AF and 68 DA unchanged, FD01 deferred. [Assessment](v1.9.5-functional-accuracy-reliability.md). No correction or production publication.
+
+
+## OT17 — checkpoint 7: final registered utility associations and XML finding
+
+| ID | Severity | Evidence level | Finding | Recommended action | Disposition |
+|---|---|---|---|---|---|
+| AF-059 | Medium (provisional) | Exact-module Chromium reproduction | [data.js xml()](https://github.com/Amateurfool/the-support-toolbox/blob/b9df7e80372001a327d4990cbba183cc713f8010/assets/js/data.js), blob dfe7e99cc6ebb2b75b5928169aec80956d486721. Malformed XML can return partial document with XHTML parsererror markup rather than reject. Five malformed inputs reproduced in isolated Chromium; three valid controls accepted correctly; DTD rejection passed. No actual UI/host reproduction, egress, execution or real user harm demonstrated. | Prioritise separately authorised cross-browser parser-error detection, preserve legitimate parsererror-named XML, add independent positive/negative regression and actual UI verification before stable promotion. | Open, provisional |
+
+50 remaining utility IDs addressed: 48/48 Node groups, 1/2 initial native browser groups, 3/8 XML follow-up assertions. All 201 IDs have individually attributed sampled evidence; AF-006/007/033 remain open for exhaustive operation-level/independent/vendor coverage. 86/86 targeted historical regression rerun; QA-01–09 reconciled with qualifications; AF-017 narrowed but not closed. All previous 58 findings retained, 59 total, 68 DA unchanged, FD01 deferred. [Assessment](v1.9.5-functional-accuracy-reliability.md) and [crosswalk](v1.9.5-functional-evidence-crosswalk.md). Existing findings and limitations retained, no corrective implementation or publication.
