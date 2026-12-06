@@ -243,3 +243,12 @@ Owner expressly commenced approved accessibility/usability review. [Review recor
 
 ## OT16 — Owner acceptance of working register — 6 December 2026
 Owner formally accepted and closed v1.9.4 at the documented evidence level. All 57 AF records retained; AF-055/056 Medium provisional and AF-057 Low provisional remain open; AF-048 retains scoped closure under OT14. No individual disposition or severity change. Preserve all earlier evidence and limitations, including actual-origin, dynamic, encrypted case, keyboard/AT, speech, real-device, wider-browser and independent formal accessibility assessment requirements. See [review closure](v1.9.4-accessibility-usability-review.md). All mandatory safeguards and follow-up verification remain binding; stage closure does not authorise correction, publication, stable promotion or v2.0. 68 DA retained, FD01 deferred. Separate OT17 required for v1.9.5.
+
+
+## OT17 — v1.9.5 commencement and first functional probes (6 December 2026)
+
+| Ref | Priority | Evidence level | Finding | Recommended action | Status |
+| --- | --- | --- | --- | --- | --- |
+| AF-058 | Low (provisional) | Exact-module Node reproduction | [Calculator engine at accepted baseline](https://github.com/Amateurfool/the-support-toolbox/blob/b9df7e80372001a327d4990cbba183cc713f8010/assets/js/calculators.js), blob 3bb43b3fa12141f6c6e38ccb7b53561bd28c2388. Extreme positive storage input 1e-400, percentage product 1e-200 × 1e-200 / 100, and bandwidth 1e-323 bps convert to zero without qualification. Normal-value and rejection probes otherwise matched (32/35 in total). No ordinary-value discrepancy or actual browser impact established. | Review supported numeric ranges, validation/underflow qualification and UI output formatting; if approved, test rejection or clearly disclosed approximation. No correction authorised. | Open, provisional |
+
+[Assessment checkpoint](v1.9.5-functional-accuracy-reliability.md). Retain all previous 57 findings and dispositions (including AF-048 scoped closure), plus provisional AF-058; 58 total. All 68 DA retained, FD01 deferred. No runtime/test source change, no production change or release promotion. Wider functional review and actual-browser verification outstanding.
