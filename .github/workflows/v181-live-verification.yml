@@ -17,9 +17,6 @@ jobs:
         host: ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
     env:
       BASE_URL: ${{ matrix.host }}
-      AF048_BASELINE: ${{ runner.temp }}/af048-baseline
-      AF048_CANDIDATE: ${{ runner.temp }}/af048-candidate
-      AF048_PROFILE: ${{ runner.temp }}/af048-profile
     steps:
       - name: Verify release identity, absence and Pages source
         env:
@@ -45,6 +42,8 @@ jobs:
           node-version: '22'
       - name: Extract immutable candidate and baseline
         run: |
+          export AF048_BASELINE="$RUNNER_TEMP/af048-baseline" AF048_CANDIDATE="$RUNNER_TEMP/af048-candidate" AF048_PROFILE="$RUNNER_TEMP/af048-profile"
+          printf 'AF048_BASELINE=%s\nAF048_CANDIDATE=%s\nAF048_PROFILE=%s\n' "$AF048_BASELINE" "$AF048_CANDIDATE" "$AF048_PROFILE" >> "$GITHUB_ENV"
           git fetch --no-tags --depth=1 origin 0819e40bf742d5522c4db2e87df64323f4cb5294 6ba1313958f13e309fe976d330e2968163cff96b
           mkdir -p "$AF048_BASELINE" "$AF048_CANDIDATE"
           git archive 0819e40bf742d5522c4db2e87df64323f4cb5294 | tar -x -C "$AF048_CANDIDATE"
