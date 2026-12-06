@@ -17,7 +17,7 @@ Approved by the project owner on 3 December 2026. Applies to project-controlled 
 | Unsolicited sensitive information | Delete as soon as safely practicable |
 | Unresolved correspondence | Retain while necessary; review every 90 days |
 | Security vulnerability reports | Retain only as long as reasonably necessary for investigation, remediation and disclosure; review every 90 days |
-| Data protection requests | Retain minimum necessary evidence of handling and obligations; review every 90 days |
+| Data protection requests and complaints | Retain minimum necessary evidence of handling, accountability and applicable obligations or claims; review every 90 days |
 | Legal correspondence | Retain where reasonably necessary for obligations or legal claims; review every 90 days |
 
 ## Operating rules
@@ -34,3 +34,7 @@ Implementation evidence: owner approval and adoption of monthly resolved-mail re
 ## ICO advice follow-up — 3 December 2026
 
 Business Advice recommends avoiding personal data stored in the inbox and a separate project email from everyday personal use. Dedicated receiving account and prompt deletion/minimisation of unnecessary personal information owner-confirmed; apply across Inbox, Sent and other project copies. Existing 90-day period remains an outer routine retention limit, not a reason to keep unnecessary messages. Owner confirmed prompt minimisation; ongoing execution remains an operational responsibility, not independently audited.
+
+
+## OT11 — complaints-handling addendum adopted 6 December 2026
+Existing monthly resolved-mail review and routine 90-day limit, earlier deletion, unresolved and exception reviews, and justified holds preserved. Complaint records kept only as necessary, no universal statutory retention duration; raw identity evidence removed as soon as no longer needed; private record reviewed on closure. See [adopted operating procedure](af-048-complaints-operations.md). Provider retention is separate. No new storage service or provider authorised.
