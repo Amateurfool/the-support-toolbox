@@ -1,0 +1,56 @@
+name: v1.8.1 live preflight and deployment verification
+on:
+  push:
+    branches: ['operations/v1.8.1-publication']
+    paths: ['.github/workflows/v181-live-verification.yml']
+permissions:
+  contents: read
+  pages: read
+jobs:
+  actual-host:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
+    env:
+      BASE_URL: ${{ matrix.host }}
+      AF048_BASELINE: ${{ runner.temp }}/af048-baseline
+      AF048_CANDIDATE: ${{ runner.temp }}/af048-candidate
+      AF048_PROFILE: ${{ runner.temp }}/af048-profile
+    steps:
+      - name: Verify release identity, absence and Pages source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh api repos/$GH_REPO/git/ref/heads/main --jq '.object.sha' | grep -Fx 8676cea10ae045fbc28ab70fbac8d06cfc21b8d3
+          gh api repos/$GH_REPO/git/ref/tags/v1.8.0-rc.1 --jq '.object.sha' | grep -Fx 6ba1313958f13e309fe976d330e2968163cff96b
+          gh release view v1.8.0-rc.1 --json isPrerelease,isDraft --jq '(.isPrerelease == true and .isDraft == false)' | grep -Fx true
+          for endpoint in git/ref/tags/v1.8.1-rc.1 releases/tags/v1.8.1-rc.1; do
+            if gh api repos/$GH_REPO/$endpoint >/tmp/af048-ref 2>/tmp/af048-error; then echo "Unexpected existing new tag or release"; exit 1; fi
+            grep -F 'HTTP 404' /tmp/af048-error
+          done
+          gh api repos/$GH_REPO/pages --jq '{status,source,build_type,html_url}' > /tmp/af048-pages.json
+          cat /tmp/af048-pages.json
+          python3 -c 'import json; x=json.load(open("/tmp/af048-pages.json")); assert x["source"]["branch"]=="main" and x["source"]["path"]=="/" and x["build_type"]=="legacy"'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Extract immutable candidate and baseline
+        run: |
+          git fetch --no-tags --depth=1 origin 0819e40bf742d5522c4db2e87df64323f4cb5294 6ba1313958f13e309fe976d330e2968163cff96b
+          mkdir -p "$AF048_BASELINE" "$AF048_CANDIDATE"
+          git archive 0819e40bf742d5522c4db2e87df64323f4cb5294 | tar -x -C "$AF048_CANDIDATE"
+          git archive 6ba1313958f13e309fe976d330e2968163cff96b | tar -x -C "$AF048_BASELINE"
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Pre-publication exact baseline and synthetic encrypted workspace seed
+        run: node tests/af-048-live-publication.cjs seed
+      - name: Observe exact deployment and verify actual origin upgrade
+        run: node tests/af-048-live-publication.cjs observe
