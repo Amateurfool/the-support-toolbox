@@ -1,0 +1,53 @@
+name: OT12b verified Privacy Compliance Correction prerelease
+on:
+  push:
+    branches: ['operations/v1.8.1-ot12b']
+    paths: ['.github/workflows/v181-ot12b-prerelease.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prerelease:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b9df7e80372001a327d4990cbba183cc713f8010
+          persist-credentials: false
+      - name: Verify successful actual-host gates and publish exact deployed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = b9df7e80372001a327d4990cbba183cc713f8010
+          gh api repos/$GH_REPO/git/ref/heads/main --jq '.object.sha' | grep -Fx b9df7e80372001a327d4990cbba183cc713f8010
+          gh api repos/$GH_REPO/git/ref/tags/v1.8.0-rc.1 --jq '.object.sha' | grep -Fx 6ba1313958f13e309fe976d330e2968163cff96b
+          gh api repos/$GH_REPO/actions/runs/47639174669 --jq '(.conclusion == "success" and .head_sha == "2cde902f7bb245a5958039110f594cee5dfef55f")' | grep -Fx true
+          gh api repos/$GH_REPO/actions/runs/47639174669/jobs --jq '(.jobs | length == 2 and all(.[]; .conclusion == "success"))' | grep -Fx true
+          gh api repos/$GH_REPO/actions/runs/47639233552 --jq '(.conclusion == "success" and .head_sha == "b9df7e80372001a327d4990cbba183cc713f8010")' | grep -Fx true
+          if gh release view v1.8.1-rc.1 --json tagName >/dev/null 2>&1; then
+            echo "Existing release; no mutation"
+          else
+            if gh api repos/$GH_REPO/git/ref/tags/v1.8.1-rc.1 >/tmp/tag 2>/tmp/tag-error; then
+              echo "Unexpected existing tag; stop"; exit 1
+            fi
+            grep -F 'HTTP 404' /tmp/tag-error
+            gh release create v1.8.1-rc.1 --target b9df7e80372001a327d4990cbba183cc713f8010 --prerelease --latest=false --title "The Support Toolbox v1.8.1-rc.1 — Privacy Compliance Correction" --notes-file - <<'NOTES'
+          Priority privacy and legal notice correction under AF-048, with targeted AF-049 notice accuracy corrections. The adopted complaints-handling policy provides direct contact, accessible optional submission prompts, acknowledgement, investigation, progress and outcome communication and regulator routes. The current cache contains 113 fixed application assets; clearing browser site data may remove encrypted Support Case Workbench records. Cache-only removal is distinct. No secure-erasure guarantee.
+
+          The application and tests are identical to immutable candidate 0819e40bf742d5522c4db2e87df64323f4cb5294. The tag identifies the actual deployed merge, retaining release closure documents and reconciling privacy documentation status. No new functionality, dependency, provider or backend.
+
+          OT12b controlled republication: 646/646 post-merge regressions; enhanced verification rehearsal 20/20; both actual hosts two consecutive exact 114/114 asset sweeps, expected security policy checks and 10/10 actual browser checks each. Complete old and new snapshots verified by exact keys and SHA-256; normal activation and fictional encrypted record, preferences and offline consent preservation. Original OT12 Cloudflare timeout cause remains unproven; no mandatory failure waived.
+
+          Separate owner browser verification and formal acceptance remain required. AF-003, AF-048 and AF-049 remain open. Accepted rollback v1.8.0-rc.1 preserved; FD01 DuckDB deferred. Independent legal/security/formal accessibility and wider real-device assurance limitations retained. Prerelease only, no stable promotion.
+          NOTES
+          fi
+          gh api repos/$GH_REPO/git/ref/tags/v1.8.1-rc.1 --jq '.object.sha' | grep -Fx b9df7e80372001a327d4990cbba183cc713f8010
+          gh release view v1.8.1-rc.1 --json tagName,isPrerelease,isDraft,url,targetCommitish
+          gh release view v1.8.1-rc.1 --json isPrerelease,isDraft --jq '(.isPrerelease == true and .isDraft == false)' | grep -Fx true
