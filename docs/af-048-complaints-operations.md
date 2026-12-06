@@ -46,3 +46,7 @@ H. Rights response/notice footer: You can complain about how the project has han
 
 ## Owner-approved supporting autoresponse — 6 December 2026
 [Mailbox autoresponse v1.0](af-048-mailbox-autoresponse-v1.0.md) wording approved separately by owner. Actual mailbox activation and verification remain pending, provisionally 7 December 2026. This supporting acknowledgement does not replace complaint-specific handling, acknowledgement where automation is suppressed or fails, or statutory deadlines. No operational adoption of this wider candidate procedure or production publication implied.
+
+
+## OT11 — Formal adoption
+Owner adopted this operating procedure and templates on 6 December 2026, accepting six owner-confirmed operational checks. Previous candidate/pending-adoption wording superseded. Approved autoresponse activation pending. Continue manual statutory handling; no actual complaint outcomes asserted. See [implementation checkpoint](af-048-implementation-checkpoint.md).
