@@ -166,3 +166,8 @@ All 68 accepted records (FD01 and DA-002–068) retained with original statuses,
 ## OT09 — Owner acceptance of working register — 6 December 2026
 
 Owner formally accepted and closed the v1.9.3 documentary audit and retained all 68 entries (FD01 and DA-002–068) for appropriate investigation, verification and formal disposition. All original decisions, reasons, exclusions, limitations, candidates and statuses remain unchanged. AF-048 remains a high-priority statutory corrective requirement, not an optional deferred addition; no applicable legal obligation waived. No individual addition or disposition, tooling acquisition, corrective application implementation, publication, stable promotion or v2.0 development authorised. All previously approved governance, security and privacy safeguards remain binding. FD01 DuckDB remains deferred. See [audit closure](v1.9.3-privacy-legal-compliance-audit.md).
+
+
+## OT10 — AF-048 correction preparation — 6 December 2026
+
+All 68 accepted records (FD01 and DA-002–068) retained unchanged. AF-048 is statutory corrective work, not an optional product addition. The [candidate correction](af-048-correction-verification.md) uses existing project contact, plain-text optional prompts and proposed private owner-controlled records; no new backend, complaint portal, external service, provider, account, expenditure, application storage or optional feature authorised or proposed for implementation. Any new arrangement needed to establish lawful safe handling requires separate assessment and owner authority. No new DA entry or disposition. FD01 remains deferred; all previous exclusions and safeguards retained.
