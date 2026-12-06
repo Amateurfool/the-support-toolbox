@@ -137,3 +137,7 @@ Checkpoint totals: 67 records (64 retained + 3 provisional). FD01 DuckDB remains
 
 ## OT04 documentary handoff
 All 67 records retained (64 from v1.9.0 plus DA-065–067). No additional candidate added in continuation. DA-051 activity-to-timeline shortcut: recommend retaining manual alternative and deferral pending separate scope decision; no automatic event creation. DA-055 index editor, DA-032 additional Windows routes, DA-063 scratchpad cross-tool continuity and DA-065–067 remain candidates only, not implementation commitments. No disposition has been approved or changed. Broad persistent/concurrent diagnostic sessions, live execution or external services would require separate architecture/scope approval; existing exclusions and FD01 remain binding. See [workflow review](v1.9.1-workflow-integration-review.md). Owner documentary acceptance required, not acceptance of proposed implementations.
+
+## OT05 — owner acceptance of working register — 6 December 2026
+
+Owner formally accepted the v1.9.1 documentary review and retained all 67 Deferred Additions Register entries (FD01 and DA-002–067) for appropriate investigation, verification and formal disposition. Preserve original decisions, rationale, limitations, candidates and statuses, including all prior accepted deferrals and FD01 DuckDB. Register acceptance does not approve any proposed addition, retire any record or change an individual disposition. No implementation, publication, stable promotion or v2.0 development authorised. Previous awaiting-acceptance wording superseded.
