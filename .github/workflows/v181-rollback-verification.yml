@@ -1,0 +1,49 @@
+name: v1.8.1 OT12 rollback actual-host verification
+on:
+  push:
+    branches: ['operations/v1.8.1-publication']
+    paths: ['.github/workflows/v181-rollback-verification.yml']
+permissions:
+  contents: read
+jobs:
+  restored:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ['https://amateurfool.github.io/the-support-toolbox/', 'https://the-support-toolbox.pages.dev/']
+    env:
+      BASE_URL: ${{ matrix.host }}
+    steps:
+      - name: Verify rollback head, preserved baseline tag and absent corrective release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh api repos/$GH_REPO/git/ref/heads/main --jq '.object.sha' | grep -Fx 830b20b7365ac9471f2dd9128e45326ee01289b2
+          gh api repos/$GH_REPO/git/ref/tags/v1.8.0-rc.1 --jq '.object.sha' | grep -Fx 6ba1313958f13e309fe976d330e2968163cff96b
+          gh release view v1.8.0-rc.1 --json isPrerelease,isDraft --jq '(.isPrerelease == true and .isDraft == false)' | grep -Fx true
+          for endpoint in git/ref/tags/v1.8.1-rc.1 releases/tags/v1.8.1-rc.1; do
+            if gh api repos/$GH_REPO/$endpoint >/tmp/af048-ref 2>/tmp/af048-error; then echo "Unexpected corrective tag/release"; exit 1; fi
+            grep -F 'HTTP 404' /tmp/af048-error
+          done
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Extract immutable baseline and candidate
+        run: |
+          export AF048_BASELINE="$RUNNER_TEMP/af048-baseline" AF048_CANDIDATE="$RUNNER_TEMP/af048-candidate" AF048_PROFILE="$RUNNER_TEMP/af048-profile"
+          printf 'AF048_BASELINE=%s\nAF048_CANDIDATE=%s\nAF048_PROFILE=%s\n' "$AF048_BASELINE" "$AF048_CANDIDATE" "$AF048_PROFILE" >> "$GITHUB_ENV"
+          git fetch --no-tags --depth=1 origin 0819e40bf742d5522c4db2e87df64323f4cb5294 6ba1313958f13e309fe976d330e2968163cff96b
+          mkdir -p "$AF048_BASELINE" "$AF048_CANDIDATE"
+          git archive 0819e40bf742d5522c4db2e87df64323f4cb5294 | tar -x -C "$AF048_CANDIDATE"
+          git archive 6ba1313958f13e309fe976d330e2968163cff96b | tar -x -C "$AF048_BASELINE"
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Verify restored exact assets and fresh synthetic workspace
+        run: node tests/af-048-live-publication.cjs rollback
