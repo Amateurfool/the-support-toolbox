@@ -155,3 +155,21 @@ Owner intends to establish a separate project update/reply address for manual re
 Recommended controls: retain the initial public contact address and approved v1.1 autoresponder; forward both addresses to the existing dedicated mailbox, with no autoresponder on the update address; verify manual From/Reply-To identity and external replies to the update address; prevent disclosure of the private Gmail address; monitor both routes, preserve existing retention, security, accessibility, complaint handling and statutory timescale procedures. The update address should not be treated as a barrier to using the original contact address. Review any public documentation affected by the change after owner verification and separate authorisation.
 
 This proposal mitigates repeated acknowledgements during ongoing manual correspondence but does not establish automatic loop prevention on the original contact address. Provider-side loop assurance remains outstanding; historical 8/9 verification remains unchanged. AF-048 remains open High. No mailbox configuration, application change, production release acceptance or formal finding closure is effected by this record.
+
+### Separate correspondence address — owner verification, 6 December 2026
+
+Owner reports all seven routing verification checks passed:
+
+| Check | Owner result |
+| --- | --- |
+| Update address created in IONOS | Passed |
+| Incoming messages forwarded successfully | Passed |
+| Manual replies use the update address | Passed |
+| External replies return to the dedicated mailbox | Passed |
+| No autoresponse triggered by the update address | Passed |
+| Private Gmail address remains undisclosed | Passed |
+| Original contact address continues to function | Passed |
+
+**Result:** 7/7 passed. Separate correspondence routing is owner-verified and mitigates repeated acknowledgements during ongoing correspondence when recipients use the update address. It does not prevent repeated acknowledgements when recipients continue using the original contact address, establish suppression of multiple acknowledgements to a single incoming message, or establish provider-side automatic loop prevention on the original address. No actual uncontrolled loop has been reported. Retain original 8/9 autoresponder test evidence without retrospectively converting the failed combined check to a pass.
+
+Continue monitoring both correspondence routes and applying existing privacy, retention, accessibility, security and statutory complaint-handling procedures. Retain v1.0 as preferred longer-term wording. Provider assurance and any formal acceptance of residual limitations remain outstanding. The new address is not reproduced here pending explicit public documentation approval. AF-048 remains open High pending review of all applicable operational requirements and formal disposition. No application change, release acceptance or finding closure authorised by this evidence update.
