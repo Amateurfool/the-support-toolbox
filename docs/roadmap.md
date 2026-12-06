@@ -374,3 +374,8 @@ Owner separately authorised review, design, documentation and non-destructive ve
 ## OT17 — v1.9.5 Functional Accuracy & Reliability commencement
 
 6 December 2026: owner authorised assessment and testing. [First checkpoint](v1.9.5-functional-accuracy-reliability.md): exact baseline calculator module verified by Git blob hash, 35 fresh independent Node probes, 32 matched and three extreme-value underflow discrepancies (provisional AF-058 Low). 58 AF and 68 DA retained, prior dispositions unchanged, FD01 deferred. Full archive not available in this session; fresh whole-suite and actual-origin tests outstanding. Production v1.8.1-rc.1 and rollback v1.8.0-rc.1 unchanged. Five of ten stages closed, review in progress; no implementation, publication, stable promotion or v2.0 authorised. Separate closure decision required; historical pending authority wording superseded.
+
+
+## OT17 — functional assessment checkpoint 7
+
+6 December 2026: [assessment](v1.9.5-functional-accuracy-reliability.md) and [crosswalk](v1.9.5-functional-evidence-crosswalk.md) now cover all 201 registered utility IDs at sampled evidence level. 1010/1013 independent engine/route/session/crypto groups, 16/29 isolated browser assertions, 645/646 local regression (known decoding discrepancy), 103/103 syntax, 86/86 repeated targeted historical quality suite. AF-059 provisional Medium reproduced malformed XML acceptance in isolated Chromium; 59 AF and 68 DA retained, FD01 deferred. Existing evidence gaps and findings remain open; final assessment/disposition review pending. Five of ten stages closed; production v1.8.1-rc.1 and rollback v1.8.0-rc.1 unchanged. No correction, publication, stable promotion or v2.0 authorised.
