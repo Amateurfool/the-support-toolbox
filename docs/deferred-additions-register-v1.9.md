@@ -178,3 +178,7 @@ Owner accepted and closed v1.9.4 Accessibility & Usability Review at its documen
 ## OT18 — Owner acceptance of working register — 6 December 2026
 
 Owner formally accepted and closed v1.9.5 Functional Accuracy & Reliability at its documented evidence level. All 68 entries (FD01 and DA-002–068) retained with original reasons, dispositions, exclusions, constraints and approval boundaries unchanged. FD01 DuckDB remains deferred. Corrective findings and proposed priorities are not new feature authorisations. No implementation, dependency acquisition, production publication, stable promotion or v2.0 authorised. [Formal closure](v1.9.5-functional-accuracy-reliability.md).
+
+## OT20 — Owner acceptance of working register — 6 December 2026
+
+Owner formally accepted v1.9.6 at its documented evidence level. All 68 entries (FD01 and DA-002–068) retained with original reasons, constraints, statuses and approval boundaries unchanged. FD01 and DA-012/019/020/031/035/049/068 remain deferred within existing scope; sampled evidence does not establish justification for enabling extended capacity, bundling, new dependencies, cooperative cancellation or other changes. No new entries or individual disposition changes. Maintenance priorities planning only; no implementation, acquisition, configuration changes, publication, stable promotion or v2.0. [Formal closure](v1.9.6-performance-offline-technical-maintenance.md).
