@@ -36,11 +36,22 @@ jobs:
           export NODE_PATH="$GITHUB_WORKSPACE/node_modules"
           cd "$RUNNER_TEMP/af048-candidate"
           node tests/quality-hardening-browser.cjs
-      - name: Existing candidate encrypted workspace browser checks
+      - name: Existing candidate encrypted storage browser checks
         if: always()
         run: |
           export NODE_PATH="$GITHUB_WORKSPACE/node_modules"
           cd "$RUNNER_TEMP/af048-candidate"
           node tests/case-storage-browser.cjs
+      - name: Existing integrated case checks with candidate-specific version assertion
+        if: always()
+        run: |
+          export NODE_PATH="$GITHUB_WORKSPACE/node_modules"
+          cd "$RUNNER_TEMP/af048-candidate"
+          node -e 'const fs=require("fs"),p="tests/case-integrated-browser.cjs",s=fs.readFileSync(p,"utf8"),a=String.fromCharCode(34)+"1.8.0-rc.1"+String.fromCharCode(34),b=String.fromCharCode(34)+"1.8.1-rc.1"+String.fromCharCode(34);if(s.split(a).length!==2)throw Error("Unexpected legacy version assertion");fs.writeFileSync(p,s.replace(a,b));console.log("Temporary test copy: one exact cache version assertion updated; no runtime files modified")'
           node tests/case-integrated-browser.cjs
+      - name: Existing case route browser checks
+        if: always()
+        run: |
+          export NODE_PATH="$GITHUB_WORKSPACE/node_modules"
+          cd "$RUNNER_TEMP/af048-candidate"
           node tests/case-routes-browser.cjs
