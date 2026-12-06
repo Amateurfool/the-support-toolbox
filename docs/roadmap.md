@@ -1,9 +1,9 @@
-# Development Roadmap v1.6
+# Development Roadmap v1.7
 
-Updated 5 December 2026: Support Case Workbench v1.8.0-rc.1 published, verified and formally accepted under OT07. All 14 development stages closed. OT01 now approves the v1.9 Consolidation, Assurance & Release Readiness programme (planning only), including the Deferred Additions Register. v2.0 remains planned, pending formal v1.9 completion. Separate stage commencement, implementation and publication authority required.
+Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1 and closed AF-048. v1.9.0–v1.9.3 closed (4/10); v1.9.4 requires separate OT15 authority. v2.0 planned only.
 
 ## Current production baseline
-**Support Case Workbench v1.8.0-rc.1 — published, verified and formally accepted 5 December 2026.** Immutable application commit `6ba1313958f13e309fe976d330e2968163cff96b`. Both hosts passed automated and owner checks (2,149/2,149 combined). See [release closure](release-closure-v1.8.0-rc.1.md). Previous accepted rollback [v1.7.2-rc.1](release-closure-v1.7.2-rc.1.md), commit `ebcf323f491e21188649692649e2b04aa25f8a7e`. Historical v1.7.1 rollback retained. No stable promotion or independent certification implied.
+**Privacy Compliance Correction v1.8.1-rc.1 — published, verified and formally accepted 6 December 2026 under OT14.** Published merge/tag `b9df7e80372001a327d4990cbba183cc713f8010`. Previous accepted rollback v1.8.0-rc.1 `6ba1313958f13e309fe976d330e2968163cff96b`; historical v1.7.2-rc.1 retained. [Release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md). No stable promotion or independent certification.
 
 | Version | Priority | Status |
 |---|---|---|
@@ -18,7 +18,8 @@ Updated 5 December 2026: Support Case Workbench v1.8.0-rc.1 published, verified 
 | v1.7.1 | Security, Accessibility & Quality Hardening | Complete — v1.7.1-rc.1, published, verified and accepted |
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
 | v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
-| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | OT01 programme approved; v1.9.0 review commenced under OT02; subsequent stages not authorised |
+| v1.8.1 | Privacy Compliance Correction | Complete — accepted under OT14 |
+| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 4/10 stages closed; v1.9.4 awaiting OT15 |
 | v2.0 | Integrated Support Environment | Planned; pending formal v1.9 completion |
 
 ## Future maintenance requirements
@@ -348,3 +349,8 @@ Owner separately authorised review, design, documentation and non-destructive ve
 
 ## OT13 — Owner browser verification complete; formal acceptance outstanding
 6 December 2026: owner reported both published hosts v1.8.1-rc.1 10/10, no outstanding/unconfirmed checks or observations (20/20 owner-confirmed). [OT12b publication record](af-048-ot12b-controlled-republication.md) updated. Owner browser gate complete; mailbox autoresponse activation/delivery and formal release acceptance remain outstanding. Published v1.8.1-rc.1 not yet formally accepted baseline; accepted rollback v1.8.0-rc.1 and historical v1.7.2-rc.1 retained. AF-003/048/049 open; all 54 findings/68 deferrals retained, FD01 deferred, four of ten consolidation stages closed. No production change, stable promotion, v1.9.4 or v2.0 authorised.
+
+
+## OT14 — Formal acceptance and closure — 6 December 2026
+6 December 2026: OT14 explicitly accepted v1.8.1-rc.1 as production baseline, closed AF-048 at recorded evidence level and accepted targeted AF-049 corrections while retaining AF-049 and AF-003 open. All 54 AF and 68 DA records retained; other dispositions unchanged. Owner accepts documented residual autoresponse limitations and mitigation; no further IONOS assurance prerequisite. Full v1.0 preferred longer term; 8/9 and 7/7 historical evidence retained. Continuing statutory duties and all binding governance, privacy, security, maintenance, accessibility, browser-first, encrypted storage, host/workbench and independent assessment limitations remain binding. Previous accepted rollback v1.8.0-rc.1, historical v1.7.2-rc.1 retained. FD01 DuckDB deferred. Corrective workstream closed; v1.9.3 already closed under OT09, 4/10 stages closed. No stable promotion, new corrective implementation or v2.0. Separate OT15 required for v1.9.4.
+[Release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md).
