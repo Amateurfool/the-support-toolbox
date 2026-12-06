@@ -39,4 +39,23 @@ await check("fresh notice links and reflow",async()=>{await f.goto(host+"legal/"
 await check("fresh 113 asset opt-in",async()=>{await f.goto(host);await prepare(f,version)});
 await check("fresh offline legal notice and no unintended egress",async()=>{await ctx.setOffline(true);await f.goto(host+"legal/");assert.ok((await f.locator("body").innerText()).includes("Data protection complaints"));await ctx.setOffline(false);assert.deepEqual(external,[]);assert.deepEqual(errs,[])});
 }finally{await ctx.close();await browser.close()}console.log("LIVE BROWSER RESULT "+host+" "+n+"/10");assert.equal(n,10)}
-(async()=>{if(process.argv[2]==="seed")await seed();else if(process.argv[2]==="observe")await observe();else throw Error("invalid mode")})().catch(e=>{console.error(e);process.exitCode=1});
+async function rollback(){
+ const expected=sha(read(baseline,"index.html"));
+ await wait(async()=>{try{const r=await get(host);return r.status===200&&sha(Buffer.from(await r.arrayBuffer()))===expected}catch{return false}},360000);
+ await wait(async()=>{try{await allAssets(baseline);return true}catch(e){console.log("Restoration still settling: "+e.message);return false}},180000);
+ await headers(baseline);
+ const c=await setup(),p=dialogs(c.pages()[0]||await c.newPage()),external=[],errors=[];
+ c.on("request",r=>{if(!r.url().startsWith(host))external.push(r.url())});p.on("pageerror",e=>errors.push(e.message));
+ let n=0;const check=async(name,fn)=>{await fn();n++;console.log("PASS ROLLBACK "+name)};
+ try{
+ await p.goto(host);
+ await check("accepted version and fresh privacy defaults",async()=>{assert.match(await p.locator("footer").textContent(),/v1\.8\.0-rc\.1/);assert.equal(await p.evaluate(async()=>!navigator.serviceWorker.controller&&(await navigator.serviceWorker.getRegistrations()).length===0&&(await caches.keys()).length===0&&!toolboxPreferences.get().historyEnabled&&(await indexedDB.databases()).length===0),true)});
+ await check("fresh 113 asset offline installation",()=>prepare(p,prev));
+ let id;await check("synthetic encrypted record explicit save and reopen",async()=>{id=await save(p);await intact(p,id)});
+ await check("offline accepted legal and About pages, case retained",async()=>{await c.setOffline(true);await p.goto(host+"legal/");assert.match(await p.locator("footer").textContent(),/1\.8\.0-rc\.1/);await p.goto(host+"about/");assert.match(await p.locator("footer").textContent(),/1\.8\.0-rc\.1/);await p.goto(host);await intact(p,id);await c.setOffline(false)});
+ await check("cache-only removal retains synthetic case across reload",async()=>{await settings(p);await p.locator("#offline-remove").click();await p.waitForFunction(()=>document.querySelector("#offline-status").textContent.includes("Application cache removed"));assert.deepEqual(await cache(p),{});await intact(p,id);await p.reload();await intact(p,id)});
+ await check("no unintended external requests or page errors",async()=>{assert.deepEqual(external,[]);assert.deepEqual(errors,[])});
+ }finally{await c.close()}
+ console.log("ROLLBACK BROWSER RESULT "+host+" "+n+"/6");assert.equal(n,6)
+}
+(async()=>{if(process.argv[2]==="seed")await seed();else if(process.argv[2]==="observe")await observe();else if(process.argv[2]==="rollback")await rollback();else throw Error("invalid mode")})().catch(e=>{console.error(e);process.exitCode=1});
