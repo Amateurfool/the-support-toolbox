@@ -8,8 +8,16 @@ if(!rehearsal){assert.ok(["https://amateurfool.github.io/the-support-toolbox/","
 const version="1.9.9-rc.1",prev="1.8.1-rc.1",cloud=rehearsal?process.env.DIAG_SCOPE==="/":host.includes("pages.dev"),sha=b=>crypto.createHash("sha256").update(b).digest("hex"),read=(root,p)=>fs.readFileSync(path.join(root,p));
 const assetList=root=>JSON.parse("["+read(root,"sw.js").toString().match(/const ASSETS=Object.freeze\(\[([\s\S]*?)\]\);/)[1]+"]");
 async function get(url){return fetch(url,{redirect:"manual",signal:AbortSignal.timeout(20000),headers:{"Cache-Control":"no-cache","User-Agent":"SupportToolbox-ReleaseVerification/1.9.9"}})}
-async function asset(root,p){const u=new URL(p.endsWith("index.html")?p.slice(0,-10):p,host),r=await get(u);assert.equal(r.status,200,p);assert.equal(sha(Buffer.from(await r.arrayBuffer())),sha(read(root,p)),p+" byte mismatch");const mime={".html":"text/html",".js":"javascript",".css":"text/css",".json":"json",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/"};assert.ok(r.headers.get("content-type")?.includes(mime[path.extname(p)]),p+" MIME");}
-async function allAssets(root){const paths=assetList(root);assert.equal(paths.length,113);assert.equal(new Set(paths).size,113);paths.push("sw.js");let n=0;for(let i=0;i<paths.length;i+=6){await Promise.all(paths.slice(i,i+6).map(async p=>{await asset(root,p);n++}));}console.log("LIVE ASSETS "+host+" "+n+"/"+paths.length)}
+class PropagationPending extends Error {}
+function requireRepresentation(root,p,status,digest){
+ if(root===candidate&&[502,503,504].includes(status))throw new PropagationPending(p+" temporary upstream status "+status);
+ assert.equal(status,200,p);
+ const expected=sha(read(root,p));
+ if(root===candidate&&digest!==expected&&digest===sha(read(baseline,p)))throw new PropagationPending(p+" exact predecessor representation");
+ assert.equal(digest,expected,p+" byte mismatch");
+}
+async function asset(root,p){const u=new URL(p.endsWith("index.html")?p.slice(0,-10):p,host),r=await get(u);const digest=sha(Buffer.from(await r.arrayBuffer()));requireRepresentation(root,p,r.status,digest);const mime={".html":"text/html",".js":"javascript",".css":"text/css",".json":"json",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/"};assert.ok(r.headers.get("content-type")?.includes(mime[path.extname(p)]),p+" MIME");}
+async function allAssets(root){const paths=assetList(root);assert.equal(paths.length,113);assert.equal(new Set(paths).size,113);paths.push("sw.js");let n=0;for(let i=0;i<paths.length;i+=6){const settled=await Promise.allSettled(paths.slice(i,i+6).map(async p=>{await asset(root,p);n++}));const failures=settled.filter(x=>x.status==="rejected").map(x=>x.reason);if(failures.length)throw failures.find(e=>!(e instanceof PropagationPending))||failures[0];}console.log("LIVE ASSETS "+host+" "+n+"/"+paths.length)}
 async function headers(root){const rules=read(root,"_headers").toString().trim().split(/\n(?=\/)/).map(b=>b.trim().split("\n")),norm=s=>s.split(";").map(v=>v.trim().replace(/\s+/g," ")).filter(Boolean).sort().join(";");for(const p of ["index.html","about/index.html","legal/index.html","sw.js","assets/js/regex-worker.js","assets/js/log-worker.js","assets/js/log-regex-worker.js","assets/js/windows-worker.js","assets/js/api-worker.js","assets/js/investigation-data-worker.js"]){const r=await get(new URL(p.endsWith("index.html")?p.slice(0,-10):p,host));assert.equal(r.status,200);if(cloud){for(const [rule,...lines] of rules){if(rule!=="/*"&&rule!=="/"+p)continue;for(const l of lines){const i=l.indexOf(":"),k=l.slice(0,i).trim(),v=l.slice(i+1).trim(),actual=r.headers.get(k);assert.ok(actual,k+" absent "+p);if(k==="Content-Security-Policy")assert.ok(actual.split(",").map(norm).includes(norm(v)),p+" CSP");else assert.equal(actual,v,p+" "+k)}}}else if(p.endsWith(".html")){const s=await r.text();assert.match(s,/http-equiv="Content-Security-Policy"/i);assert.match(s,/connect-src 'none'/i)} }console.log("LIVE HEADER SAMPLE 10/10 "+host)}
 const pass="Fictional FA13 release test only";const {chromium}=require("playwright");
 const cache=p=>p.evaluate(async()=>Object.fromEntries(await Promise.all((await caches.keys()).map(async n=>[n,(await(await caches.open(n)).keys()).length]))));
@@ -36,6 +44,8 @@ async function seed(){await allAssets(baseline);await headers(baseline);await no
 
 const watched=[...assetList(candidate),"sw.js"].filter(p=>sha(read(baseline,p))!==sha(read(candidate,p)));
 assert.ok(watched.includes("sw.js")&&watched.includes("index.html"));assert.equal(assetList(candidate).length,113);
+const expectedWatched=["about/index.html","assets/js/calculators-ui.js","assets/js/calculators.js","assets/js/case-session.js","assets/js/case-storage.js","assets/js/case-ui.js","assets/js/connected.js","assets/js/data.js","assets/js/help-data.js","assets/js/help-topics.js","assets/js/help-ui.js","assets/js/investigation-data-parser.js","assets/js/log-ui.js","assets/js/offline-ui.js","assets/js/preferences.js","assets/js/sql-advanced-ui.js","assets/js/sql-scratchpad-ui.js","assets/js/workspace-ui.js","index.html","legal/index.html","sw.js"];
+assert.equal(watched.length,21);assert.deepEqual([...watched].sort(),expectedWatched);
 assert.deepEqual(assetList(baseline),assetList(candidate));
 const snapshot=read(candidate,"sw.js").toString().match(/const SNAPSHOT="([a-f0-9]{64})"/)[1];
 assert.equal(snapshot,"65df181d775592b3562b29c99d49797ee301eca44103b1058542e213d431572c");
@@ -48,7 +58,7 @@ const meta=r=>Object.fromEntries(["etag","cache-control","age","cf-cache-status"
 async function validators(root,seedPhase=false){
  const old=seedPhase?{}:JSON.parse(fs.readFileSync(profile+"-validators","utf8")),out={};
  for(const p of watched){
-  const url=urlFor(p),r=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(15000)}),body=Buffer.from(await r.arrayBuffer());assert.equal(r.status,200,p);assert.equal(sha(body),sha(read(root,p)),p+" ordinary response mismatch");out[p]=meta(r);
+  const url=urlFor(p),r=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(15000)}),body=Buffer.from(await r.arrayBuffer());requireRepresentation(root,p,r.status,sha(body));out[p]=meta(r);
   if(!seedPhase&&old[p]?.etag){
    const q=await fetch(url,{redirect:"manual",headers:{"If-None-Match":old[p].etag,"Cache-Control":"no-cache"},signal:AbortSignal.timeout(15000)});assert.equal(q.status,200,p+" changed resource must not revalidate as old representation");assert.equal(sha(Buffer.from(await q.arrayBuffer())),sha(read(root,p)),p+" conditional mismatch");console.log("FA13 CONDITIONAL "+JSON.stringify({p,old:old[p],status:q.status,new:meta(q)}));
   }
@@ -56,7 +66,7 @@ async function validators(root,seedPhase=false){
  }
  if(seedPhase)fs.writeFileSync(profile+"-validators",JSON.stringify(out));
 }
-async function stableDeployment(){let last="",consecutive=0,end=Date.now()+360000;while(Date.now()<end){try{await allAssets(candidate);await validators(candidate);await headers(candidate);await notFound();consecutive++;console.log("FA13 STABLE SWEEP "+consecutive+"/2 "+host);if(consecutive===2)return;await new Promise(r=>setTimeout(r,3000))}catch(e){consecutive=0;last=e.message;console.log("FA13 DEPLOYMENT NOT SETTLED "+last);await new Promise(r=>setTimeout(r,5000))}}throw Error("Stable deployment not verified: "+last)}
+async function stableDeployment(){let last="",consecutive=0,end=Date.now()+360000;while(Date.now()<end){try{await allAssets(candidate);await validators(candidate);await headers(candidate);await notFound();consecutive++;console.log("FA13 STABLE SWEEP "+consecutive+"/2 "+host);if(consecutive===2)return;await new Promise(r=>setTimeout(r,3000))}catch(e){if(!(e instanceof PropagationPending)){console.log("OT45 HARD STOP "+e.message);throw e}consecutive=0;last=e.message;console.log("FA13 DEPLOYMENT NOT SETTLED "+last);await new Promise(r=>setTimeout(r,5000))}}throw Error("Stable deployment not verified: "+last)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function attachDiagnostics(c,p){
  const events=[],record=(type,x)=>{const item={time:new Date().toISOString(),type,...x};events.push(item);console.log("FA13 EVENT "+JSON.stringify(item))};
@@ -113,10 +123,10 @@ guard();await c.close();c=await setup();p=dialogs(c.pages()[0]||await c.newPage(
 await check("new version activates, preserves encrypted case and preferences",async()=>{await p.waitForFunction(()=>document.querySelector("footer").textContent.includes("1.9.9-rc.1"),null,{timeout:60000});await ready(p,version);const counts=await cache(p);assert.ok(Object.entries(counts).some(([k,v])=>k===cacheKey(version)&&v===113));assert.equal(Object.keys(counts).length,1);await intact(p,id);assert.equal(await p.evaluate(()=>toolboxPreferences.get().favourites.length),1);assert.equal(await p.evaluate(()=>localStorage.getItem("toolbox-theme")),"light");await preserved(p,id);await exactSnapshot(p,candidate,version)});
 await check("wrong passphrase refusal and complete committed record",async()=>{await p.evaluate(async scope=>{const a=toolboxCaseStorage.createAdapter({scope});try{if(a.choice()!=="locked"||a.isUnlocked())throw Error("Unexpected initial state");let refused=false;try{await a.unlock("OT45 deliberately incorrect passphrase")}catch{refused=true}if(!refused||a.isUnlocked()||a.choice()!=="locked")throw Error("Wrong passphrase accepted");let loadRefused=false;try{await a.list()}catch{loadRefused=true}if(!loadRefused)throw Error("Locked list disclosed")}finally{a.dispose()}},host);await intact(p,id)});
 await check("corrected legal notice offline",async()=>{await c.setOffline(true);await p.goto(host+"legal/");const s=await p.locator("body").innerText();for(const w of ["113 fixed application assets","Saved cases may be lost","Data protection complaints","30 days","without completing an internal review","do not guarantee secure erasure"])assert.ok(s.includes(w),w);await p.goto(host+"about/");assert.match(await p.locator("footer").textContent(),/1\.9\.9-rc\.1/);await c.setOffline(false)});
-await check("removing only cache preserves case across reload",async()=>{await p.goto(host);await settings(p);await p.locator("#offline-remove").click();await p.waitForFunction(()=>document.querySelector("#offline-status").textContent.includes("Application cache removed"));assert.deepEqual(await cache(p),{});await intact(p,id);await p.reload();await intact(p,id)});
+await check("removing only cache preserves case across reload",async()=>{await p.goto(host);await settings(p);await p.locator("#offline-remove").click();await p.waitForFunction(()=>document.querySelector("#offline-status").textContent.includes("Application cache removed"));assert.deepEqual(await cache(p),{});await intact(p,id);await p.reload();await intact(p,id);await assertWithdrawn(p);assert.equal(await p.evaluate(()=>toolboxPreferences.get().favourites.length),1);assert.equal(await p.evaluate(()=>toolboxPreferences.get().historyEnabled),true);assert.equal(await p.evaluate(()=>localStorage.getItem("toolbox-theme")),"light")});
 guard();
 }finally{await c.close()}
-const browser=await chromium.launch({channel:"chrome",headless:true});const ctx=await browser.newContext(),f=dialogs(await ctx.newPage()),external=[],errs=[];const freshGuard=observeNetwork(ctx);ctx.on("request",r=>{if(!r.url().startsWith(host))external.push(r.url())});f.on("pageerror",e=>errs.push(e.message));
+const browser=await chromium.launch({channel:"chrome",headless:true});const ctx=await browser.newContext(),f=dialogs(await ctx.newPage()),external=[],errs=[];let local404Phase=false;const freshGuard=observeNetwork(ctx,()=>local404Phase);ctx.on("request",r=>{if(!r.url().startsWith(host))external.push(r.url())});f.on("pageerror",e=>errs.push(e.message));
 try{await f.goto(host);
 await check("fresh privacy defaults",async()=>assert.equal(await f.evaluate(async()=>!navigator.serviceWorker.controller&&(await navigator.serviceWorker.getRegistrations()).length===0&&(await caches.keys()).length===0&&!toolboxPreferences.get().historyEnabled&&(await indexedDB.databases()).length===0),true));
 await check("fresh notice links and reflow",async()=>{await f.goto(host+"legal/");assert.ok(await f.locator('a[href="mailto:the-support-toolbox@amateur-fools.co.uk"]').count());assert.ok(await f.locator('a[href="https://ico.org.uk/make-a-complaint/"]').count());assert.equal(await f.locator("form,input,iframe").count(),0);for(const w of [320,390,1280]){await f.setViewportSize({width:w,height:800});assert.ok(await f.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}await f.keyboard.press("Tab");assert.equal(await f.evaluate(()=>document.activeElement.getAttribute("href")),"#content")});
@@ -131,17 +141,34 @@ await check("offline specialist log worker and explicit connected transfer",asyn
 await check("fresh offline legal notice and no unintended egress",async()=>{await ctx.setOffline(true);await f.goto(host+"legal/");assert.ok((await f.locator("body").innerText()).includes("Data protection complaints"));await ctx.setOffline(false);assert.deepEqual(external,[]);assert.deepEqual(errs,[])});
 await check("candidate 404 navigation, branding and source links",async()=>{
  // The 404 selects GitHub subpath by literal hostname. Loopback subdirectory cannot reproduce that hostname without changing the browser network. Verify real local root link behavior, and retain actual-host assertion for later activation.
- await f.goto(host);await settings(f);await f.locator("#offline-remove").click();await f.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");await f.goto(host+"about/");assert.equal(await f.locator('a[href="https://github.com/Amateurfool/the-support-toolbox"]').count()>0,true);assert.equal(await f.locator('a[href="https://github.com/Amateurfool/the-support-toolbox/blob/main/LICENSE"]').count()>0,true);
- const q=await f.goto(host+"fa13-fictional-missing/nested/");assert.equal(q.status(),404);await f.locator("#home").waitFor();const expected=rehearsal?new URL("/",host).href:host;assert.equal(await f.locator("#home").evaluate(a=>a.href),expected);
+ await f.goto(host);
+ await f.evaluate(async()=>{localStorage.setItem("ot45-unrelated-canary","preserve");const c=await caches.open("ot45-unrelated-canary");await c.put(new URL("ot45-canary",document.baseURI),new Response("preserve"))});
+ await settings(f);await f.locator("#offline-remove").click();await f.waitForFunction(()=>document.querySelector("#offline-status").textContent.includes("Application cache removed"));await f.reload();await assertWithdrawn(f,true);await f.goto(host+"about/");assert.equal(await f.locator('a[href="https://github.com/Amateurfool/the-support-toolbox"]').count()>0,true);assert.equal(await f.locator('a[href="https://github.com/Amateurfool/the-support-toolbox/blob/main/LICENSE"]').count()>0,true);
+ local404Phase=true;const q=await f.goto(host+"fa13-fictional-missing/nested/");assert.equal(q.status(),404);await f.locator("#home").waitFor();const expected=rehearsal?new URL("/",host).href:host;assert.equal(await f.locator("#home").evaluate(a=>a.href),expected);
  if(!rehearsal||cloud)assert.ok(await f.locator("#brand").evaluate(im=>im.complete&&im.naturalWidth>0));else console.log("OT45 local subdirectory 404 hostname/branding limit; actual GitHub verification mandatory");
 });
 freshGuard();
 }finally{await ctx.close();await browser.close()}console.log("OT45 BROWSER RESULT "+host+" "+n+"/13");assert.equal(n,13)}
 
-function observeNetwork(c){
+async function assertWithdrawn(p,canary=false){
+ const state=await p.evaluate(async({scope,canary})=>{
+  const prefix="support-toolbox::"+scope+"::",keys=await caches.keys(),regs=await navigator.serviceWorker.getRegistrations();
+  const ownController=navigator.serviceWorker.controller?.scriptURL===new URL("sw.js",scope).href;
+  return {ownedCache:keys.some(k=>k.startsWith(prefix)),ownedRegistration:regs.some(r=>r.scope===scope),ownController,enabled:localStorage.getItem("support-toolbox-offline-enabled"),disabled:localStorage.getItem("support-toolbox-offline-disabled"),canary:canary?{storage:localStorage.getItem("ot45-unrelated-canary"),cache:keys.includes("ot45-unrelated-canary")?await (await (await caches.open("ot45-unrelated-canary")).match(new URL("ot45-canary",scope)))?.text():null,caseDatabases:(await indexedDB.databases()).filter(x=>x.name.startsWith("support-toolbox-cases")).length}:null}
+ },{scope:host,canary});
+ assert.deepEqual(state,{ownedCache:false,ownedRegistration:false,ownController:false,enabled:null,disabled:"1",canary:canary?{storage:"preserve",cache:"preserve",caseDatabases:0}:null});
+ console.log("OT45 SCOPED WITHDRAWAL VERIFIED");
+}
+function observeNetwork(c,local404Phase=()=>false){
  const external=[],errors=[];const page=p=>p.on("pageerror",e=>errors.push(e.message));c.on("page",page);for(const p of c.pages())page(p);
- c.on("request",r=>{if(!r.url().startsWith(new URL(host).origin+"/"))external.push(r.url())});
- return ()=>{assert.deepEqual(external,[],"unexpected external requests");assert.deepEqual(errors,[],"uncaught browser errors");console.log("OT45 NETWORK OBSERVATION PASS")};
+ c.on("request",r=>{
+  const u=new URL(r.url()),base=new URL(host);
+  if(u.origin===base.origin&&u.pathname.startsWith(base.pathname))return;
+  const knownLoopback404=rehearsal&&!cloud&&local404Phase()&&base.hostname==="127.0.0.1"&&u.origin===base.origin&&!u.search&&["/assets/images/branding/logo.webp","/assets/images/branding/workstation.webp","/assets/images/branding/icon-32.png"].includes(u.pathname);
+  if(knownLoopback404){console.log("OT45 QUALIFIED LOOPBACK 404 RESOURCE "+u.pathname);return}
+  external.push(r.url())
+ });
+ return ()=>{assert.deepEqual(external,[],"unexpected external or out-of-scope requests");assert.deepEqual(errors,[],"uncaught browser errors");console.log("OT45 NETWORK OBSERVATION PASS")};
 }
 const acceptedMain="8f45b8eb11662259e5826cb4e93d50da83657037",acceptedCandidate="f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7",acceptedTree="cf71e2325201dcaa6a1b29539c723b847e9b0e79";
 async function barrier(readRef,deadline,clock=Date.now,pause=sleep){
@@ -169,6 +196,12 @@ async function liveObserve(){
  const m=JSON.parse(fs.readFileSync("ot45-evidence/ready.json","utf8"));const deadline=validateMarker(m);const result=await barrier(async()=>readMain(),deadline);console.log("OT45 APPROVED MERGE IDENTITY "+JSON.stringify(result));await observe();assert.deepEqual(readMain(),result,"main changed during actual verification")
 }
 async function barrierNegativeTests(){
+ assert.throws(()=>requireRepresentation(candidate,"sw.js",200,sha(read(baseline,"sw.js"))),PropagationPending);
+ assert.throws(()=>requireRepresentation(candidate,"sw.js",503,""),PropagationPending);
+ assert.throws(()=>requireRepresentation(candidate,"sw.js",200,"unknown-digest"),e=>!(e instanceof PropagationPending)&&e.code==="ERR_ASSERTION");
+ assert.throws(()=>requireRepresentation(candidate,"sw.js",403,""),e=>!(e instanceof PropagationPending)&&e.code==="ERR_ASSERTION");
+ assert.doesNotThrow(()=>requireRepresentation(candidate,"sw.js",200,sha(read(candidate,"sw.js"))));
+ console.log("OT45 PROPAGATION CLASSIFICATION 5/5 PASS");
  let now=0;await assert.rejects(()=>barrier(async()=>({sha:acceptedMain}),750,()=>now,async()=>{now+=250}),/expired/);assert.equal(now,750);
  await assert.rejects(()=>barrier(async()=>({sha:"unexpected",tree:"bad",base:acceptedMain,head:acceptedCandidate}),Date.now()+1000),/unexpected publication tree/);
  await assert.rejects(()=>barrier(async()=>({sha:"unexpected",tree:acceptedTree,base:"bad",head:acceptedCandidate}),Date.now()+1000),/unexpected publication base/);

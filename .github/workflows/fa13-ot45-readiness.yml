@@ -2,7 +2,7 @@ name: FA13 OT45 isolated live-readiness rehearsal (inert live contract review)
 on:
   push:
     branches: ['operations/v1.9.9-publication-verification']
-    paths: ['.github/workflows/fa13-ot45-readiness.yml']
+    paths: ['.github/workflows/fa13-ot45-readiness.yml', 'tests/fa13-ot45-live-readiness.cjs']
 permissions:
   contents: read
   actions: read
@@ -31,9 +31,12 @@ jobs:
           gh api repos/$GH_REPO/pages --jq '{status,source,build_type,html_url}' > /tmp/fa13-pages.json
           cat /tmp/fa13-pages.json
           python3 -c 'import json; x=json.load(open("/tmp/fa13-pages.json")); assert x["source"]["branch"]=="main" and x["source"]["path"]=="/" and x["build_type"]=="legacy"'
+          gh api repos/$GH_REPO/git/commits/f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7 --jq '.tree.sha' | grep -Fx cf71e2325201dcaa6a1b29539c723b847e9b0e79
+          gh api repos/$GH_REPO/git/ref/heads/operations/v1.9.9-publication-verification --jq '.object.sha' | grep -Fx "$GITHUB_SHA"
           for id in 47865175853 47865176075 47865175825 47865176449 47865175859 47865176058 47865175978 47865175747 47865175838 47865175973 47865176000 47865176671; do
             gh api repos/$GH_REPO/actions/runs/$id --jq '(.conclusion=="success" and .head_sha=="f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7")' | grep -Fx true
           done
+          gh api repos/$GH_REPO/actions/runs/47874359229 --jq '(.conclusion=="success" and .head_sha=="16b8fbf69b8759175f08881ffdf0320b7414b198")' | grep -Fx true
           echo "FA13 identity and exact 12 workflow evidence passed"
   operations:
     needs: identity
