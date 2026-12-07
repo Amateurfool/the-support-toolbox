@@ -1,0 +1,4 @@
+# PA03 — Data Protection Officer Requirement Assessment v1.0
+Adopted 7 December 2026 under [OT35](v1.9.9-frp05-ot35-acceptance.md). Annual review by 7 December 2027 or earlier on material change.
+
+UK GDPR Article 37 mandatory criteria: public authority/body — no; core activities involving large-scale regular/systematic monitoring — no; core activities involving large-scale special-category processing — no; core activities involving large-scale criminal-offence data processing — no. Basis: independent individual operator, [PA01](privacy-accountability-pa01-v1.0.md), [PA02](privacy-accountability-pa02-v1.0.md), OE11–12. Mandatory DPO appointment not indicated under current documented arrangements. Owner remains responsible for privacy governance, records, risks, statutory requests and changes; owner is not formally designated a DPO. Repeat assessment if processing materially changes. Not independent legal opinion or blanket exemption. Source: UK GDPR Article 37.
