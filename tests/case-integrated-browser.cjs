@@ -21,8 +21,73 @@ await check("withdrawal deletes encrypted case store",async()=>{await open();awa
 await check("fresh case package import without placeholder",async()=>{await label("Paste case package JSON").fill(pkg);await button("Validate and preview import").click();await button("Import as new temporary case").click();assert.equal(await label("Reported symptoms").inputValue(),"Synthetic report symptom");await view("Review & case package");assert.equal(await button("Copy reviewed output").isDisabled(),true);assert.equal(await button("Download reviewed output").isDisabled(),true)});
 await check("keyboard navigation, forced colours and reduced motion",async()=>{await page.emulateMedia({forcedColors:"active",reducedMotion:"reduce"});await button("Triage").focus();await page.keyboard.press("Enter");await page.locator("#sql-root section h3").getByText("Triage",{exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Triage");await page.keyboard.press("Tab");assert.equal(await page.evaluate(()=>document.activeElement.getAttribute("aria-label")),"Impact");assert.ok(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches&&matchMedia("(prefers-reduced-motion: reduce)").matches));await page.setViewportSize({width:640,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);await page.emulateMedia({forcedColors:"none",reducedMotion:"no-preference"})});
 await check("malformed import leaves active case unchanged",async()=>{await view("Review & case package");await label("Paste case package JSON").fill('{"schema":"toolbox-case-package","version":1,"version":2}');await button("Validate and preview import").click();assert.equal(await label("Validated import projection").inputValue(),"");await button("Import as new temporary case").click();await view("Overview & My Cases");assert.equal(await label("Reported symptoms").inputValue(),"Synthetic report symptom")});
+
+const key=async name=>{await button(name).focus();await page.keyboard.press("Enter")};
+const heading=async name=>{await page.waitForFunction(name=>document.activeElement?.tagName==="H3"&&document.activeElement.textContent===name,name,{timeout:10000})};
+await check("OT28 keyboard apply and cancelled unrelated action preserve data and focus",async()=>{
+ await label("Reported symptoms").fill("OT28 unapplied synthetic symptom");accept=false;
+ await key("Archive case");assert.equal(await label("Reported symptoms").inputValue(),"OT28 unapplied synthetic symptom");
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Archive case");
+ await key("Apply case changes");await heading("Overview & My Cases");
+ assert.equal(await label("Reported symptoms").inputValue(),"OT28 unapplied synthetic symptom");accept=true;
+});
+await check("OT28 simultaneous planner edits require confirmation and keyboard focus is restored",async()=>{
+ await key("Investigation planner");await heading("Investigation planner");
+ const fields=page.locator('#sql-root fieldset:has(> legend:text-is("Add item"))');assert.equal(await fields.count(),2);
+ const a=fields.nth(0),b=fields.nth(1);
+ const field=x=>x.getByLabel("Summary / step",{exact:true});const add=a.getByRole("button",{name:"Add item",exact:true});
+ await field(a).fill("OT28 synthetic planner step");await field(b).fill("OT28 unapplied synthetic note");
+ accept=false;await add.focus();await page.keyboard.press("Enter");
+ assert.equal(await field(a).inputValue(),"OT28 synthetic planner step");assert.equal(await field(b).inputValue(),"OT28 unapplied synthetic note");
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Add item");
+ accept=true;await add.focus();await page.keyboard.press("Enter");await heading("Investigation planner");
+ await page.getByText("OT28 synthetic planner step",{exact:true}).waitFor();
+ assert.equal(await field(b).inputValue(),"");
+});
+await check("OT28 generating a draft does not discard another unapplied field",async()=>{
+ await key("Escalation & handover");await heading("Escalation & handover");
+ await label("Receiving team / role").fill("OT28 fictional receiving role");
+ accept=false;await key("Generate draft");
+ assert.equal(await label("Receiving team / role").inputValue(),"OT28 fictional receiving role");
+ await key("Overview & My Cases");assert.equal(await label("Receiving team / role").inputValue(),"OT28 fictional receiving role");
+ await key("Apply case changes");await heading("Escalation & handover");accept=true;
+});
+await check("OT28 fixed metadata explanation and reviewed-output keyboard gate",async()=>{
+ await key("Review & case package");await heading("Review & case package");
+ assert.equal(await page.getByText("The case title is always included.",{exact:false}).count(),1);
+ await key("Prepare report");assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Prepare report");
+ assert.ok((await label("Output").inputValue()).includes("Fictional support case"));
+ assert.equal(await button("Copy reviewed output").isDisabled(),true);
+ await key("I have reviewed this exact output");assert.equal(await button("Copy reviewed output").isEnabled(),true);
+});
+await check("OT28 real cross-tab marker invalidation clears temporary UI and restores heading without deleting saved record",async()=>{
+ await key("Overview & My Cases");await heading("Overview & My Cases");
+ const pass="OT28 fictional integrated passphrase";
+ await label("I choose optional encrypted case storage on this authorised device").check();
+ await label("Create a unique workspace passphrase (16–256 characters)").fill(pass);await label("Confirm workspace passphrase").fill(pass);
+ await key("Enable encrypted workspace");await heading("Overview & My Cases");
+ await page.getByText("0 / 50 saved cases",{exact:false}).waitFor();await key("Save current case to encrypted workspace");
+ await page.getByText("1 / 50 saved cases",{exact:false}).waitFor();
+ const other=await context.newPage();try{
+  await other.goto(origin+scope);
+  const marker=await other.evaluate(()=>Object.keys(localStorage).find(x=>x.startsWith("support-toolbox-cases-v1:")&&x.endsWith(":choice")));
+  assert.ok(marker);
+  await key("Investigation planner");await heading("Investigation planner");
+  const privateField=label("Private temporary notes (never saved or exported)");await privateField.fill("OT28 private temporary synthetic text");await privateField.focus();
+  await other.evaluate(k=>{localStorage.removeItem(k);localStorage.setItem(k,"active")},marker);
+  await heading("Overview & My Cases");await button("Unlock saved cases").waitFor();
+  assert.equal(await privateField.count(),0);assert.equal(await button("Investigation planner").isDisabled(),true);
+  await label("Workspace passphrase").fill(pass);await key("Unlock saved cases");
+  await page.getByText("Fictional support case",{exact:true}).waitFor();await key("Open case");
+  await heading("Overview & My Cases");assert.equal(await label("Reported symptoms").inputValue(),"OT28 unapplied synthetic symptom");
+  await page.locator("#back").focus();await other.evaluate(k=>{localStorage.removeItem(k);localStorage.setItem(k,"active")},marker);
+  await button("Unlock saved cases").waitFor();assert.equal(await page.evaluate(()=>document.activeElement.id),"back");
+  await label("Workspace passphrase").fill(pass);await key("Unlock saved cases");await page.getByText("1 / 50 saved cases",{exact:false}).waitFor();
+  await key("Disable and remove saved workspace");await page.getByText("Workspace database removal confirmed; temporary mode.",{exact:true}).waitFor();
+ }finally{await other.close()}
+});
 await check("mobile reflow and no case network transmission or page errors",async()=>{await page.setViewportSize({width:360,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);assert.ok(requests.every(u=>u.startsWith(origin+"/")));assert.equal(requests.some(u=>/Fictional|synthetic|passphrase/i.test(u)),false);assert.deepEqual(errors,[])});
 }finally{await context.close()}
 const offline=await browser.newContext({viewport:{width:1200,height:900}}),op=await offline.newPage();op.on("dialog",d=>d.accept());try{await check("opted-in offline workbench and independent encrypted case persistence",async()=>{await op.goto(origin+scope);await op.locator("#settings").click();await op.locator("#offline-enable").click();await op.keyboard.press("Escape");await op.evaluate(()=>navigator.serviceWorker.ready);await op.reload({waitUntil:"load"});await op.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:25000});assert.match(await op.locator("#offline-status").textContent(),/113\/113/);await offline.setOffline(true);await op.reload({waitUntil:"load"});await op.locator("#search").fill("Support Case Workbench");await op.locator("#open-support-case-workbench").click();const p=op.locator("#sql-root"),b=n=>p.getByRole("button",{name:n,exact:true}),l=n=>p.getByLabel(n,{exact:true});assert.equal(await op.evaluate(async()=> (await indexedDB.databases()).filter(x=>x.name.startsWith("support-toolbox-cases")).length),0);await l("New case title").fill("Offline fictional case");await b("Create case").click();await l("I choose optional encrypted case storage on this authorised device").check();await l("Create a unique workspace passphrase (16–256 characters)").fill("offline fictional passphrase");await l("Confirm workspace passphrase").fill("offline fictional passphrase");await b("Enable encrypted workspace").click();await b("Save current case to encrypted workspace").click();await p.getByText("1 / 50 saved cases",{exact:false}).waitFor();await b("Lock workspace").click();await l("Workspace passphrase").fill("offline fictional passphrase");await b("Unlock saved cases").click();await p.getByText("Offline fictional case",{exact:true}).waitFor();await b("Open case").click();assert.equal(await l("Case title").inputValue(),"Offline fictional case");await b("Disable and remove saved workspace").click();await p.getByText("Workspace database removal confirmed; temporary mode.",{exact:true}).waitFor();assert.equal(await op.evaluate(async()=> (await indexedDB.databases()).filter(x=>x.name.startsWith("support-toolbox-cases")).length),0);assert.ok(await op.evaluate(async()=> (await caches.keys()).some(x=>x.includes("1.9.8-rc.1"))))})}finally{await offline.close()}}
-console.log(n+" integrated support case browser checks passed");
+assert.equal(n,48);console.log(n+" integrated support case browser checks passed");
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

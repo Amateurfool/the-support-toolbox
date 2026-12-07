@@ -22,10 +22,16 @@ jobs:
           printf 'Runner OS: %s\nImage OS: %s\nImage version: %s\n' "${RUNNER_OS:-unknown}" "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
           node --version
           npm --version
-      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Install reviewed CI-only browser dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --prefix tests/ci-tools --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          git diff --exit-code -- tests/ci-tools/package-lock.json
+          printf 'NODE_PATH=%s\n' "$GITHUB_WORKSPACE/tests/ci-tools/node_modules" >> "$GITHUB_ENV"
       - name: Record browser test tool versions
         run: |
-          node -p 'require("playwright/package.json").version'
+          node -e 'const a=require("node:assert/strict"),p=require("node:path");for(const n of ["playwright","playwright-core"]){a.equal(require.resolve(n+"/package.json"),p.resolve("tests/ci-tools/node_modules",n,"package.json"));a.equal(require(n+"/package.json").version,"1.56.1");console.log(n+" "+require(n+"/package.json").version+" (reviewed lockfile)")}'
           google-chrome --version
       - name: Prepare accepted baseline for isolated upgrade testing
         run: |
