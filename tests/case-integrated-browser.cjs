@@ -46,10 +46,10 @@ await check("OT28 simultaneous planner edits require confirmation and keyboard f
 });
 await check("OT28 generating a draft does not discard another unapplied field",async()=>{
  await key("Escalation & handover");await heading("Escalation & handover");
- await label("Receiving team / role").fill("OT28 fictional receiving role");
+ await page.locator("#sql-root").getByRole("textbox",{name:"Receiving team / role",exact:true}).fill("OT28 fictional receiving role");
  accept=false;await key("Generate draft");
- assert.equal(await label("Receiving team / role").inputValue(),"OT28 fictional receiving role");
- await key("Overview & My Cases");assert.equal(await label("Receiving team / role").inputValue(),"OT28 fictional receiving role");
+ assert.equal(await page.locator("#sql-root").getByRole("textbox",{name:"Receiving team / role",exact:true}).inputValue(),"OT28 fictional receiving role");
+ await key("Overview & My Cases");assert.equal(await page.locator("#sql-root").getByRole("textbox",{name:"Receiving team / role",exact:true}).inputValue(),"OT28 fictional receiving role");
  await key("Apply case changes");await heading("Escalation & handover");accept=true;
 });
 await check("OT28 fixed metadata explanation and reviewed-output keyboard gate",async()=>{
