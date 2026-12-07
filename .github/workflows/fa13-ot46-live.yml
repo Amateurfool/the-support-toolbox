@@ -86,16 +86,16 @@ jobs:
           node --version
           google-chrome --version
           node -e 'const a=require("node:assert/strict"),p=require("node:path");for(const n of ["playwright","playwright-core"]){a.equal(require.resolve(n+"/package.json"),p.resolve("tests/ci-tools/node_modules",n,"package.json"));a.equal(require(n+"/package.json").version,"1.56.1")}'
-          node --check tests/fa13-ot45-live-readiness.cjs
+          node --check tests/fa13-ot46-live-verification.cjs
       - name: Confirm separately authorised live interlock
-        run: grep -F 'const LIVE_ENABLED=true;' tests/fa13-ot45-live-readiness.cjs
+        run: grep -F 'const LIVE_ENABLED=true;' tests/fa13-ot46-live-verification.cjs
       - name: Seed disposable synthetic profile on exact accepted predecessor
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           mkdir -p ot45-evidence
-          node tests/fa13-ot45-live-readiness.cjs live-seed 2>&1 | tee ot45-evidence/seed.log
+          node tests/fa13-ot46-live-verification.cjs live-seed 2>&1 | tee ot45-evidence/seed.log
       - name: Upload redacted readiness marker only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -107,7 +107,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
-          node tests/fa13-ot45-live-readiness.cjs live-observe 2>&1 | tee ot45-evidence/observe.log
+          node tests/fa13-ot46-live-verification.cjs live-observe 2>&1 | tee ot45-evidence/observe.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
