@@ -1,4 +1,6 @@
-# Log Analysis Workbench v1.4 — candidate guide
+# Log Analysis Workbench — introduced in v1.4
+
+This guide retains the approved capability boundaries of its originating release. Those capabilities are included in accepted v1.9.9-rc.1; see [current release status](v1.9.9-release-preparation.md). Historical references and wider compatibility limitations remain applicable.
 
 This is a local, session-only diagnostic aid, not a universal parser, forensic tool or root-cause engine. Use synthetic or authorised non-sensitive material. Do not enter live credentials or tokens. Never use analysis alone to make production changes.
 

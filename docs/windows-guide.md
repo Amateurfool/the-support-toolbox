@@ -1,4 +1,6 @@
-# Windows & System Administration Workbench — development guide
+# Windows & System Administration Workbench — introduced in v1.5
+
+This guide retains the approved capability boundaries of its originating release. Those capabilities are included in accepted v1.9.9-rc.1; see [current release status](v1.9.9-release-preparation.md). Historical references and wider compatibility limitations remain applicable.
 
 Open the Windows & System Administration category. The 27 modes share a temporary investigation session. Use fictional examples or authorised, minimised evidence. Never enter live credentials, access tokens or confidential customer data without appropriate authorisation. No command/script execution, remote collection, device connection, privilege escalation or configuration changes are implemented.
 

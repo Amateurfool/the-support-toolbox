@@ -1,4 +1,6 @@
-# Database & SQL — v1.3 candidate
+# Database & SQL — Advanced SQL Workbench introduced in v1.3
+
+The bounded review-only SQL capabilities are included in accepted v1.9.9-rc.1. The original scope and simulator limitations remain binding; see [current release status](v1.9.9-release-preparation.md).
 
 The following seven legacy tools are retained for compatibility.
 
@@ -24,7 +26,7 @@ Text IN: O'Brien becomes 'O''Brien'. Numeric IN: 1,2,2 becomes IN (1, 2) with co
 
 Run node --test tests/*.test.cjs and node --check for every assets/js/*.js file. See testing.md for browser acceptance.
 
-## Advanced SQL Workbench (candidate)
+## Advanced SQL Workbench (introduced in v1.3)
 Choose Database & SQL, then filter by tool group. Original IDs are preserved. The advanced utilities have separate controls and contextual instructions. Select the matching dialect before generating or reviewing text. All output is review-only; placeholders and binding metadata are separate. Copy/export a review bundle when available to retain these together; plain SQL text transfers do not retain metadata or the source dialect automatically.
 
 | Group | Advanced modes |

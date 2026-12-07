@@ -1,6 +1,6 @@
 # Connected Workbench — source-derived inventory
 
-Unpublished cumulative corrective source. All 58 text routes below derived from tools.js and connected.js; source/target/field/limit correspondence only, not real-route delivery evidence. Limits are UTF-16 code units. CR/CRLF refusal applies in the corrective copy. Confirmed transfer clears source; save an authorised copy first if needed.
+Historical v1.9.8 cumulative corrective source inventory, retained as the source-derived route reference for the published v1.9.9-rc.1 release. All 58 text routes below derived from tools.js and connected.js; source/target/field/limit correspondence only, not real-route delivery evidence. Limits are UTF-16 code units. CR/CRLF refusal applies in the accepted v1.9.9-rc.1 release. Targeted integrated and representative actual-host transfers passed; exhaustive pair coverage remains outstanding. Confirmed transfer clears source; save an authorised copy first if needed.
 
 | Source | Destination | Field | Maximum |
 |---|---|---|---:|
