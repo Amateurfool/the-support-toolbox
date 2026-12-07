@@ -127,10 +127,10 @@ await check("OT29 idle choice refresh preserves temporary work and unrelated una
   const privateNote=label("Private temporary notes (never saved or exported)"),step=page.locator('#sql-root fieldset:has(> legend:text-is("Add item"))').first().getByLabel("Summary / step",{exact:true});
   await privateNote.fill("OT29 synthetic private buffer");await step.fill("OT29 unapplied planner step");await step.focus();
   await other.evaluate(k=>localStorage.setItem(k,"active"),marker);
-  await page.getByText("Encrypted local workspace — locked",{exact:false}).waitFor({timeout:10000});
+  await page.locator("#sql-root [role=status]").filter({hasText:/^Encrypted local workspace — locked · /}).waitFor({timeout:10000});
   assert.equal(await privateNote.inputValue(),"OT29 synthetic private buffer");assert.equal(await step.inputValue(),"OT29 unapplied planner step");assert.equal(await step.evaluate(e=>e===document.activeElement),true);
   await other.evaluate(k=>localStorage.removeItem(k),marker);
-  await page.getByText("Temporary mode",{exact:false}).waitFor({timeout:10000});
+  await page.locator("#sql-root [role=status]").filter({hasText:/^Temporary mode · /}).waitFor({timeout:10000});
   assert.equal(await privateNote.inputValue(),"OT29 synthetic private buffer");assert.equal(await step.inputValue(),"OT29 unapplied planner step");
   assert.equal(await page.evaluate(async()=> (await indexedDB.databases()).filter(d=>d.name.startsWith("support-toolbox-cases")).length),0);
  }finally{await other.evaluate(k=>localStorage.removeItem(k),marker);await other.close()}
