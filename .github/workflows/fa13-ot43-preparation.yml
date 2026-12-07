@@ -9,6 +9,8 @@ permissions:
   pages: read
 jobs:
   identity:
+    # Explicit runtime guard supplements the exact branch-specific trigger.
+    if: github.ref == 'refs/heads/operations/v1.9.9-publication-verification' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
