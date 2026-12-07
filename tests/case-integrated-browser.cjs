@@ -106,8 +106,37 @@ await check("OT28 real cross-tab marker invalidation clears temporary UI and res
   await key("Disable and remove saved workspace");await page.getByText("Workspace database removal confirmed; temporary mode.",{exact:true}).waitFor();
  }finally{await other.close()}
 });
+await check("OT29 idle choice refresh preserves temporary work and unrelated unapplied edits",async()=>{
+ const marker="support-toolbox-cases-v1:"+scope+":choice";
+ await label("New case title").fill("OT29 synthetic temporary case");await key("Create case");await heading("Overview & My Cases");
+ const symptom=label("Reported symptoms");await symptom.fill("OT29 unapplied temporary symptom");await symptom.focus();
+ const other=await context.newPage();try{
+  await other.goto(origin+scope);
+  await other.evaluate(k=>localStorage.setItem(k,"active"),marker);
+  await button("Unlock saved cases").waitFor({timeout:10000});
+  assert.equal(await symptom.inputValue(),"OT29 unapplied temporary symptom");assert.equal(await symptom.evaluate(e=>e===document.activeElement),true);
+  assert.equal(await button("Enable encrypted workspace").count(),0);
+  await label("Workspace passphrase").focus();await other.evaluate(k=>localStorage.removeItem(k),marker);
+  await button("Enable encrypted workspace").waitFor({timeout:10000});await heading("Overview & My Cases");
+  assert.equal(await symptom.inputValue(),"OT29 unapplied temporary symptom");
+  assert.equal(await label("I choose optional encrypted case storage on this authorised device").isChecked(),false);
+  await page.locator("#back").focus();await other.evaluate(k=>localStorage.setItem(k,"active"),marker);
+  await button("Unlock saved cases").waitFor({timeout:10000});assert.equal(await page.evaluate(()=>document.activeElement.id),"back");
+  await other.evaluate(k=>localStorage.removeItem(k),marker);await button("Enable encrypted workspace").waitFor({timeout:10000});
+  await key("Apply case changes");await heading("Overview & My Cases");await key("Investigation planner");await heading("Investigation planner");
+  const privateNote=label("Private temporary notes (never saved or exported)"),step=page.locator('#sql-root fieldset:has(> legend:text-is("Add item"))').first().getByLabel("Summary / step",{exact:true});
+  await privateNote.fill("OT29 synthetic private buffer");await step.fill("OT29 unapplied planner step");await step.focus();
+  await other.evaluate(k=>localStorage.setItem(k,"active"),marker);
+  await page.getByText("Encrypted local workspace — locked",{exact:false}).waitFor({timeout:10000});
+  assert.equal(await privateNote.inputValue(),"OT29 synthetic private buffer");assert.equal(await step.inputValue(),"OT29 unapplied planner step");assert.equal(await step.evaluate(e=>e===document.activeElement),true);
+  await other.evaluate(k=>localStorage.removeItem(k),marker);
+  await page.getByText("Temporary mode",{exact:false}).waitFor({timeout:10000});
+  assert.equal(await privateNote.inputValue(),"OT29 synthetic private buffer");assert.equal(await step.inputValue(),"OT29 unapplied planner step");
+  assert.equal(await page.evaluate(async()=> (await indexedDB.databases()).filter(d=>d.name.startsWith("support-toolbox-cases")).length),0);
+ }finally{await other.evaluate(k=>localStorage.removeItem(k),marker);await other.close()}
+});
 await check("mobile reflow and no case network transmission or page errors",async()=>{await page.setViewportSize({width:360,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);assert.ok(requests.every(u=>u.startsWith(origin+"/")));assert.equal(requests.some(u=>/Fictional|synthetic|passphrase/i.test(u)),false);assert.deepEqual(errors,[])});
 }finally{await context.close()}
 const offline=await browser.newContext({viewport:{width:1200,height:900}}),op=await offline.newPage();op.on("dialog",d=>d.accept());try{await check("opted-in offline workbench and independent encrypted case persistence",async()=>{await op.goto(origin+scope);await op.locator("#settings").click();await op.locator("#offline-enable").click();await op.keyboard.press("Escape");await op.evaluate(()=>navigator.serviceWorker.ready);await op.reload({waitUntil:"load"});await op.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",{},{timeout:25000});assert.match(await op.locator("#offline-status").textContent(),/113\/113/);await offline.setOffline(true);await op.reload({waitUntil:"load"});await op.locator("#search").fill("Support Case Workbench");await op.locator("#open-support-case-workbench").click();const p=op.locator("#sql-root"),b=n=>p.getByRole("button",{name:n,exact:true}),l=n=>p.getByLabel(n,{exact:true});assert.equal(await op.evaluate(async()=> (await indexedDB.databases()).filter(x=>x.name.startsWith("support-toolbox-cases")).length),0);await l("New case title").fill("Offline fictional case");await b("Create case").click();await l("I choose optional encrypted case storage on this authorised device").check();await l("Create a unique workspace passphrase (16–256 characters)").fill("offline fictional passphrase");await l("Confirm workspace passphrase").fill("offline fictional passphrase");await b("Enable encrypted workspace").click();await b("Save current case to encrypted workspace").click();await p.getByText("1 / 50 saved cases",{exact:false}).waitFor();await b("Lock workspace").click();await l("Workspace passphrase").fill("offline fictional passphrase");await b("Unlock saved cases").click();await p.getByText("Offline fictional case",{exact:true}).waitFor();await b("Open case").click();assert.equal(await l("Case title").inputValue(),"Offline fictional case");await b("Disable and remove saved workspace").click();await p.getByText("Workspace database removal confirmed; temporary mode.",{exact:true}).waitFor();assert.equal(await op.evaluate(async()=> (await indexedDB.databases()).filter(x=>x.name.startsWith("support-toolbox-cases")).length),0);assert.ok(await op.evaluate(async()=> (await caches.keys()).some(x=>x.includes("1.9.8-rc.1"))))})}finally{await offline.close()}}
-assert.equal(n,48);console.log("OT28_UI_RESTORATION_SUMMARY "+JSON.stringify(rvUIObservations));assert.deepEqual(rvUIObservations,[],"Unresolved restored-choice UI state: re-entry recovery is not a passing substitute for live refresh");console.log(n+" integrated support case browser checks passed");
+assert.equal(n,50);console.log("OT28_UI_RESTORATION_SUMMARY "+JSON.stringify(rvUIObservations));assert.deepEqual(rvUIObservations,[],"Unresolved restored-choice UI state: re-entry recovery is not a passing substitute for live refresh");console.log(n+" integrated support case browser checks passed");
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

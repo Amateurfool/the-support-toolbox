@@ -228,12 +228,12 @@ const ASSET_DIGESTS=Object.freeze({
   "assets/js/case-model.js": "8cf00bfe455ea130dd006c4a8885420e6deefeb71371be1530f4123f182945e7",
   "assets/js/case-package.js": "05c9efed4a5dc56e9399a78febe21434d819d55280d7b6b63430ae1288381c73",
   "assets/js/case-crypto.js": "a8d57860e2b5ebe4302fd747ca2403cd0d4283d4726226cb505171e380ca3a36",
-  "assets/js/case-storage.js": "2bd73e7c1ca8dc2a525572657bf6fc6d34e7f6d1116c6b7f22894f2d44882cad",
+  "assets/js/case-storage.js": "4ac5054f90f513f7ab8f5270a891c5519a93832ba404d495a1d6fe84c141639c",
   "assets/js/case-session.js": "96bf4e6a59592d87f84cd8755db93dd84d3865b3d2d05d2eaaa9d3ab84db05ac",
   "assets/js/case-workflows.js": "8eaf58c4f8d9e9ec68264a661c60fbb7f0499d0db3fa80bd28387efbf25c0b23",
-  "assets/js/case-ui.js": "f02bf23a9c293952f9ea0abf90b2f8caf239e1972d54e63443e8133bb2e52dab"
+  "assets/js/case-ui.js": "92fba19633322d1dbbbbc79fec5d40e9e564272a824f6f2e1406973e438506d7"
 });
-const SNAPSHOT="434c08578c6cd32c3441d275e252f76d061ac37cad04180678f2f0a43be1c719";
+const SNAPSHOT="295ec160f0a9bc1347f3ed71dd88242585c7f35a65c2dc55c521d22e00e16552";
 const CACHE=PREFIX+VERSION+"::"+SNAPSHOT;
 const sha256=async response=>Array.from(new Uint8Array(await self.crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("");
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);

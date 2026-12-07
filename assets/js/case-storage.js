@@ -7,7 +7,7 @@ const fail=m=>{throw Error(m)};
 function validEnvelope(e){if(!e||e.version!==1||Object.keys(e).length!==6||!["id","revision","size","version","iv","cipher"].every(k=>Object.hasOwn(e,k)))fail("Corrupt encrypted envelope");M.id(e.id);if(!Number.isSafeInteger(e.revision)||e.revision<1||!Number.isSafeInteger(e.size)||e.size<1||e.size>M.L.caseBytes||!(e.iv instanceof Uint8Array)||e.iv.length!==12||!(e.cipher instanceof Uint8Array)||e.cipher.length!==e.size+16)fail("Corrupt encrypted envelope");return e}
 function validMeta(m){if(!m||Object.keys(m).length!==10||!["version","state","workspace","generation","salt","sentinel","settings","writes","count","bytes"].every(k=>Object.hasOwn(m,k))||m.version!==SCHEMA||![ACTIVE,PENDING].includes(m.state)||!(m.salt instanceof Uint8Array)||m.salt.length!==16)fail("Invalid workspace metadata");M.id(m.workspace);M.id(m.generation);for(const [k,max] of [["writes",MAX_WRITES],["count",M.L.cases],["bytes",M.L.totalBytes]])if(!Number.isSafeInteger(m[k])||m[k]<0||m[k]>max)fail("Invalid workspace counters");validEnvelope(m.sentinel);validEnvelope(m.settings);if(m.sentinel.id!==m.workspace||m.settings.id!==m.workspace)fail("Invalid workspace metadata");return m}
 function inventory(rows,meta){if(!Array.isArray(rows)||rows.length>M.L.cases)fail("Workspace case limit");let bytes=0;const ids=new Set();for(const e of rows){validEnvelope(e);if(ids.has(e.id))fail("Duplicate stored case");ids.add(e.id);bytes+=e.size}if(bytes>M.L.totalBytes||rows.length!==meta.count||bytes!==meta.bytes)fail("Workspace inventory mismatch");return bytes}
-function createAdapter({indexedDB=root.indexedDB,storage=root.localStorage,scope, onLock=()=>{}}={}){
+function createAdapter({indexedDB=root.indexedDB,storage=root.localStorage,scope, onLock=()=>{}, onChoiceChange=()=>{}}={}){
  if(typeof scope!=="string"||!scope||scope.length>512)fail("Missing storage scope");const name="support-toolbox-cases-v1:"+scope, marker=name+":choice";
  let db=null,key=null,workspace=null,generation=null,epoch=0,pending=new Set(),queue=Promise.resolve(),locked=false,opening=0,openingDB=null,openingCancelled=false,openingChoice=null;
  const choice=()=>{try{const v=storage.getItem(marker);return v===null?"temporary":v===ACTIVE?"locked":v===PENDING?PENDING:"invalid"}catch{return "unavailable"}};
@@ -18,8 +18,9 @@ function createAdapter({indexedDB=root.indexedDB,storage=root.localStorage,scope
   if(e.storageArea&&e.storageArea!==storage)return;
   if(e.key!==null&&e.key!==marker)return;
   if(opening&&!openingCancelled||(key||db)&&(e.key===null||e.newValue!==ACTIVE||e.oldValue!==ACTIVE||choice()!=="locked"))markLocked();
+  else if(!key&&!db&&(!opening||openingCancelled))onChoiceChange();
  };
- const checkChoice=()=>{if(opening&&!openingCancelled&&choice()!==openingChoice||(key||db)&&choice()!=="locked")markLocked()};
+ const checkChoice=()=>{if(opening&&!openingCancelled&&choice()!==openingChoice||(key||db)&&choice()!=="locked")markLocked();else if(!key&&!db&&(!opening||openingCancelled))onChoiceChange()};
  root.addEventListener?.("storage",observe);root.addEventListener?.("focus",checkChoice);
  root.document?.addEventListener?.("visibilitychange",checkChoice);
  const openingOperation=async(fn,...args)=>{if(opening)fail("Workspace operation already pending");opening++;openingCancelled=false;openingChoice=choice();try{return await fn(...args)}finally{opening--;openingDB=null;openingChoice=null}};
