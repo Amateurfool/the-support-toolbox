@@ -1,0 +1,187 @@
+name: FA13 OT43 read-only publication preparation
+on:
+  push:
+    branches: ['operations/v1.9.9-publication-verification']
+    paths: ['.github/workflows/fa13-ot43-preparation.yml']
+permissions:
+  contents: read
+  actions: read
+  pages: read
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Confirm exact refs and nondeploying source
+        run: |
+          set -eu
+          gh api repos/$GH_REPO/git/ref/heads/main --jq '.object.sha' | grep -Fx 8f45b8eb11662259e5826cb4e93d50da83657037
+          gh api repos/$GH_REPO/git/ref/heads/development/v1.9.8-final-refinements --jq '.object.sha' | grep -Fx f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7
+          gh api repos/$GH_REPO/git/ref/tags/v1.8.1-rc.1 --jq '.object.sha' | grep -Fx b9df7e80372001a327d4990cbba183cc713f8010
+          gh api repos/$GH_REPO/git/ref/tags/v1.8.0-rc.1 --jq '.object.sha' | grep -Fx 6ba1313958f13e309fe976d330e2968163cff96b
+          for endpoint in git/ref/tags/v1.9.9-rc.1 releases/tags/v1.9.9-rc.1; do
+            if gh api repos/$GH_REPO/$endpoint >/tmp/fa13-ref 2>/tmp/fa13-error; then echo 'Unexpected release/tag'; exit 1; fi
+            grep -F 'HTTP 404' /tmp/fa13-error
+          done
+          gh api repos/$GH_REPO/pages --jq '{status,source,build_type,html_url}' > /tmp/fa13-pages.json
+          cat /tmp/fa13-pages.json
+          python3 -c 'import json; x=json.load(open("/tmp/fa13-pages.json")); assert x["source"]["branch"]=="main" and x["source"]["path"]=="/" and x["build_type"]=="legacy"'
+          for id in 47865175853 47865176075 47865175825 47865176449 47865175859 47865176058 47865175978 47865175747 47865175838 47865175973 47865176000 47865176671; do
+            gh api repos/$GH_REPO/actions/runs/$id --jq '(.conclusion=="success" and .head_sha=="f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7")' | grep -Fx true
+          done
+          echo "FA13 identity and exact 12 workflow evidence passed"
+  operations:
+    needs: identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: rehearse
+            scope: /
+            host: ''
+            label: root-rehearsal
+          - mode: rehearse
+            scope: /the-support-toolbox/
+            host: ''
+            label: subdirectory-rehearsal
+          - mode: baseline
+            scope: /
+            host: https://the-support-toolbox.pages.dev/
+            label: cloudflare-baseline
+          - mode: baseline
+            scope: /the-support-toolbox/
+            host: https://amateurfool.github.io/the-support-toolbox/
+            label: github-baseline
+    env:
+      BASE_URL: ${{ matrix.host }}
+      DIAG_SCOPE: ${{ matrix.scope }}
+      FA13_BASELINE: ${{ runner.temp }}/fa13-baseline
+      FA13_CANDIDATE: ${{ runner.temp }}/fa13-candidate
+      FA13_PROFILE: ${{ runner.temp }}/fa13-profile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install approved locked browser tooling
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --prefix tests/ci-tools --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          git diff --exit-code -- tests/ci-tools/package-lock.json
+          printf 'NODE_PATH=%s\n' "$GITHUB_WORKSPACE/tests/ci-tools/node_modules" >> "$GITHUB_ENV"
+      - name: Extract and verify immutable archives
+        run: |
+          git fetch --no-tags --depth=1 origin f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7 b9df7e80372001a327d4990cbba183cc713f8010
+          mkdir -p "$FA13_BASELINE" "$FA13_CANDIDATE"
+          git archive f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7 | tar -x -C "$FA13_CANDIDATE"
+          git archive b9df7e80372001a327d4990cbba183cc713f8010 | tar -x -C "$FA13_BASELINE"
+          node --version
+          google-chrome --version
+          node -e 'const a=require("node:assert/strict"),p=require("node:path");for(const n of ["playwright","playwright-core"]){a.equal(require.resolve(n+"/package.json"),p.resolve("tests/ci-tools/node_modules",n,"package.json"));a.equal(require(n+"/package.json").version,"1.56.1")}'
+          node --check tests/fa13-publication-verification.cjs
+      - name: Execute bounded verification mode
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -o pipefail
+          mkdir -p fa13-evidence
+          node tests/fa13-publication-verification.cjs "$MODE" 2>&1 | tee fa13-evidence/result.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: fa13-${{ matrix.label }}
+          path: fa13-evidence/
+          if-no-files-found: warn
+  retained-rehearsal:
+    needs: identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Record runner and test runtime versions
+        run: |
+          printf 'Runner OS: %s\nImage OS: %s\nImage version: %s\n' "${RUNNER_OS:-unknown}" "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+          node --version
+          npm --version
+      - name: Install reviewed CI-only browser dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --prefix tests/ci-tools --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          git diff --exit-code -- tests/ci-tools/package-lock.json
+          printf 'NODE_PATH=%s\n' "$GITHUB_WORKSPACE/tests/ci-tools/node_modules" >> "$GITHUB_ENV"
+      - name: Record browser test tool versions
+        run: |
+          node -e 'const a=require("node:assert/strict"),p=require("node:path");for(const n of ["playwright","playwright-core"]){a.equal(require.resolve(n+"/package.json"),p.resolve("tests/ci-tools/node_modules",n,"package.json"));a.equal(require(n+"/package.json").version,"1.56.1");console.log(n+" "+require(n+"/package.json").version+" (reviewed lockfile)")}'
+          google-chrome --version
+      - name: Prepare accepted baseline for isolated upgrade testing
+        run: |
+          git fetch --no-tags --depth=1 origin ea55da4d6a9239bef57473275eff780bab31b8a8
+          mkdir -p "$RUNNER_TEMP/toolbox-baseline"
+          git archive ea55da4d6a9239bef57473275eff780bab31b8a8 | tar -x -C "$RUNNER_TEMP/toolbox-baseline"
+      - name: Prepare current accepted Log Analysis Workbench baseline
+        run: |
+          git fetch --no-tags --depth=1 origin 433c5ddb24c88d0329695b4215bc8811b6797866
+          mkdir -p "$RUNNER_TEMP/toolbox-current-baseline"
+          git archive 433c5ddb24c88d0329695b4215bc8811b6797866 | tar -x -C "$RUNNER_TEMP/toolbox-current-baseline"
+      - name: Prepare immediate accepted Windows Workbench baseline
+        run: |
+          git fetch --no-tags --depth=1 origin 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117
+          mkdir -p "$RUNNER_TEMP/toolbox-v15-baseline"
+          git archive 26a0e9a22560bcaa8aee3eb11d3fd39aa7c5b117 | tar -x -C "$RUNNER_TEMP/toolbox-v15-baseline"
+      - name: Prepare accepted API Workbench baseline for immediate v1.7 upgrade
+        run: |
+          git fetch --no-tags --depth=1 origin 5296c58d9a3bcde692b2628cd78746b24cfac64d
+          mkdir -p "$RUNNER_TEMP/toolbox-v16-baseline"
+          git archive 5296c58d9a3bcde692b2628cd78746b24cfac64d | tar -x -C "$RUNNER_TEMP/toolbox-v16-baseline"
+      - name: Prepare accepted Data Investigation baseline for immediate hardening upgrade
+        run: |
+          git fetch --no-tags --depth=1 origin 88b956b11a1a679a3fdf5e910ebf765116e5d102
+          mkdir -p "$RUNNER_TEMP/toolbox-v17-baseline"
+          git archive 88b956b11a1a679a3fdf5e910ebf765116e5d102 | tar -x -C "$RUNNER_TEMP/toolbox-v17-baseline"
+      - name: Prepare immediate accepted v1.7.1 baseline for upgrade testing
+        run: |
+          git fetch --no-tags --depth=1 origin 33a1d9e49bb899648b283c42feaccf9f938c8f83
+          mkdir -p "$RUNNER_TEMP/toolbox-v171-baseline"
+          git archive 33a1d9e49bb899648b283c42feaccf9f938c8f83 | tar -x -C "$RUNNER_TEMP/toolbox-v171-baseline"
+      - name: Prepare immediate accepted v1.7.2 baseline
+        run: |
+          git fetch --no-tags --depth=1 origin ebcf323f491e21188649692649e2b04aa25f8a7e
+          mkdir -p "$RUNNER_TEMP/toolbox-v172-baseline"
+          git archive ebcf323f491e21188649692649e2b04aa25f8a7e | tar -x -C "$RUNNER_TEMP/toolbox-v172-baseline"
+      - name: Prepare immediate accepted v1.8.1-rc.1 baseline
+        run: |
+          git fetch --no-tags --depth=1 origin b9df7e80372001a327d4990cbba183cc713f8010
+          mkdir -p "$RUNNER_TEMP/toolbox-v181-baseline"
+          git archive b9df7e80372001a327d4990cbba183cc713f8010 | tar -x -C "$RUNNER_TEMP/toolbox-v181-baseline"
+      - run: node tests/workstation-browser.cjs
+        env:
+          TOOLBOX_BASELINE_ROOT: ${{ runner.temp }}/toolbox-baseline
+          TOOLBOX_CURRENT_BASELINE_ROOT: ${{ runner.temp }}/toolbox-current-baseline
+          TOOLBOX_V15_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v15-baseline
+          TOOLBOX_V16_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v16-baseline
+          TOOLBOX_V17_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v17-baseline
+          TOOLBOX_V171_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v171-baseline
+          TOOLBOX_V172_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v172-baseline
+          TOOLBOX_V181_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v181-baseline
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fa13-retained-rehearsal-evidence
+          path: browser-evidence/
+          if-no-files-found: warn
