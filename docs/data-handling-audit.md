@@ -1,6 +1,6 @@
 # Data handling and storage audit — 3 December 2026
 
-Historical audit record: dates, provider evidence and inventory snapshots below retain their original scope. For current release status and storage disclosure see [privacy](../PRIVACY.md), [provider register](service-provider-register.md) and [local refinement status](v1.9.8-refinement-status.md). No fresh provider, fee or legal verification is implied.
+Historical audit record: dates, provider evidence and inventory snapshots below retain their original scope. For current release status and storage disclosure see [privacy](../PRIVACY.md), [provider register](service-provider-register.md) and [final assurance preparation](v1.9.9-release-preparation.md). No fresh provider, fee or legal verification is implied.
 
 ## Final preparation status — 4 December 2026
 

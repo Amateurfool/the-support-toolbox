@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.9.8-rc.1";
+const VERSION="1.9.9-rc.1";
 const SCOPE=self.registration.scope;
 const PREFIX="support-toolbox::"+SCOPE+"::";
 const ASSETS=Object.freeze([
@@ -119,9 +119,9 @@ const ASSETS=Object.freeze([
 ]);
 // Generated from the fixed application assets; regenerate after any asset change.
 const ASSET_DIGESTS=Object.freeze({
-  "index.html": "91cb86dbda8d72d9b1233a59e99442ac7d3e99686d178fe8d12d499ea50f1898",
-  "about/index.html": "37dcd777fc943f69c41f35cab153f950ef82b626b407caeb19168bc03b1bdb5d",
-  "legal/index.html": "0402a001308deb4f16aa6c7956782d13af6705338be98b3ead3cf57c20112caa",
+  "index.html": "da24f05f6625c1ade32daed401218c2a0a3c22586a6b7f5d5999c8a7b2192b5d",
+  "about/index.html": "3b98a5530cb37b89b1349fa6f7a245d2e2268adcc86ab3df67356bebe810ba01",
+  "legal/index.html": "29f83a5b32516663ae4b42bdbfd5f858d486f1aa432ded2c25fd1a9c561960c9",
   "assets/images/branding/icon-32.png": "1a5d8a6385674d56c028dbb4369e547c09d8b12c3e3c6ed485ca0774ba9a669c",
   "assets/js/theme.js": "5e51ab70c45ed585ec4f3d7069370246d5a89550bf16021a2cac6db548d4fb13",
   "assets/css/main.css": "06bb9258e0fa6325af396a716ae692b15dadf32800b5d752498c749ba121a338",
@@ -185,7 +185,7 @@ const ASSET_DIGESTS=Object.freeze({
   "assets/images/branding/logo.webp": "5f6aa18403a3dce9f056ebd73e834be572c606adefcf32c2a0007bef366d1472",
   "assets/images/branding/workstation.webp": "8cc519f26c0fb00cd52819564a55f5474eacb08b27a4a2996e1a674ba0d5f5ef",
   "assets/js/regex-worker.js": "7eee6df3607e3ab4c2d8eb130c53cc4c8a97ed3d9cc3624fa2a04519b09858f5",
-  "assets/js/offline-ui.js": "9aa1a3782da20ce432a925f3eb2732d5c2caff30a1226d2e08674668a541f0db",
+  "assets/js/offline-ui.js": "2188ffd9f372db74e331245fed404552ec10c4f48d8b55de383794f09537893e",
   "assets/images/branding/icon-192.png": "78dd1ce41b91aebabb4f371c4942f0e1ccf410b66831deeb0f8f2d185ead088b",
   "assets/images/branding/icon-512.png": "2c27219323fa6b5fee4364b73fcf2cfb279c3b8a787716876d1d25c4d2c56698",
   "assets/images/branding/icon-maskable-512.png": "3c6ed7fbd948774a4a8f1ec0ca34fff607f3733b27db89b117db05ea9d1806e1",
@@ -233,7 +233,7 @@ const ASSET_DIGESTS=Object.freeze({
   "assets/js/case-workflows.js": "8eaf58c4f8d9e9ec68264a661c60fbb7f0499d0db3fa80bd28387efbf25c0b23",
   "assets/js/case-ui.js": "92fba19633322d1dbbbbc79fec5d40e9e564272a824f6f2e1406973e438506d7"
 });
-const SNAPSHOT="295ec160f0a9bc1347f3ed71dd88242585c7f35a65c2dc55c521d22e00e16552";
+const SNAPSHOT="194ee2a9362d767279e1abbd3044439397dfead2c55cc22713ae1a536d094f6b";
 const CACHE=PREFIX+VERSION+"::"+SNAPSHOT;
 const sha256=async response=>Array.from(new Uint8Array(await self.crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("");
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
@@ -275,7 +275,7 @@ async function install(){
    code="INVALID_CONTENT_TYPE";
    if(!expectedType(asset).test(response.headers.get("content-type")||""))throw Error("Invalid application content type: "+asset);
    code="VERSION_MISMATCH";
-   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Final Refinements Development Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
+   if(navigationPaths.includes(asset)&&!(await response.clone().text()).includes("Final Assurance Candidate v"+VERSION+" ·"))throw Error("Application version mismatch");
    code="ASSET_INTEGRITY";
    if(await sha256(response)!==ASSET_DIGESTS[asset])throw Error("Application asset digest mismatch: "+asset);
    code="CACHE_STORAGE";

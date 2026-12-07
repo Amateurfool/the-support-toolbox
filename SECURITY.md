@@ -14,7 +14,7 @@ Do not submit customer data, credentials, confidential logs, exploit details or 
 
 ## Supported versions
 
-The accepted published baseline is v1.8.1-rc.1 (6 December 2026), with v1.8.0-rc.1 as rollback. The v1.9.8 working copy is unpublished. It remains a prerelease. No long-term security maintenance commitment is implied. Check the repository for current release status.
+The accepted published baseline is v1.8.1-rc.1 (6 December 2026), with v1.8.0-rc.1 as rollback. OT30 accepted the unpublished v1.9.8 corrective baseline; v1.9.9-rc.1 is an unpublished final assurance candidate under OT33. It remains a prerelease, with publication and final acceptance separately gated. No long-term security maintenance commitment is implied. Check the repository for current release status.
 
 ## Development safeguards
 

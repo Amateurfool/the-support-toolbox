@@ -1,8 +1,14 @@
 # Changelog
 
-## v1.9.8 — Unpublished corrective working copy
+## v1.9.9-rc.1 — Final Assurance Candidate (unpublished)
 
-Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The v1.9.8 corrective working copy is unpublished, not a release candidate approved for publication. Runtime markers identify the unpublished local verification candidate v1.9.8-rc.1; this identifier is not a published tag or approval to deploy. Historical sections below describe their respective releases, not current status.
+Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The accepted corrective development baseline is v1.9.8-rc.1 (`2afb0507d92fc854aa9ce51010929fcfd623240c`, OT30). OT33 authorises preparation and verification of the unpublished final assurance candidate v1.9.9-rc.1; it is not approved for publication. Historical sections below describe their respective releases, not current status.
+
+- OT33: coordinated release documentation, marker and release-specific test expectation synchronisation; fixed asset digest manifest regenerated. No new utility or runtime dependency. Exact candidate verification and separate acceptance/publication gates remain.
+
+## v1.9.8-rc.1 — Accepted corrective development baseline (historical, unpublished)
+
+OT30 accepted the immutable corrective commit `2afb0507d92fc854aa9ce51010929fcfd623240c` at its documented evidence level. Twelve workflows and seventeen jobs succeeded. Earlier local batch limitations below are historical, not the present CI status.
 
 - Batches 01–04: functional, workflow, offline/storage and accessibility corrections; see [development status](docs/v1.9.8-refinement-status.md).
 - Batch 05: current/historical documentation separation and source-derived route inventory.

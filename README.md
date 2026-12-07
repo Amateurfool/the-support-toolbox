@@ -8,7 +8,7 @@ A local-first, open-source browser toolkit for IT support, system administration
 
 ## Release status
 
-Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The v1.9.8 corrective working copy is unpublished, not a release candidate approved for publication. Runtime markers identify the unpublished local verification candidate v1.9.8-rc.1; this identifier is not a published tag or approval to deploy. Historical sections below describe their respective releases, not current status.
+Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The accepted corrective development baseline is v1.9.8-rc.1 (`2afb0507d92fc854aa9ce51010929fcfd623240c`, OT30). OT33 authorises preparation and verification of the unpublished final assurance candidate v1.9.9-rc.1; it is not approved for publication. Historical sections below describe their respective releases, not current status.
 
 **Historical accepted production baseline: v1.7.2-rc.1 — The Lighter Side of Support.** Published, verified and formally accepted 5 December 2026. OT01–OT05 and all twelve stages complete; 1,016/1,016 candidate, 446/446 actual host checks each, 24/24 owner checks; 1,932/1,932 combined. Previous rollback v1.7.1-rc.1. Prerelease only. See [release closure](docs/release-closure-v1.7.2-rc.1.md).
 
@@ -23,7 +23,7 @@ Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990c
 - [Cloudflare Pages — canonical website](https://the-support-toolbox.pages.dev/)
 - [GitHub Pages — supported mirror](https://amateurfool.github.io/the-support-toolbox/)
 
-**Current inventory:** 201 utilities in ten categories; 266 help entries (201 utility guides, 25 topics, 40 glossary terms); 222 quick commands; 58 text and two structured routes; 129 advisories; 113 fixed cache assets. See [development status](docs/v1.9.8-refinement-status.md).
+**Current inventory:** 201 utilities in ten categories; 266 help entries (201 utility guides, 25 topics, 40 glossary terms); 222 quick commands; 58 text and two structured routes; 129 advisories; 113 fixed cache assets. See [final assurance preparation](docs/v1.9.9-release-preparation.md).
 
 ## What is included
 
