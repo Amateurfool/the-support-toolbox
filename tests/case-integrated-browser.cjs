@@ -72,7 +72,8 @@ async function inspectRestoredControls(marker,stage){
   assert.equal(await button("Investigation planner").isDisabled(),true);
   assert.equal(await label("Reported symptoms").count(),0);
   rvUIObservations.push({scope,stage,reason:"Unlock control not refreshed after marker restoration"});
-  await page.locator("#back").click();await open();
+  await page.reload({waitUntil:"load"});
+  await page.locator("#search").fill("Support Case Workbench");await page.locator("#open-support-case-workbench").click();
   await button("Unlock saved cases").waitFor({timeout:10000});
   console.log("OT28_UI_REENTRY_RECOVERY "+JSON.stringify({scope,stage,locked:true}));
  }
