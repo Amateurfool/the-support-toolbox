@@ -23,7 +23,7 @@ test("empty global aggregates use COUNT zero and SUM NULL",()=>{
 test("DISTINCT and pagination respect explicit projected sort labels",()=>{
  const r=S.simulate({...q,distinct:true,orderBy:[{column:"c.ID",direction:"DESC"}],limit:2,offset:1},"rental");assert.deepEqual(r.rows,[[3,"Synthetic Cedar"],[2,"Synthetic Birch"]]);
 });
-test("unsupported clauses, LIKE, ambiguous identifiers, mixed bindings and unknown fields refused",()=>{
+test("unsupported clauses, LIKE without binding, ambiguous identifiers, mixed bindings and unknown fields refused",()=>{
  for(const c of [{...q,union:[]},{...q,columns:["ID"]},{...q,where:pred("c.Name","LIKE","text")},{...q,from:{name:"Customers",extra:1}},{...q,columns:["c.ID"],groupBy:["c.Name"]},{...q,joins:[{...q.joins[0],type:"FULL"}]}])assert.throws(()=>S.simulate(c,"rental"));
  assert.throws(()=>S.simulate({...q,where:pred("c.ID","=","text")},"rental",["1"]));
  assert.throws(()=>S.simulate({...q,where:pred("c.ID","=")},"rental",[]));

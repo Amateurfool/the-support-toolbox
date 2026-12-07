@@ -28,6 +28,7 @@ async function until(label,read,accept,timeout=30000){
 }
 async function check(name,fn){try{await fn();results.push({name,pass:true});console.log("PASS "+name)}catch(e){results.push({name,pass:false,error:String(e)});console.error("FAIL "+name+": "+e.message)}}
 const recoveryResults=[];
+let ot40PerformancePassed=false;
 const recoveryRequired=process.env.GITHUB_REF==="refs/heads/development/v1.9.8-final-refinements"||fs.existsSync(path.join(process.env.TOOLBOX_V181_BASELINE_ROOT||"/nonexistent-ot28-baseline","sw.js"));
 async function ot34Recovery(browser,origin){
  const baseline=process.env.TOOLBOX_V181_BASELINE_ROOT;
@@ -1057,6 +1058,12 @@ async function main(){
  }
  }
  if(recoveryRequired)await ot34Recovery(browser,origin);
+ if(recoveryRequired){
+  if(results.length===198&&results.every(x=>x.pass)&&recoveryResults.length===16&&recoveryResults.every(x=>x.pass)){
+   try{await require("./ot40-matched-performance.cjs")({browser,root,out,baseline:process.env.TOOLBOX_V181_BASELINE_ROOT});ot40PerformancePassed=true}
+   catch(e){console.error("OT40 PERFORMANCE FAIL: "+e.stack)}
+  }else console.error("OT40 PERFORMANCE NOT RUN: prerequisite workstation/recovery checks failed");
+ }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===(process.env.GITHUB_REF==="refs/heads/development/v1.9.8-final-refinements"||fs.existsSync(path.join(process.env.TOOLBOX_V181_BASELINE_ROOT||"/nonexistent-ot28-baseline","sw.js"))?198:192)?0:1;if(recoveryRequired){fs.writeFileSync(path.join(out,"ot34-recovery-results.json"),JSON.stringify(recoveryResults,null,2));const n=recoveryResults.filter(x=>x.pass).length;console.log("OT34 RECOVERY ACCEPTANCE: "+n+"/16 passed; "+recoveryResults.length+" groups executed");if(n!==16||recoveryResults.length!==16)process.exitCode=1}});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===(process.env.GITHUB_REF==="refs/heads/development/v1.9.8-final-refinements"||fs.existsSync(path.join(process.env.TOOLBOX_V181_BASELINE_ROOT||"/nonexistent-ot28-baseline","sw.js"))?198:192)?0:1;if(recoveryRequired){fs.writeFileSync(path.join(out,"ot34-recovery-results.json"),JSON.stringify(recoveryResults,null,2));const n=recoveryResults.filter(x=>x.pass).length;console.log("OT34 RECOVERY ACCEPTANCE: "+n+"/16 passed; "+recoveryResults.length+" groups executed");if(n!==16||recoveryResults.length!==16)process.exitCode=1;if(!ot40PerformancePassed)process.exitCode=1}});

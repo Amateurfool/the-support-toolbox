@@ -6,6 +6,10 @@ Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990c
 
 - OT33: coordinated release documentation, marker and release-specific test expectation synchronisation; fixed asset digest manifest regenerated. No new utility or runtime dependency. Exact candidate verification and separate acceptance/publication gates remain.
 
+- OT34–OT36: isolated recovery rehearsal and qualified prepublication privacy/owner evidence; historical OT33 preparation evidence above retained.
+- OT37–OT39: bounded Windows-1252 decoder correction, exact corrected preparation baseline `fd219d4c36974c016c7b8af0a68a6d15085d3684`, 668/668 Node tests and 16/16 renewed isolated recovery checks. Current fixed snapshot `65df181d775592b3562b29c99d49797ee301eca44103b1058542e213d431572c`. Remaining decoding-time and resource observations retained; no new utility, dependency or processing purpose. OT39 is not final candidate acceptance.
+- OT40: bounded documentation/test-only reconciliation and matched current-production browser verification, subject to separately recorded exact descendant results. Runtime and existing tests' assertions unchanged. [OT38 verification](https://github.com/Amateurfool/the-support-toolbox/blob/160338f139c03b9b20774ae8fefbc67fb2b45080/docs/v1.9.9-fa12-ot38-correction-checkpoint.md), [OT39 acceptance](https://github.com/Amateurfool/the-support-toolbox/blob/5a4d261430bb9ca3735cec5956a118e91ad8db2f/docs/v1.9.9-fa12-ot39-acceptance.md), [post-OT39 reconciliation](https://github.com/Amateurfool/the-support-toolbox/blob/1edc374092e31dd2b3909ca4c7feadac0ece50cf/docs/v1.9.9-fa12-ot39-final-reconciliation.md), [OT40 authorisation](https://github.com/Amateurfool/the-support-toolbox/blob/39b3144f2714a367852fcfe9654e1ee9fbb3f47d/docs/v1.9.9-fa12-ot40-authorisation.md).
+
 ## v1.9.8-rc.1 — Accepted corrective development baseline (historical, unpublished)
 
 OT30 accepted the immutable corrective commit `2afb0507d92fc854aa9ce51010929fcfd623240c` at its documented evidence level. Twelve workflows and seventeen jobs succeeded. Earlier local batch limitations below are historical, not the present CI status.
