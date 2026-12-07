@@ -885,7 +885,77 @@ async function main(){
    }finally{missingAsset=null;substituteAsset=false;blockFurtherWorkerFetch=false;upgradeTrace=null;servingRoot=root;await context.close()}
   });
  }
+
+ // OT28: collision and simulated eviction using the actual browser Cache API,
+ // worker installation and normal activation. Separate synthetic contexts.
+ for(const scope of ["/","/the-support-toolbox/"]){
+  const label=scope==="/"?"root":"subdirectory",baseline=process.env.TOOLBOX_V181_BASELINE_ROOT;
+  const prefix="support-toolbox::"+origin+scope+"::",oldCache=prefix+"1.8.1-rc.1",newCache=prefix+candidateVersion+"::"+candidateSnapshot;
+  const themeURL=new URL("assets/js/theme.js",origin+scope).href;
+  async function startAccepted(context){
+   servingRoot=baseline;const page=await context.newPage();await page.goto(origin+scope,{waitUntil:"load"});
+   await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Offline disabled");
+   await page.locator("#settings").click();await page.locator("#offline-enable").click();await page.keyboard.press("Escape");
+   await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload({waitUntil:"load"});
+   await page.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",null,{timeout:20000});
+   assert.match(await page.locator("#offline-status").textContent(),/113\/113/);
+   assert.match(await page.locator("footer").textContent(),/v1\.8\.1-rc\.1/);
+   return page;
+  }
+  await check(label+" OT28 same-identity collision preserves pre-existing cache and accepted snapshot",async()=>{
+   const context=await browser.newContext({viewport:{width:1440,height:1000}});
+   try{
+    const page=await startAccepted(context);
+    await page.evaluate(async({newCache,themeURL})=>{
+     const c=await caches.open(newCache);
+     await c.put(themeURL,new Response("/* OT28 synthetic collision sentinel */",{headers:{"Content-Type":"text/javascript"}}));
+     window.__ot28Failures=[];navigator.serviceWorker.addEventListener("message",e=>{if(e.data?.type==="TOOLBOX_INSTALL_FAILURE")window.__ot28Failures.push(e.data)});
+    },{newCache,themeURL});
+    servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
+    blockFurtherWorkerFetch=true;
+    const v=await until(label+" actual collision diagnostic",()=>page.evaluate(async({oldCache,newCache,themeURL})=>{
+     const r=await navigator.serviceWorker.getRegistration(),names=await caches.keys();
+     const oldSize=names.includes(oldCache)?(await (await caches.open(oldCache)).keys()).length:0;
+     let nextSize=0,sentinel=null;if(names.includes(newCache)){const c=await caches.open(newCache);nextSize=(await c.keys()).length;sentinel=await (await c.match(themeURL))?.text()}
+     return {oldSize,nextSize,sentinel,installing:!!r.installing,waiting:!!r.waiting,failed:window.__ot28Failures.some(x=>x.code==="CACHE_COLLISION"&&x.version==="1.9.8-rc.1")};
+    },{oldCache,newCache,themeURL}),v=>v.failed&&!v.installing&&!v.waiting);
+    assert.deepEqual(v,{oldSize:113,nextSize:1,sentinel:"/* OT28 synthetic collision sentinel */",installing:false,waiting:false,failed:true});
+    await context.setOffline(true);await page.reload({waitUntil:"load"});assert.match(await page.locator("footer").textContent(),/v1\.8\.1-rc\.1/);
+    console.log(label+" OT28 collision evidence "+JSON.stringify(v));
+   }finally{servingRoot=root;blockFurtherWorkerFetch=false;await context.close()}
+  });
+  await check(label+" OT28 preactivation eviction preserves accepted snapshot and refuses missing asset",async()=>{
+   const context=await browser.newContext({viewport:{width:1440,height:1000}});
+   try{
+    let page=await startAccepted(context);const other=await context.newPage();await other.goto(origin+scope,{waitUntil:"load"});
+    await other.waitForFunction(()=>document.querySelector("#offline-indicator").textContent==="Ready for offline use",null,{timeout:20000});
+    servingRoot=root;await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
+    await until(label+" OT28 complete candidate waiting",()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),v=>v===true);
+    assert.deepEqual(await page.evaluate(async({oldCache,newCache,themeURL})=>{
+     const names=await caches.keys();if(!names.includes(oldCache)||!names.includes(newCache))return {missing:true};
+     const c=await caches.open(newCache);return {oldSize:(await (await caches.open(oldCache)).keys()).length,newSize:(await c.keys()).length,removed:await c.delete(themeURL),after:(await c.keys()).length};
+    },{oldCache,newCache,themeURL}),{oldSize:113,newSize:113,removed:true,after:112});
+    await page.close();assert.ok(await other.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting));await other.close();
+    const state=await until(label+" OT28 incomplete candidate activation",async()=>{
+     for(const worker of context.serviceWorkers()){try{
+      const v=await worker.evaluate(async({oldCache,newCache})=>{
+       const s=await status(),names=await caches.keys();if(s.version!=="1.9.8-rc.1"||self.registration.active?.state!=="activated"||self.registration.waiting)return null;
+       return {status:s,oldPresent:names.includes(oldCache),newPresent:names.includes(newCache),oldSize:names.includes(oldCache)?(await (await caches.open(oldCache)).keys()).length:0};
+      },{oldCache,newCache});if(v)return v;
+     }catch{}}
+     return null;
+    },v=>v!==null,30000);
+    assert.deepEqual(state,{status:{version:candidateVersion,complete:false,cached:112,total:113},oldPresent:true,newPresent:true,oldSize:113});
+    upgradeTrace=[];page=await context.newPage();
+    const responsePromise=page.waitForResponse(r=>r.url()===themeURL,{timeout:20000});
+    await page.goto(origin+scope,{waitUntil:"load"});const response=await responsePromise;
+    assert.equal(response.status(),503);assert.equal(response.fromServiceWorker(),true);
+    assert.ok(!upgradeTrace.some(x=>x.path==="/assets/js/theme.js"),"Missing asset must not be fetched from network");
+    console.log(label+" OT28 preactivation eviction evidence "+JSON.stringify(state)+"; missing asset HTTP "+response.status());
+   }finally{servingRoot=root;upgradeTrace=null;await context.close()}
+  });
+ }
  }
  }finally{await browser.close()}
 }
-main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===(process.env.GITHUB_REF==="refs/heads/development/v1.9.8-final-refinements"||fs.existsSync(path.join(process.env.TOOLBOX_V181_BASELINE_ROOT||"/nonexistent-ot28-baseline","sw.js"))?194:192)?0:1});
+main().catch(e=>{results.push({name:"browser harness",pass:false,error:String(e)});console.error(e)}).finally(()=>{server.close();fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));const passed=results.filter(x=>x.pass).length;console.log("BROWSER ACCEPTANCE: "+passed+"/"+results.length+" passed");process.exitCode=passed===results.length&&results.length===(process.env.GITHUB_REF==="refs/heads/development/v1.9.8-final-refinements"||fs.existsSync(path.join(process.env.TOOLBOX_V181_BASELINE_ROOT||"/nonexistent-ot28-baseline","sw.js"))?198:192)?0:1});
