@@ -1,6 +1,6 @@
 # Development Roadmap v1.7
 
-Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1 and closed AF-048. v1.9.0–v1.9.3 closed (4/10); v1.9.4 requires separate OT15 authority. v2.0 planned only.
+Updated 7 December 2026: eight of ten v1.9 stages formally closed. OT22 reconciled owner acceptance; v1.9.8 unpublished corrective candidate in controlled integration under OT23–OT27. OT27a deployment boundaries owner-verified 8/8. Hosted candidate verification outstanding. v2.0 planned only.
 
 ## Current production baseline
 **Privacy Compliance Correction v1.8.1-rc.1 — published, verified and formally accepted 6 December 2026 under OT14.** Published merge/tag `b9df7e80372001a327d4990cbba183cc713f8010`. Previous accepted rollback v1.8.0-rc.1 `6ba1313958f13e309fe976d330e2968163cff96b`; historical v1.7.2-rc.1 retained. [Release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md). No stable promotion or independent certification.
@@ -19,7 +19,7 @@ Updated 6 December 2026: OT14 accepted Privacy Compliance Correction v1.8.1-rc.1
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
 | v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
 | v1.8.1 | Privacy Compliance Correction | Complete — accepted under OT14 |
-| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 4/10 stages closed; v1.9.4 awaiting OT15 |
+| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 8/10 stages closed; v1.9.8 controlled integration pending |
 | v2.0 | Integrated Support Environment | Planned |
 
 ## Future maintenance requirements
@@ -173,3 +173,7 @@ Owner explicitly accepted Support Case Workbench v1.8.0-rc.1 as new production b
 ## OT14 — Formal acceptance and closure — 6 December 2026
 6 December 2026: OT14 explicitly accepted v1.8.1-rc.1 as production baseline, closed AF-048 at recorded evidence level and accepted targeted AF-049 corrections while retaining AF-049 and AF-003 open. All 54 AF and 68 DA records retained; other dispositions unchanged. Owner accepts documented residual autoresponse limitations and mitigation; no further IONOS assurance prerequisite. Full v1.0 preferred longer term; 8/9 and 7/7 historical evidence retained. Continuing statutory duties and all binding governance, privacy, security, maintenance, accessibility, browser-first, encrypted storage, host/workbench and independent assessment limitations remain binding. Previous accepted rollback v1.8.0-rc.1, historical v1.7.2-rc.1 retained. FD01 DuckDB deferred. Corrective workstream closed; v1.9.3 already closed under OT09, 4/10 stages closed. No stable promotion, new corrective implementation or v2.0. Separate OT15 required for v1.9.4.
 [Release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md).
+
+## OT22–OT27a — corrective candidate status, 7 December 2026
+
+OT22 formally closed v1.9.7; both original observation sets and incomplete equivalence retained. OT23 commenced v1.9.8; OT24 approved bounded corrective scope, standard and checklist; OT25 approved OR01–OR04; OT26 approved bounded CI corrections. OT27 accepted the unpublished v1.9.8-rc.1 candidate for conditional integration and hosted synthetic verification; OT27a confirms existing production-only deployment boundaries. See [local development status](v1.9.8-refinement-status.md) and the [planning roadmap](https://github.com/Amateurfool/the-support-toolbox/blob/planning/v1.9-consolidation-assurance/docs/roadmap.md). Retain all 59 AF and 68 DA records, AF-003/004/045 open, AF-048 scoped closure, wider AF-049 open and FD01 deferred. Authentic Playwright lockfile and actual integrated browser/worker/storage verification outstanding. No production/preview deployment, merge, tag, stable promotion or v2.0 authorised. Earlier pending-stage descriptions are historical.

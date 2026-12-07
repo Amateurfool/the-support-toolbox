@@ -44,6 +44,8 @@ function validate(source,destination,value){
  if(!destinations(source).includes(destination)||!Object.hasOwn(limits,destination))throw Error("Unsupported transfer.");
  if(typeof value!=="string"||!value.trim())throw Error("Process input first; no non-empty output to send.");
  if(value.length>limits[destination])throw Error("Output exceeds destination limit of "+limits[destination].toLocaleString("en-GB")+" characters. Reduce it at source.");
+ if(/\r/.test(value))throw Error("Transfer refused before clearing the source: destination text fields cannot preserve CR or CRLF exactly. If appropriate, prepare LF text explicitly and review it again.");
+ if(destination==="support-case-workbench"&&/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value))throw Error("Transfer refused: case staging requires valid Unicode text.");
  return value;
 }
 function send({source,destination,readOutput,confirm,deliver}){
@@ -60,13 +62,13 @@ function mount(panel,{source,registry,readOutput,confirm,deliver}){
  panel.replaceChildren();const options=destinations(source).map(id=>registry.find(t=>t.id===id&&t.status==="Available")).filter(Boolean);
  panel.hidden=!options.length||typeof readOutput!=="function";if(panel.hidden)return;
  const make=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text||"";parent.append(e);return e};
- make("h3","Send output to…");make("p","Review the output before transferring. Text may still contain sensitive data. Transfer stays in this tab; the current utility is cleared and the destination does not run automatically. Independent security testing is recommended before using connected workflows for sensitive data.");
+ make("h3","Send output to…");make("p","Review the output before transferring. Text may still contain sensitive data. Transfer stays in this tab; the current utility is cleared and the destination does not run automatically. Save or export any authorised copy you need before confirming: if delivery fails after clearing the source, there is no retained recovery copy. CR and CRLF text is refused before clearing the source. Independent security testing is recommended before using connected workflows for sensitive data.");
  if(source.startsWith("sql-")&&options.some(t=>t.sqlMode))make("p","SQL text only: retain any parameter definitions separately and select the correct destination dialect. Simulation reports are not SQL and cannot be transferred here.");
  const label=make("label","Destination utility"),select=make("select","",label);for(const t of options){const o=make("option",t.name,select);o.value=t.id}
  select.value=options[0].id;
  const detail=make("p","");detail.className="muted";const refresh=()=>{detail.textContent="Destination field: "+fields[select.value]};select.addEventListener("change",refresh);refresh();
  const button=make("button","Send output to…");button.type="button";const status=make("p");status.setAttribute("role","status");
- button.addEventListener("click",()=>{status.textContent="";const destination=select.value,t=options.find(x=>x.id===destination);if(!t){status.textContent="Choose an available destination.";return}try{const sent=send({source,destination,readOutput,confirm:n=>confirm("Transfer "+n+" characters to "+t.name+" — "+fields[destination]+"? The current utility will be cleared. Review sensitive data first. No automatic processing."+ (source==="support-case-workbench"?" Saved encrypted records remain; unsaved and temporary case data are discarded. Export or save first if needed.":"")+""),deliver:value=>deliver(destination,value)});if(!sent)status.textContent="Transfer cancelled. Source unchanged."}catch(e){status.textContent=e instanceof Error?e.message:"Transfer failed."}});
+ button.addEventListener("click",()=>{status.textContent="";const destination=select.value,t=options.find(x=>x.id===destination);if(!t){status.textContent="Choose an available destination.";return}try{const sent=send({source,destination,readOutput,confirm:n=>confirm("Transfer "+n+" characters to "+t.name+" — "+fields[destination]+"? The current utility will be cleared, even if delivery fails. Save or export an authorised copy first if needed. Review sensitive data first. No automatic processing."+ (source==="support-case-workbench"?" Saved encrypted records remain; unsaved and temporary case data are discarded. Export or save first if needed.":"")+""),deliver:value=>deliver(destination,value)});if(!sent)status.textContent="Transfer cancelled. Source unchanged."}catch(e){status.textContent=e instanceof Error?e.message:"Transfer failed."}});
 }
 const api=Object.freeze({destinations,validate,send,receive,mount,limits,fields});
 if(typeof module!=="undefined")module.exports=api;else root.toolboxConnected=api;

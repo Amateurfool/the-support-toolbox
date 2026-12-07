@@ -24,9 +24,9 @@ window.toolboxHelp=(()=>{
  }
  const dialog=byId("help-dialog"),query=byId("help-query"),filter=byId("help-filter"),results=byId("help-results"),count=byId("help-count"),more=byId("help-more");
  let limit=24;
- function render(){
-  const found=search(query.value,filter.value);results.replaceChildren();count.textContent=found.length?("Showing "+Math.min(limit,found.length)+" of "+found.length+" help entries."):"No matching help entries. Try fewer words or a different section.";
-  for(const e of found.slice(0,limit)){const d=make(results,"details");d.className="help-entry";make(d,"summary",e.title+" — "+(e.category||e.section));if(e.guide)guide(d,e);else make(d,"p",e.body)}
+ function render(append=false){
+  const found=search(query.value,filter.value);const start=append?results.children.length:0;if(!append)results.replaceChildren();count.textContent=found.length?("Showing "+Math.min(limit,found.length)+" of "+found.length+" help entries."):"No matching help entries. Try fewer words or a different section.";
+  for(const e of found.slice(start,limit)){const d=make(results,"details");d.className="help-entry";make(d,"summary",e.title+" — "+(e.category||e.section));if(e.guide)guide(d,e);else make(d,"p",e.body)}
   more.hidden=found.length<=limit;
  }
  function open(q="",section="All documentation"){query.value=q;filter.value=section;limit=24;render();if(!dialog.open)dialog.showModal();query.focus()}
@@ -35,7 +35,7 @@ window.toolboxHelp=(()=>{
   filter.value=sections[0];const refresh=()=>{limit=24;render()};
   query.addEventListener("input",refresh);filter.addEventListener("change",refresh);
   byId("help-clear").addEventListener("click",()=>{query.value="";filter.value=sections[0];refresh();query.focus()});
-  more.addEventListener("click",()=>{limit+=24;render();if(more.hidden)query.focus()});
+  more.addEventListener("click",()=>{limit+=24;render(true);if(more.hidden)query.focus()});
   byId("help-open").addEventListener("click",()=>open());
   dialog.addEventListener("close",()=>{if(dialog.open)return;query.value="";results.replaceChildren();count.textContent="";more.hidden=true});
   dialog.addEventListener("keydown",e=>{if(!e.isComposing&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="k"){e.preventDefault();e.stopPropagation();query.focus()}});

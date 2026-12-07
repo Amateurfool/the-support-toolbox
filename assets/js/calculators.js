@@ -2,7 +2,7 @@
 (function(root){
 const units=Object.freeze({B:1,kB:1000,MB:1e6,GB:1e9,TB:1e12,KiB:1024,MiB:2**20,GiB:2**30,TiB:2**40});
 const rates=Object.freeze({bps:1,kbps:1000,Mbps:1e6,Gbps:1e9});
-function num(v,label,min=-1e15,max=1e15){if(typeof v!=="number"&&typeof v!=="string"||typeof v==="string"&&(!v.trim()||v.length>80||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(v.trim())))throw Error("Enter a valid "+label);const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error(label+" must be between "+min+" and "+max);return n}
+function num(v,label,min=-1e15,max=1e15){if(typeof v!=="number"&&typeof v!=="string"||typeof v==="string"&&(!v.trim()||v.length>80||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(v.trim())))throw Error("Enter a valid "+label);const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error(label+" must be between "+min+" and "+max);if((n!==0&&Math.abs(n)<1e-100)||(n===0&&typeof v==="string"&&/[1-9]/.test(v.trim().split(/[eE]/)[0])))throw Error(label+" has unsupported magnitude; nonzero inputs must have absolute value at least 1e-100");return n}
 function integer(v,label,min,max){const n=num(v,label,min,max);if(!Number.isSafeInteger(n))throw Error(label+" must be a whole number");return n}
 function factor(map,u){if(!Object.hasOwn(map,u))throw Error("Unsupported unit");return map[u]}
 function finite(n){if(!Number.isFinite(n))throw Error("Result exceeds supported numeric range");return n}

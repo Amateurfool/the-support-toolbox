@@ -1,4 +1,10 @@
-# Foundation acceptance checklist
+# Testing and verification
+
+Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The v1.9.8 corrective working copy is unpublished, not a release candidate approved for publication. Runtime markers identify the unpublished local verification candidate v1.9.8-rc.1; this identifier is not a published tag or approval to deploy. Historical sections below describe their respective releases, not current status.
+
+Current corrective testing: `node --test tests/*.test.cjs`; run `node --check` on all application scripts and worker; verify asset digests using the local script. Node suites, simulated cache/IndexedDB, isolated Chromium fixtures, integrated browser/actual host and owner checks are distinct evidence types. Counts are executions, not unique requirements or certification. Historical entries below retain their original scope and results. See [development status](v1.9.8-refinement-status.md).
+
+## Historical foundation acceptance checklist
 
 - Load dashboard on both host paths; verify assets load.
 - Confirm 12 planned tiles and eight categories.

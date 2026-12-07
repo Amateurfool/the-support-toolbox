@@ -1,7 +1,7 @@
 name: API integration browser checks
 on:
   push:
-    branches: ['development/v1.6-api-integration']
+    branches: ['development/v1.6-api-integration', 'development/v1.9.8-final-refinements']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,9 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
+          package-manager-cache: false
+      - name: Record runner and test runtime versions
+        run: |
+          printf 'Runner OS: %s\nImage OS: %s\nImage version: %s\n' "${RUNNER_OS:-unknown}" "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+          node --version
+          npm --version
       - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - name: Record browser test tool versions
+        run: |
+          node -p 'require("playwright/package.json").version'
+          google-chrome --version
       - run: node tests/api-integrated-browser.cjs

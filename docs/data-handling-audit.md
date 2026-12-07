@@ -1,5 +1,7 @@
 # Data handling and storage audit — 3 December 2026
 
+Historical audit record: dates, provider evidence and inventory snapshots below retain their original scope. For current release status and storage disclosure see [privacy](../PRIVACY.md), [provider register](service-provider-register.md) and [local refinement status](v1.9.8-refinement-status.md). No fresh provider, fee or legal verification is implied.
+
 ## Final preparation status — 4 December 2026
 
 4 December 2026: OT01–OT05 and OT01a completed on owner/provider evidence; IONOS accepted DPA v2.0, support reply covers forwarding/SMTP, retention and UK/Germany processing; ancillary UK Addendum provider-confirmed. Google ordinary non-HR UK Extension previously verified 3 December; fresh official page requires JS, recheck before publication. Cloudflare official current participant page requires JS; historical entry not sufficient to establish current status. Contractual UK Addendum fallback data protection test prepared under ICO US government-analysis method; owner review/adoption required. GitHub own-purpose processing assessed, no free commercial DPA claimed, no project-initiated identifiable uploads. Provider review prepared; no account changes or costs. Public-facing candidate notices revised to factual wording, preserving statutory rights, GPL, storage choices and assessment limitations. Exact-commit CI and final owner review remain; no merge, tag, deployment or publication authorised.

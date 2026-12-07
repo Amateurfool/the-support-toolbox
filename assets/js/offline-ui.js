@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const VERSION="1.8.1-rc.1",scope=new URL("./",document.baseURI).href,workerURL=new URL("sw.js",scope).href,prefix="support-toolbox::"+scope+"::",disabledKey="support-toolbox-offline-disabled",enabledKey="support-toolbox-offline-enabled";
+ const VERSION="1.9.8-rc.1",scope=new URL("./",document.baseURI).href,workerURL=new URL("sw.js",scope).href,prefix="support-toolbox::"+scope+"::",disabledKey="support-toolbox-offline-disabled",enabledKey="support-toolbox-offline-enabled";
  const el=id=>document.getElementById(id),indicator=el("offline-indicator"),detail=el("offline-status"),enable=el("offline-enable"),check=el("offline-check"),reload=el("offline-reload"),remove=el("offline-remove"),install=el("offline-install");
  if(!indicator||!detail)return;
  const supported=window.isSecureContext&&"serviceWorker" in navigator&&"caches" in window;
@@ -66,7 +66,7 @@
   navigator.serviceWorker.addEventListener("message",event=>{
    const data=event.data;
    if(disabled||event.source?.scriptURL!==workerURL||data?.type!=="TOOLBOX_INSTALL_FAILURE")return;
-   const reasons={FETCH_FAILED:"Download failed (network, blocked request or redirect)",INVALID_RESPONSE:"Unexpected HTTP response",INVALID_CONTENT_TYPE:"Unexpected content type",VERSION_MISMATCH:"Application release mismatch",CACHE_STORAGE:"Browser cache storage failed"};
+   const reasons={FETCH_FAILED:"Download failed (network, blocked request or redirect)",INVALID_RESPONSE:"Unexpected HTTP response",INVALID_CONTENT_TYPE:"Unexpected content type",VERSION_MISMATCH:"Application release mismatch",CACHE_STORAGE:"Browser cache storage failed",CACHE_COLLISION:"An existing snapshot was preserved; use scoped offline cache recovery if needed",ASSET_INTEGRITY:"Application asset does not match the release manifest",CACHE_INCOMPLETE:"Candidate cache became incomplete; earlier snapshots were preserved"};
    if(!Object.hasOwn(reasons,data.code)||typeof data.asset!=="string"||! /^(?:(?:about\/|legal\/)?index\.html|manifest\.json|assets\/[a-z0-9./_-]{1,100})?$/.test(data.asset))return;
    lastFailure=reasons[data.code]+(data.asset?" — "+data.asset:"")+". Reconnect and retry offline setup or Check for updates. See the developer tools Console for details.";
    epoch++;

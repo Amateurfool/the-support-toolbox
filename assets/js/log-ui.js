@@ -84,7 +84,7 @@ function mount(host,initialMode,opts={}){
  setBusy()}
  function setMode(next){if(!alive||active)return false;if(next!==mode&&modeDraft&&!window.confirm("Switch log mode? Imported sources and saved evidence are retained, but uncommitted fields and current results will be cleared.")){modeSelect.value=mode;return false}modeDraft=false;mode=next;render();return true}
  render();start();
- return {logSession:true,setMode,hasWork:()=>dirty||!!active||summary.sources.length>0,readOutput,acceptInput(value){if(!alive||mode!=="redaction"||!transferInput||transferInput.value)throw Error("Destination input unavailable.");transferInput.value=value;guardInput();transferInput.focus()},destroy(){alive=false;terminate("");host.classList.remove("log-workbench");host.replaceChildren()}};
+ return {logSession:true,setMode,hasWork:()=>dirty||!!active||summary.sources.length>0,readOutput,acceptInput(value){if(!alive||mode!=="redaction"||!transferInput||transferInput.value)throw Error("Destination input unavailable.");if(typeof value!=="string"||value.length>100000)throw Error("Destination input unavailable.");root.toolboxConnected.receive(transferInput,value,guardInput)},destroy(){alive=false;terminate("");host.classList.remove("log-workbench");host.replaceChildren()}};
 }
 root.toolboxLogUI=Object.freeze({mount});
 })(window);

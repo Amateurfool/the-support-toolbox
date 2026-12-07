@@ -6,3 +6,5 @@ t("failed save retains dirty memory and never claims saved",async()=>{const s=S.
 t("storage default does not create/open database or write marker",()=>{let writes=0,opens=0;const s=Storage.createAdapter({scope:"test",storage:{getItem:()=>null,setItem:()=>writes++,removeItem:()=>writes++},indexedDB:{open:()=>opens++}});a.equal(s.choice(),"temporary");a.equal(opens,0);a.equal(writes,0);a.throws(()=>s.save(M.create("Fictional"),null));s.dispose()});
 
 t("stale async save cannot restore a cleared case or falsely mark it saved",async()=>{let finish;const s=S.createSession({storage:{isUnlocked:()=>true,save:()=>new Promise(r=>finish=r),dispose(){}}});s.replace(M.create("Fictional"));const promise=s.save(true);s.forceClear();finish(1);a.equal(await promise,false);a.equal(s.get(),null);a.equal(s.state().saveState,"temporary");s.destroy(true)});
+
+t("case staging refuses normalising and malformed Unicode input; retains exact LF text",()=>{const s=S.createSession();for(const v of ["a\rb","a\r\nb","\ud800"])a.throws(()=>s.receive(v));a.equal(s.buffers().staging,"");s.receive("a\nb😀");a.equal(s.buffers().staging,"a\nb😀");s.destroy(true)});

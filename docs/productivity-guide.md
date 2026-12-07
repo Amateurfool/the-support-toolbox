@@ -1,7 +1,9 @@
-# Usability & Productivity v0.9.7
+# Usability & Productivity
+
+Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The v1.9.8 corrective working copy is unpublished, not a release candidate approved for publication. Runtime markers identify the unpublished local verification candidate v1.9.8-rc.1; this identifier is not a published tag or approval to deploy. Historical sections below describe their respective releases, not current status.
 
 ## Quick launch
-Use the header Quick launch button or Ctrl/Command+Shift+K. Search all 63 available utilities, 14 navigation views and five application actions. Match case-insensitive words against names, categories and keywords. Arrow Up/Down selects; Enter while in the search field launches; click any result; Escape closes. Opening Help Centre or Settings, switching theme or toggling focus mode preserves work. Utility and directory commands replace the active workbench, subject to optional discard protection. Search text is not stored or sent and is cleared when closing the dialog.
+Use the header Quick launch button or Ctrl/Command+Shift+K. Search all 201 registered utilities and 21 navigation/action commands (222 total). Match case-insensitive words against names, categories and keywords. Arrow Up/Down selects; Enter while in the search field launches; click any result; Escape closes. Opening Help Centre or Settings, switching theme or toggling focus mode preserves work. Utility and directory commands replace the active workbench, subject to optional discard protection. Search text is not stored or sent and is cleared when closing the dialog.
 
 ## Keyboard shortcuts
 Ctrl/Command+K: directory search (help search in Help Centre). Ctrl/Command+Shift+K: Quick launch. Ctrl/Command+Enter: Process, Generate or Calculate on the active workbench. Alt+Shift+C: Copy output. Alt+Shift+R: Reset. Workbench shortcuts use the existing enabled controls, not a separate processing path, and do not operate while a dialog is open. Browser or OS shortcuts may take precedence; visible controls remain available. No shortcut auto-transfers or automatically exports data.

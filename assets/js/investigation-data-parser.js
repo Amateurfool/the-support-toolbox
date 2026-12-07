@@ -12,7 +12,12 @@ function decodeSource(input,encoding="utf-8"){
  const bom=input[0]===239&&input[1]===187&&input[2]===191?"utf-8":input[0]===255&&input[1]===254?"utf-16le":input[0]===254&&input[1]===255?"utf-16be":null;
  if(bom&&bom!==encoding)fail("BOM_ENCODING_MISMATCH");
  if(encoding.startsWith("utf-16")&&input.byteLength%2)fail("INVALID_ENCODING");
- let text;try{text=new TextDecoder(encoding,{fatal:true}).decode(input)}catch{fail("INVALID_ENCODING")}
+ let text;try{if(encoding==="windows-1252"){
+  // WHATWG Windows-1252 C1 mappings, including unchanged control slots.
+  // Explicit mapping avoids divergent host TextDecoder implementations.
+  const c1=[0x20ac,0x81,0x201a,0x192,0x201e,0x2026,0x2020,0x2021,0x2c6,0x2030,0x160,0x2039,0x152,0x8d,0x17d,0x8f,0x90,0x2018,0x2019,0x201c,0x201d,0x2022,0x2013,0x2014,0x2dc,0x2122,0x161,0x203a,0x153,0x9d,0x17e,0x178];
+  const chunks=[];for(let i=0;i<input.length;i+=8192){const codes=Array.from(input.subarray(i,i+8192),b=>b>=128&&b<=159?c1[b-128]:b);chunks.push(String.fromCharCode(...codes))}text=chunks.join("");
+ }else text=new TextDecoder(encoding,{fatal:true}).decode(input)}catch{fail("INVALID_ENCODING")}
  scalarText(text,limits.decodedUnits);return {text,encoding,bom,byteLength:input.byteLength};
 }
 function checkText(text){

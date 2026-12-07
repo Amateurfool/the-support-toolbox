@@ -37,7 +37,7 @@
   });
   button(actions,"Reset",()=>{if(!root.confirm("Discard all scratchpad tabs?"))return;model.restore('{"version":1,"tabs":[{"title":"Query","dialect":"sqlserver","sql":"","notes":""}],"activeIndex":0}');revision++;render();sql.focus()});
   render();
-  return Object.freeze({readOutput(){return alive?sql.value:""},acceptInput(value){if(!alive||typeof value!=="string"||!value.trim()||value.length>100000||sql.value)throw Error("Destination unavailable");sql.value=value;save();sql.focus()},destroy(){if(!alive)return;alive=false;revision++;model.destroy();for(const e of host.querySelectorAll("input,textarea"))e.value="";host.replaceChildren()}});
+  return Object.freeze({readOutput(){return alive?sql.value:""},acceptInput(value){if(!alive||typeof value!=="string"||!value.trim()||value.length>100000||sql.value)throw Error("Destination unavailable");root.toolboxConnected.receive(sql,value,()=>{});if(!save()){sql.value="";throw Error("Destination could not save the transferred text.")}},destroy(){if(!alive)return;alive=false;revision++;model.destroy();for(const e of host.querySelectorAll("input,textarea"))e.value="";host.replaceChildren()}});
  }
  root.toolboxSQLScratchpadUI=Object.freeze({mount});
 })(window);

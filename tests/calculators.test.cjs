@@ -23,3 +23,5 @@ test("screen and numeric validation",()=>{assert.throws(()=>c.screen(0,1080,24))
 
 test("perfect availability rejects any positive downtime",()=>assert.equal(c.sla(1,100,1e-13).targetMet,false));
 test("date arithmetic rejects out of range duration",()=>assert.throws(()=>c.dates("2026-01-01T00:00Z","add","",1000000000,"weeks")));
+
+test("extreme nonzero numeric inputs are refused rather than silently rounded to zero",()=>{for(const v of ["1e-400","-1e-400","1e-101",1e-101])assert.throws(()=>c.percentage(v,1,"of"),/unsupported magnitude/);assert.throws(()=>c.storage("1e-400","B"),/unsupported magnitude/);assert.throws(()=>c.percentage("1e-200","1e-200","of"),/unsupported magnitude/);assert.throws(()=>c.bandwidth(1,"1e-323","bps",100,0),/unsupported magnitude/);assert.equal(c.storage("0e-400","B").B,0);assert.equal(c.percentage("1e-100","1e-100","of").result,1e-202);});
