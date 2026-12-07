@@ -70,7 +70,7 @@ async function stableDeployment(){let last="",consecutive=0,end=Date.now()+36000
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function attachDiagnostics(c,p){
  const events=[],record=(type,x)=>{const item={time:new Date().toISOString(),type,...x};events.push(item);console.log("FA13 EVENT "+JSON.stringify(item))};
- await c.addInitScript(()=>{window.__fa13Failures=[];navigator.serviceWorker.addEventListener("message",e=>{if(e.data?.type==="TOOLBOX_INSTALL_FAILURE")window.__fa13Failures.push({version:e.data.version,code:e.data.code,asset:e.data.asset})})});
+ await c.addInitScript(scope=>{window.__fa13Failures=[];const here=new URL(location.href),base=new URL(scope);if(here.origin!==base.origin||!here.pathname.startsWith(base.pathname))return;if(!navigator.serviceWorker)throw Error("OT45 diagnostic: Service Worker API unavailable in application document");navigator.serviceWorker.addEventListener("message",e=>{if(e.data?.type==="TOOLBOX_INSTALL_FAILURE")window.__fa13Failures.push({version:e.data.version,code:e.data.code,asset:e.data.asset})})},host);
  c.on("response",r=>{const u=r.url();if(watched.some(x=>u===urlFor(x))){const h=r.headers();record("browser-response",{url:u,status:r.status(),worker:!!r.request().serviceWorker(),fromServiceWorker:r.fromServiceWorker(),etag:h.etag||null,cacheControl:h["cache-control"]||null,cfCache:h["cf-cache-status"]||null})}});
  c.on("requestfailed",r=>{if(r.url().startsWith(host))record("browser-request-failure",{url:r.url(),error:r.failure()?.errorText})});
  c.on("serviceworker",w=>record("worker-target",{url:w.url()}));
@@ -161,7 +161,7 @@ async function assertWithdrawn(p,canary=false){
  console.log("OT45 SCOPED WITHDRAWAL VERIFIED");
 }
 function observeNetwork(c,local404Phase=()=>false){
- const external=[],errors=[];const page=p=>p.on("pageerror",e=>errors.push(e.message));c.on("page",page);for(const p of c.pages())page(p);
+ const external=[],errors=[];const page=p=>p.on("pageerror",e=>{errors.push(e.message);console.log("OT45 PAGE ERROR "+JSON.stringify({page:p.url(),message:e.message,stack:e.stack||null}))});c.on("page",page);for(const p of c.pages())page(p);
  c.on("request",r=>{
   const u=new URL(r.url()),base=new URL(host);
   if(u.origin===base.origin&&u.pathname.startsWith(base.pathname))return;
