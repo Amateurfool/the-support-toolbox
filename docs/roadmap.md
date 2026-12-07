@@ -19,7 +19,7 @@ Updated 7 December 2026: accepted production v1.8.1-rc.1 and rollback v1.8.0-rc.
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
 | v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
 | v1.8.1 | Privacy Compliance Correction | Complete — accepted under OT14 |
-| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 9/10 stages formally closed; v1.9.9 awaiting separate owner commencement authority |
+| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 9/10 stages formally closed; v1.9.9 final assurance in progress (OT31) |
 | v2.0 | Integrated Support Environment | Planned; pending formal v1.9 completion |
 
 ## Future maintenance requirements
@@ -439,3 +439,8 @@ Owner explicitly accepted the proposed OT30 statement in full. [Formal acceptanc
 ## OT31 — v1.9.9 Final Assurance & Release Readiness commencement — 7 December 2026
 
 Owner explicitly authorised commencement. Nine of ten stages formally closed, final assurance in progress. [OT31 commencement and FA01](v1.9.9-final-assurance-commencement.md) records freshly matched candidate, main, production and rollback refs, 73 changed paths, unchanged 59 AF and 68 DA records, 12/12 hosted workflows and 17/17 successful jobs. FA01 passed at baseline reconciliation level; FA02 binding requirements and acceptance criteria next. Fifteen proposed checkpoints preserve all approved requirements, historical evidence, residual risks, limitations and separate owner gates. AF-003/004/044/045 open, AF-048 scoped closure, wider AF-049 open, FD01 deferred. No new test execution, independent certification or actual-host verification claimed. No corrective implementation, production/preview deployment, merge, tag, provider changes, stable promotion, deferred implementation or v2.0 authorised. Earlier OT31-pending wording is historical and superseded.
+
+
+## OT31 — FA02 binding requirements and acceptance matrix — 7 December 2026
+
+[FA02 traceability matrix](v1.9.9-fa02-acceptance-matrix.md) completed at qualified documentary level. Original OT01 and subsequent accepted stage records reconciled with 22 supplementary binding control families and 16 exit clauses (ten qualified, six outstanding; no unconditional final satisfaction claimed). All original source requirements remain controlling; IDs are organisational only. OT22 historical evidence gaps, FR-R15–17/19–20 qualifications, independent/owner/actual-host/device/installed-PWA/rollback evidence and all register dispositions retained. All 59 AF and 68 DA records remain unchanged; AF-003/004/044/045 open, AF-048 scoped closure, wider AF-049 open and FD01 deferred. Planning roadmap summary updated for OT31; historical dated status records preserved. No new test execution, correction, publication, provider change, stable promotion or v2.0 authorised. FA03 comprehensive functional regression next.
