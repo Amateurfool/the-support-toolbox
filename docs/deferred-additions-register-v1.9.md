@@ -182,3 +182,79 @@ Owner formally accepted and closed v1.9.5 Functional Accuracy & Reliability at i
 ## OT20 — Owner acceptance of working register — 6 December 2026
 
 Owner formally accepted v1.9.6 at its documented evidence level. All 68 entries (FD01 and DA-002–068) retained with original reasons, constraints, statuses and approval boundaries unchanged. FD01 and DA-012/019/020/031/035/049/068 remain deferred within existing scope; sampled evidence does not establish justification for enabling extended capacity, bundling, new dependencies, cooperative cancellation or other changes. No new entries or individual disposition changes. Maintenance priorities planning only; no implementation, acquisition, configuration changes, publication, stable promotion or v2.0. [Formal closure](v1.9.6-performance-offline-technical-maintenance.md).
+
+
+## OT32 — approved disposition amendment — 7 December 2026
+
+[Formal owner acceptance](v1.9.9-fa11-ot32-acceptance.md); [FA11 individual proposals](v1.9.9-fa11-disposition-proposals.md). Original 68 entries, reasons, dependencies and scope retained verbatim; this amendment records controlling approved disposition at the stated scope. Forty-two continuing deferrals, eleven current-scope exclusions, seven rejected/superseded, seven historical dispositions and DA-028 separate assurance obligation. FD01 preserved; no new feature, acquisition or implementation approval. Existing mandatory assurance requirements not waived. No stable promotion or v2.0 authority.
+
+| Original addition ID | Addition | Approved classification | Retained scope and rationale |
+|---|---|---|---|
+| FD01 | DuckDB / browser analytical engine | Continuing deferral | Preserve explicit DuckDB deferral; no acquisition or integration; dependency pin/provenance and browser-first controls mandatory before separate evaluation. |
+| DA-002 | Direct X.509 certificate file parsing | Continuing deferral | Retain certificate parsing deferral; supplied evidence only. |
+| DA-003 | Detailed cross-capture HAR resource matching | Continuing deferral | Retain detailed matching deferral; bounded waterfall already delivered separately DA-052. |
+| DA-004 | Additional native/localised network command output formats | Continuing deferral | Selected English command profiles only; additional formats require verified fixtures. |
+| DA-005 | Actual database execution sandbox (SQLite/WASM) | Rejected/superseded | Actual engine sandbox superseded by approved structured simulator; no execution. DA-045–048 history retained. |
+| DA-006 | Real SQL Server / live DB connection | Excluded by current scope | Live database connection excluded; no credentials/server/network engine. |
+| DA-007 | EVTX and native binary log formats | Continuing deferral | Binary EVTX deferred; text log profiles only. |
+| DA-008 | Compressed log archives (gzip/zip) | Continuing deferral | Compressed log archives deferred; restricted spreadsheet ZIP is not general support. |
+| DA-009 | Live tail, streaming, remote collectors/agents, monitoring and alerts/SIEM | Excluded by current scope | No remote collection/live tail/monitoring/agents/SIEM under current local architecture. |
+| DA-010 | AI log analysis, automated root cause and remediation | Continuing deferral | Retain AI/root-cause/remediation deferral; no automated cause/action or execution. |
+| DA-011 | Persistent log database | Continuing deferral | No persistent raw log database; separate minimised encrypted case projection unchanged. |
+| DA-012 | Extended log analysis capacity | Continuing deferral | Extended log capacity disabled, AF-013; actual devices and bounded workload evidence required. |
+| DA-013 | Legacy Windows code pages | Continuing deferral | Legacy Windows code pages remain separately deferred; data investigation Windows-1252 correction not Windows workbench expansion. |
+| DA-014 | Windows binary hives, EVTX, memory dumps, ETL and live counters | Excluded by current scope | Binary hives/EVTX/dumps/ETL/live counters outside accepted Windows scope. |
+| DA-015 | Windows native execution, remote administration, repair and full ACL/GPO interpretation | Excluded by current scope | Native execution/remote administration/repair/effective ACL/GPO claims excluded. |
+| DA-016 | Live API requests, auth flows, retries, webhook delivery and remote schema resolution | Excluded by current scope | Live API/auth/remote schema/webhook/retry excluded; review-only templates. |
+| DA-017 | Full XSD/JSON Schema and contract compatibility | Continuing deferral | Restricted validation profiles only; unsupported verdicts withheld. |
+| DA-018 | Broader spreadsheet compatibility, formula calculation, macros and general archive processing | Excluded by current scope | Broad spreadsheet formula/macro/general archive processing excluded; restricted stored-value profile retained; any compatibility expansion separate. |
+| DA-019 | Extended Data Investigation capacity | Continuing deferral | Extended data capacity disabled, conjunctive limits retained; no engine change. |
+| DA-020 | Bundling / new build or runtime dependencies | Continuing deferral | No new bundling/build/runtime dependency absent demonstrated need and approval. |
+| DA-021 | CodeQL/Dependabot, Lighthouse/axe tooling and third-party assessment services | Continuing deferral | New scanners/services/configuration deferred; assurance obligations AF-010/045/047/053 remain, not waived. |
+| DA-022 | In-place case passphrase rotation | Continuing deferral | Passphrase rotation not implemented; reviewed export/delete/recreate only if authorised, no recovery guarantee. |
+| DA-023 | Encrypted portable case packages | Continuing deferral | Encrypted portable packages deferred; reviewed plaintext only, warning mandatory. |
+| DA-024 | Case account/sync, ticket integration, raw attachments, automatic escalation and monitoring | Excluded by current scope | Accounts/sync/ticket/raw attachments/automatic actions excluded current scope. |
+| DA-025 | Case passphrase recovery / stored keys | Excluded by current scope | No passphrase recovery/stored keys by approved security design. |
+| DA-026 | Active network diagnostics / native execution / raw packet capture | Excluded by current scope | Class B active diagnostics/native execution/raw capture excluded; external diagnostics manual. |
+| DA-027 | External AI and ticket integration for service desk | Excluded by current scope | External AI/ticket integrations excluded, original separate decision gap preserved. |
+| DA-028 | Broader external/vendor compatibility and independent assessments | Assurance obligation | Assurance obligation, not a feature deferral: retain AF-010 and related actual vendor/independent requirements. |
+| DA-029 | Advanced Windows filtering, sample preview and reparse | Continuing deferral | Advanced Windows filtering/sample/reparse deferred; bounded profiles/paging. |
+| DA-030 | Windows note editing and detailed record-level references | Continuing deferral | Windows note editing/record references deferred; source-level evidence. |
+| DA-031 | Windows cooperative cancellation and detailed progress | Continuing deferral | Windows cooperative cancellation/detailed progress deferred; destructive termination retained. |
+| DA-032 | Additional Windows Networking/Log transfer routes | Continuing deferral | Additional Windows/network/log routes deferred; v1.8 case route separate. |
+| DA-033 | Full Windows Group Policy/effective permissions analysis | Excluded by current scope | Full effective permissions/GPO analysis outside accepted mapped summary. |
+| DA-034 | API record locators, encoding/count aggregation, general page/detail and detailed issue counts | Continuing deferral | API record locators/aggregation/detailed counts deferred; bounded source-level provenance. |
+| DA-035 | API cooperative cancellation and progress counters | Continuing deferral | API cooperative cancellation/progress deferred; destructive cancellation/watchdog. |
+| DA-036 | Broader Windows curl.exe/PowerShell interpolation and native command verification | Continuing deferral | Broader native curl/PowerShell interpolation deferred; fixed fictional templates; no native execution; compatibility evidence separate. |
+| DA-037 | Spreadsheet rich text, styles/date serial interpretation and full compatibility | Continuing deferral | Rich text/styles/date interpretation deferred; restricted stored-value profile. |
+| DA-038 | Expanded humorous 404 joke collection | Rejected/superseded | Earlier >=50 joke proposal superseded by accepted 24; reason unverified, AF-018 retained. |
+| DA-039 | Functional utilities | Historical disposition retained | Historical foundation utility sequencing delivered; 201 current modes, behavioural assurance separate. |
+| DA-040 | Favourites and workspace management | Historical disposition retained | Delivered bounded workspace/favourites scope. |
+| DA-041 | PWA icons, installation and offline cache | Historical disposition retained | Delivered offline/icons/PWA bounded scope; current installed PWA AF-021 outstanding. |
+| DA-042 | Hosting configuration and foundation merge | Historical disposition retained | Delivered dual-host foundation/merge; provider evidence separate. |
+| DA-043 | Foundation browser testing | Historical disposition retained | Historical foundation test sequencing superseded by later tests; no coverage waiver. |
+| DA-044 | New feature additions during v1.0 feature freeze | Rejected/superseded | Historical v1.0 release freeze superseded by separately approved releases; no implied feature promise. |
+| DA-045 | Writable synthetic SQL sandbox | Rejected/superseded | Writable sandbox Phase B expressly removed; no automatic reconsideration. |
+| DA-046 | Official SQLite WASM candidate | Rejected/superseded | Official SQLite WASM distribution rejected for mandatory constraints; ephemeral inspection not integration. |
+| DA-047 | Stock sql.js 1.17.0 alternative | Rejected/superseded | Stock sql.js alternative rejected; missing controls/ceiling; no automatic reopening. |
+| DA-048 | Custom restricted SQLite WASM build | Continuing deferral | Custom restricted SQLite build future separate evaluation only; no build/acquisition. |
+| DA-049 | Log separate inactivity/no-progress watchdog | Continuing deferral | No-progress watchdog replaced by total-operation watchdog; rationale unverified; future separate refinement only. |
+| DA-050 | Stable public v1.0 release promotion | Rejected/superseded | Historical stable milestone superseded; stable promotion separately gated, no date implied. |
+| DA-051 | Explicit case activity-to-timeline shortcut | Continuing deferral | Case activity-to-timeline shortcut not established commitment; manual alternative retained, no automatic audit trail. |
+| DA-052 | Multi-capture HAR timelines and waterfall | Historical disposition retained | Delivered three bounded HAR slots/waterfall; DA-003 still deferred. |
+| DA-053 | Log timeline visualisation | Historical disposition retained | Delivered bounded log chart and equivalent table; wider accessibility separate. |
+| DA-054 | Fully visual nested conditions, compound query, multiple sorts and multi-column join editors | Continuing deferral | Full visual SQL editor deferred; structured JSON supported. |
+| DA-055 | Arbitrarily interleaved ASC/DESC index key order in UI | Continuing deferral | Interleaved index ordering UI deferred; AF-030 limitation retained. |
+| DA-056 | Table defaults, foreign keys, identity and richer constraints | Continuing deferral | Richer table constraints/defaults/identity templates deferred, no execution. |
+| DA-057 | Secondary-dialect stored procedure templates | Continuing deferral | Secondary dialect procedure templates deferred; current SQL Server-only profile. |
+| DA-058 | Filtered/expression index templates | Continuing deferral | Filtered/expression index templates deferred; restricted simple identifiers. |
+| DA-059 | Broader SQL dialect conversion | Continuing deferral | Broader dialect conversion deferred; no semantic equivalence claim. |
+| DA-060 | SQLite RIGHT/FULL JOIN template support | Continuing deferral | SQLite RIGHT/FULL JOIN template support deferred pending version-specific evidence; no claim modern SQLite lacks support. |
+| DA-061 | Broader structured simulator operations (compound/CTE/subquery, additional join/type profiles) | Continuing deferral | Broader simulator profiles deferred; LIKE delivered; no actual engine. |
+| DA-062 | Complete graphical Showplan / broader schema discovery adapters | Continuing deferral | Full Showplan/catalogue adapters deferred; bounded evidence only, no live discovery. |
+| DA-063 | Scratchpad cross-tool session continuity | Continuing deferral | Scratchpad cross-tool continuity deferred; explicit discard, no hidden persistence. |
+| DA-064 | BOM-less UTF-16 and additional Showplan encodings | Continuing deferral | BOM-less UTF-16/additional Showplan encodings deferred; supported profiles retained. |
+| DA-065 | Reviewed redaction or standalone service-desk summary back to case evidence staging | Continuing deferral | Reviewed redaction/service summary to case deferred; exact minimised staged output and explicit add only under separate scope. |
+| DA-066 | Reviewed minimised SQL diagnostic findings to case evidence staging | Continuing deferral | Reviewed SQL findings to case deferred; no raw SQL/secret transfer or execution. |
+| DA-067 | Explicit case return/resume navigation affordance (no payload persistence) | Continuing deferral | Static case return/resume affordance deferred; no IDs/payload in URL, auto-unlock or hidden session. |
+| DA-068 | Optional explicit inactivity-lock policy for encrypted case workspace | Continuing deferral | Optional inactivity-lock policy deferred; predictable warning and pending-data protections before separate approval. |
