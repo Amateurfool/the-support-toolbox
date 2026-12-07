@@ -62,6 +62,12 @@ jobs:
           git fetch --no-tags --depth=1 origin ebcf323f491e21188649692649e2b04aa25f8a7e
           mkdir -p "$RUNNER_TEMP/toolbox-v172-baseline"
           git archive ebcf323f491e21188649692649e2b04aa25f8a7e | tar -x -C "$RUNNER_TEMP/toolbox-v172-baseline"
+      - name: Prepare immediate accepted v1.8.1-rc.1 baseline
+        if: github.ref == 'refs/heads/development/v1.9.8-final-refinements'
+        run: |
+          git fetch --no-tags --depth=1 origin b9df7e80372001a327d4990cbba183cc713f8010
+          mkdir -p "$RUNNER_TEMP/toolbox-v181-baseline"
+          git archive b9df7e80372001a327d4990cbba183cc713f8010 | tar -x -C "$RUNNER_TEMP/toolbox-v181-baseline"
       - run: node tests/workstation-browser.cjs
         env:
           TOOLBOX_BASELINE_ROOT: ${{ runner.temp }}/toolbox-baseline
@@ -71,6 +77,7 @@ jobs:
           TOOLBOX_V17_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v17-baseline
           TOOLBOX_V171_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v171-baseline
           TOOLBOX_V172_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v172-baseline
+          TOOLBOX_V181_BASELINE_ROOT: ${{ runner.temp }}/toolbox-v181-baseline
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
