@@ -212,7 +212,7 @@ const ASSET_DIGESTS=Object.freeze({
   "assets/js/api-worker.js": "e983175ad63453c9d73b0ca1911060d01e28e881c9b1813d2b0d274e991e0213",
   "assets/js/api-ui.js": "69f2634298535aab102b8b82dee77ac9eef21005e32db02d0e4aedd7fe7836b0",
   "assets/js/investigation-data-model.js": "7ba8451410b37589ec99748a5253b2bc95c2cbacc3a490fd4eed2a4cec848054",
-  "assets/js/investigation-data-parser.js": "cde830853e44ebe2f929e5dede6f4973b40d300a17aa851fa7058d84bb312105",
+  "assets/js/investigation-data-parser.js": "acef1d8461f9f624434e2ded37d3f53719dc2a7c618783c2a401f34970f0348e",
   "assets/js/investigation-data-session.js": "85d074b407d09cd9dc10646257e4f22c3371a31d36e9a61037ddf10407047cd8",
   "assets/js/investigation-data-explore.js": "f15a4c043d12b370aee558197795b7f34156f7190adcb1ad9c21a99fa9e9fabc",
   "assets/js/investigation-data-compare.js": "0ceb6feb7c39ee918e4befd3a0432a3a3df081c91060b24af2b7649f3b5b5d87",
@@ -233,7 +233,7 @@ const ASSET_DIGESTS=Object.freeze({
   "assets/js/case-workflows.js": "8eaf58c4f8d9e9ec68264a661c60fbb7f0499d0db3fa80bd28387efbf25c0b23",
   "assets/js/case-ui.js": "92fba19633322d1dbbbbc79fec5d40e9e564272a824f6f2e1406973e438506d7"
 });
-const SNAPSHOT="194ee2a9362d767279e1abbd3044439397dfead2c55cc22713ae1a536d094f6b";
+const SNAPSHOT="65df181d775592b3562b29c99d49797ee301eca44103b1058542e213d431572c";
 const CACHE=PREFIX+VERSION+"::"+SNAPSHOT;
 const sha256=async response=>Array.from(new Uint8Array(await self.crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("");
 const assetURLs=ASSETS.map(path=>new URL(path,SCOPE).href);
