@@ -62,9 +62,6 @@ jobs:
     env:
       BASE_URL: ${{ matrix.host }}
       DIAG_SCOPE: ${{ matrix.scope }}
-      FA13_BASELINE: ${{ runner.temp }}/fa13-baseline
-      FA13_CANDIDATE: ${{ runner.temp }}/fa13-candidate
-      FA13_PROFILE: ${{ runner.temp }}/fa13-profile
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -82,6 +79,8 @@ jobs:
           printf 'NODE_PATH=%s\n' "$GITHUB_WORKSPACE/tests/ci-tools/node_modules" >> "$GITHUB_ENV"
       - name: Extract and verify immutable archives
         run: |
+          export FA13_BASELINE="$RUNNER_TEMP/fa13-baseline" FA13_CANDIDATE="$RUNNER_TEMP/fa13-candidate" FA13_PROFILE="$RUNNER_TEMP/fa13-profile"
+          printf 'FA13_BASELINE=%s\nFA13_CANDIDATE=%s\nFA13_PROFILE=%s\n' "$FA13_BASELINE" "$FA13_CANDIDATE" "$FA13_PROFILE" >> "$GITHUB_ENV"
           git fetch --no-tags --depth=1 origin f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7 b9df7e80372001a327d4990cbba183cc713f8010
           mkdir -p "$FA13_BASELINE" "$FA13_CANDIDATE"
           git archive f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7 | tar -x -C "$FA13_CANDIDATE"
