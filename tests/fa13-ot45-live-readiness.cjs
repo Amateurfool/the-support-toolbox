@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 let host=process.env.BASE_URL; const rehearsal=process.argv[2]==="rehearse"; const baseline=process.env.FA13_BASELINE,candidate=process.env.FA13_CANDIDATE,profile=process.env.FA13_PROFILE;
-const LIVE_ENABLED=true; // Immutable OT45 safety interlock. Later activation requires explicit owner approval.
+const LIVE_ENABLED=false; // Immutable OT45 safety interlock. Later activation requires explicit owner approval.
 const liveMode=["live-seed","live-observe"].includes(process.argv[2]);
 assert.ok(rehearsal||(LIVE_ENABLED&&liveMode),"OT45 executable restricted to isolated rehearsal; live mode requires later reviewed activation");
 if(!rehearsal){assert.ok(["https://amateurfool.github.io/the-support-toolbox/","https://the-support-toolbox.pages.dev/"].includes(host));assert.ok(process.env.GITHUB_ACTIONS==="true");assert.ok(process.env.GITHUB_REF==="refs/heads/operations/v1.9.9-publication-verification");assert.ok(process.env.GITHUB_REPOSITORY==="Amateurfool/the-support-toolbox")}
