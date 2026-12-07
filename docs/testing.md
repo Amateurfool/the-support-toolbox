@@ -1,4 +1,10 @@
-# Foundation acceptance checklist
+# Testing and verification
+
+Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The accepted corrective development baseline is v1.9.8-rc.1 (`2afb0507d92fc854aa9ce51010929fcfd623240c`, OT30). OT33 authorises preparation and verification of the unpublished final assurance candidate v1.9.9-rc.1; it is not approved for publication. Historical sections below describe their respective releases, not current status.
+
+Final candidate testing: `node --test tests/*.test.cjs`; run `node --check` on all application scripts and worker; verify asset digests using the local script. Node suites, simulated cache/IndexedDB, isolated Chromium fixtures, integrated browser/actual host and owner checks are distinct evidence types. Counts are executions, not unique requirements or certification. Historical entries below retain their original scope and results. See [release preparation](v1.9.9-release-preparation.md).
+
+## Historical foundation acceptance checklist
 
 - Load dashboard on both host paths; verify assets load.
 - Confirm 12 planned tiles and eight categories.
@@ -263,3 +269,13 @@ Preflight excluded from candidate count. See [publication and actual-host verifi
 
 ## OT05 — Formal release acceptance and closure, 5 December 2026
 Owner explicitly accepted v1.7.1-rc.1 as the new production baseline. All five owner gates and twelve stages closed. Immutable application 33a1d9e49bb899648b283c42feaccf9f938c8f83, prior rollback 88b956b11a1a679a3fdf5e910ebf765116e5d102. Candidate 1,010/1,010, automated actual host 446/446 each, owner 12/12 each, combined 1,926/1,926 counted checks (not unique cases or independent certification; repeat CI, baseline preflight, readiness and superseded results excluded). Cloudflare final successful run 47547729393; descriptive verification client identification corrected HTTP 403 without production/configuration changes. Owner dashboard screenshot confirmed correct deployment; all owner checks passed, no outstanding items. See [release closure](release-closure-v1.7.1-rc.1.md). All earlier pending wording is historical and superseded. All approved governance, privacy, security, maintenance, safety, browser-first, hosting-specific and independent assessment limitations and prior workbench warnings/limits/deferrals retained. FD01 deferred. No stable promotion. v1.7.2 — The Lighter Side of Support is next planned enhancement before v1.8; separate scope and publication approval required. No new runtime change authorised.
+
+
+## OT33 final candidate invocation
+
+Retain the existing corrective development branch to invoke all specialist push workflows and the branch-gated core locked installation and immediate-predecessor upgrade baseline. A generic main push alone is insufficient. Record exact checkout, all applicable job/step conclusions, failures and raw counts. The historical performance baseline is v1.7, not current accepted v1.8.1; a matched comparison remains separate. Isolated rollback/forward rehearsal and actual-host checks remain distinct mandatory evidence. No production rollback authorised by OT33.
+
+
+## OT34–OT40 — Current final preparation verification, 7 December 2026
+
+The preceding OT33 section is historical. OT34 recovery and OT38 renewed evidence were executed and qualified FRP05 closed under OT36; OT39 accepted corrected preparation baseline `fd219d4c36974c016c7b8af0a68a6d15085d3684`: 12 workflows/17 jobs, 668/668 Node, 113/113 digest checks, 198/198 workstation, 39/39 Data Investigation, 25/25 storage, 50 integrated case, 18/18 route checks, separate 16/16 recovery. Exact snapshot `65df181d775592b3562b29c99d49797ee301eca44103b1058542e213d431572c`. Do not aggregate repeated executions as unique tests. The residual decoder time and heap observations and all independent/wider device and actual-host limitations remain. OT40 adds separate paired measurements in both isolated layouts against exact accepted v1.8.1-rc.1 archive, with fresh contexts, cold/repeat/opted-in offline navigation, actual cache byte verification and synthetic offline worker flow. Existing 198/16 groups remain separately reported; no result is presumed before exact descendant CI. [OT38 verification](https://github.com/Amateurfool/the-support-toolbox/blob/160338f139c03b9b20774ae8fefbc67fb2b45080/docs/v1.9.9-fa12-ot38-correction-checkpoint.md), [OT39 acceptance](https://github.com/Amateurfool/the-support-toolbox/blob/5a4d261430bb9ca3735cec5956a118e91ad8db2f/docs/v1.9.9-fa12-ot39-acceptance.md), [post-OT39 reconciliation](https://github.com/Amateurfool/the-support-toolbox/blob/1edc374092e31dd2b3909ca4c7feadac0ece50cf/docs/v1.9.9-fa12-ot39-final-reconciliation.md), [OT40 authorisation](https://github.com/Amateurfool/the-support-toolbox/blob/39b3144f2714a367852fcfe9654e1ee9fbb3f47d/docs/v1.9.9-fa12-ot40-authorisation.md).

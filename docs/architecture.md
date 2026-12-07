@@ -1,6 +1,14 @@
 # Architecture
 
-Static HTML, CSS and JavaScript with relative asset paths for both hosting platforms. The registry provides catalogue metadata for 63 available utilities across eight categories. Render user text using textContent. Store preferences only, not tool inputs, except the separately opted-in encrypted Support Case Workbench projection introduced in the v1.8 development candidate. No third-party runtime libraries or remote processing services. Service worker fetches a fixed allowlist of static application assets and supports optional PWA installation on supported browsers.
+Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The accepted corrective development baseline is v1.9.8-rc.1 (`2afb0507d92fc854aa9ce51010929fcfd623240c`, OT30). OT33 authorises preparation and verification of the unpublished final assurance candidate v1.9.9-rc.1; it is not approved for publication. Historical sections below describe their respective releases, not current status.
+
+Current inventory: 201 utilities in ten categories; 266 help entries (201 utility guides, 25 topics, 40 glossary terms); 222 quick commands; 58 text and two structured routes; 129 advisories; 113 fixed cache assets.
+
+Static HTML, CSS and JavaScript with relative asset paths for both hosting platforms. The registry provides catalogue metadata for 201 available utilities across ten categories. Render user text using textContent. Store preferences only, not tool inputs, except the separately opted-in encrypted Support Case Workbench projection introduced in v1.8. No third-party runtime libraries or remote processing services. Service worker fetches a fixed allowlist of static application assets and supports optional PWA installation on supported browsers.
+
+## Historical architecture evolution
+
+The following release-specific sections retain historical counts, gates and designs.
 
 ## Core Workbench
 `preferences.js` validates and stores shortcut IDs, ordered collections and history preference; `workbench.js` mounts a text processor with ephemeral input/output and a destroy method. File imports are capped at 5 MiB. The demo is not a production utility. Browser origins maintain independent preferences.
@@ -15,7 +23,7 @@ No runtime engine, dependency, storage schema, service-worker policy, manifest i
 The v1.1 homepage uses real HTML/CSS, local decorative artwork, registry-backed category buttons, and existing guarded navigation and dialogs. Mobile navigation state is transient; no storage schema or utility engine changes. A single WebP is added to the application cache. Browser acceptance is performed in development CI using Chrome and Playwright, which are not runtime dependencies.
 
 ## Responsible Publication v1.1.1-rc.2
-Theme/workspace persistence can be refused through Settings. A local objection flag prevents reads/writes of those preferences; old saved copies are removed on refusal. History starts off, legacy IDs are dormant, and explicit confirmation is stored with workspace preferences. Offline registration is explicit; permission/refusal is stored locally. The 38-asset allowlist and normal service worker lifecycle remain intact. See data-handling-audit.md for storage scope and residual risks.
+Theme/workspace persistence can be refused through Settings. A local objection flag prevents reads/writes of those preferences; old saved copies are removed on refusal. History starts off, legacy history without explicit choice is not restored, and explicit confirmation is stored with workspace preferences. Offline registration is explicit; permission/refusal is stored locally. The 38-asset allowlist and normal service worker lifecycle remain intact. See data-handling-audit.md for storage scope and residual risks.
 
 ## v1.2 development extension
 77 utilities, 140 help entries, 26 explicit routes and 47 fixed cached assets. New diagnostic modules have no remote processing backend or automatic network requests. Investigation evidence stays in the mounted controller; explicit minimised JSON snapshots can be restored after schema projection. Private notes are excluded. Static external reference links do not carry diagnostic payloads. Existing storage consent and cache isolation remain unchanged. See [stage 8 review](networking-governance-review-v1.2.md).
@@ -37,6 +45,11 @@ The Windows registry metadata adds 27 modes in a ninth category. Dedicated local
 ## Accepted v1.7 and v1.7.1 hardening
 Accepted v1.7: 200 utilities, ten categories, 265 help entries, 221 quick commands, 49 reviewed text and two structured routes, 128 advisories, 105 fixed cache assets. See [Data Investigation architecture](data-investigation-architecture-v1.7.md) and [accepted closure](release-closure-v1.7.0-rc.1.md). The earlier inventory sections are historical. Accepted hardening release introduces document CSP, Cloudflare response policies, exact hashed 404 fallback, static canonical metadata and accessibility media queries; no engine, new runtime dependency, processing purpose, or preference schema change. The fixed allowlist increases by exactly one derived maskable icon (106 assets); version markers and all related cache assertions advance together. The Windows test preview uses production registry metadata instead of a duplicate. Candidate and both-host verification passed; GitHub Pages lacks custom worker response policies. See [approved design](quality-hardening-security-design-v1.7.1.md). No independent security or accessibility certification.
 
-## v1.8 Support Case Workbench development candidate
+## Historical v1.8 Support Case Workbench development candidate
 
 Seven native modules (case-model, case-package, case-crypto, case-storage, case-session, case-workflows, case-ui), no runtime library or new network permission. Shared mounted controller across twelve views; strict versioned projections and bounded parser; local reviewed drafts and packages. Temporary default, separate encrypted IndexedDB opt-in, explicit first case save, revision-fenced autosave of applied fields, unlock and lock/clear on exit. Private buffers and review state remain separate. Nine new reviewed text routes; 58 text and two structured, 201 utilities, 266 help, 222 commands, 129 advisories, 113 static cache assets. See approved design, scope and storage limitations; implementation verification and governance acceptance pending. No production change.
+
+
+## Unpublished v1.9.8 corrective architecture
+
+OT25 adds installation-time asset digests and fingerprinted cache identity; native cryptography, no new runtime dependency. Existing cache consent and normal worker activation remain. Fail-closed storage invalidation fences pending operations and requires fresh authentication; no encryption parameter or database schema change. Dormant legacy history is no longer restored in the corrective copy. See [offline guide](offline-guide.md) and [refinement status](v1.9.8-refinement-status.md). Real storage/browser/host verification remains outstanding.

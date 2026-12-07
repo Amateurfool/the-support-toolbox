@@ -316,7 +316,7 @@
    restore();invalidate();dialect.focus();
   });
   function destroy(){if(!alive)return;alive=false;invalidate();host.removeEventListener("input",invalidate);host.removeEventListener("change",onChange);for(const e of host.querySelectorAll("input,textarea"))e.value="";host.replaceChildren();}
-  return Object.freeze({readOutput:()=>alive?outputText:"",readParameters:()=>alive?parameterText:"",acceptInput(value){if(!alive||!raw||typeof value!=="string"||!value.trim()||value.length>500000||raw.value)throw Error("Destination input unavailable");raw.value=value;invalidate();raw.focus()},destroy});
+  return Object.freeze({readOutput:()=>alive?outputText:"",readParameters:()=>alive?parameterText:"",acceptInput(value){if(!alive||!raw||typeof value!=="string"||!value.trim()||value.length>500000||raw.value)throw Error("Destination input unavailable");root.toolboxConnected.receive(raw,value,invalidate)},destroy});
  }
  root.toolboxSQLAdvancedUI=Object.freeze({mount,modes});
 })(window);

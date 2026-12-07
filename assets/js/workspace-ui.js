@@ -26,7 +26,7 @@ window.toolboxWorkspaceUI=(()=>{
   const g=state.collections.find(x=>x.id===selected);
   const list=category==="Favourites"?state.favourites:category==="Pinned tools"?state.pins:category==="My collections"?g?.tools:null;
   if(!list)return;
-  if(category==="My collections"&&g)button(row,"Remove from collection",()=>act(()=>prefs.toggleMember(g.id,tool.id),"open-"+tool.id)).setAttribute("aria-label","Remove "+tool.name+" from collection");
+  if(category==="My collections"&&g)button(row,"Remove from collection",()=>act(()=>prefs.toggleMember(g.id,tool.id),"open-"+tool.id)).setAttribute("aria-label","Remove from collection: "+tool.name);
   const index=list.indexOf(tool.id);
   for(const [delta,label] of [[-1,"Move up"],[1,"Move down"]]){const id="move-"+delta+"-"+tool.id;const b=button(row,label,()=>act(()=>category==="My collections"?prefs.moveMember(g.id,tool.id,delta):prefs.move(category==="Favourites"?"favourites":"pins",tool.id,delta),id));b.id=id;b.disabled=index+delta<0||index+delta>=list.length;b.setAttribute("aria-label",label+" "+tool.name)}
  }

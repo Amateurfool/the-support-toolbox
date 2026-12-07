@@ -1,0 +1,1 @@
+{"name":"support-toolbox-ci-tools","version":"1.0.0","private":true,"description":"CI-only synthetic browser test tooling; not an application dependency","devDependencies":{"playwright":"1.56.1"}}

@@ -111,13 +111,13 @@ window.toolboxHelpData=Object.freeze({
     "steps": "Paste XML; select Validate and serialise or Indent element-only content; Process.",
     "example": "<root><item/></root>",
     "result": "Well-formed XML serialisation.",
-    "limits": "Not XSD validation; DTDs/custom entities rejected. Indentation may change significant whitespace."
+    "limits": "Not XSD validation; DTDs/custom entities and reserved browser diagnostic markup rejected. Indentation may change significant whitespace."
   },
   "data-format-converter": {
     "steps": "Choose source and output JSON/CSV/TSV; paste data and Process.",
     "example": "JSON to CSV: [{\"id\":1,\"name\":\"Example\"}]",
-    "result": "Quoted CSV header and one data row.",
-    "limits": "Nested values rejected for tabular export. Formula-like values prefixed with apostrophe; may change data. Native JSON conversion may round numbers or collapse duplicate keys. CSV record expansion is bounded conservatively at 8 million UTF-16 units; split large datasets."
+    "result": "Quoted CSV header and one data row separated by CRLF.",
+    "limits": "Nested values rejected for tabular export. CSV/TSV output uses CRLF, which the Connected Workbench refuses before source clearance; review any deliberate LF preparation, including quoted-field semantics. Formula-like values prefixed with apostrophe; may change data. Native JSON conversion may round numbers or collapse duplicate keys. CSV record expansion is bounded conservatively at 8 million UTF-16 units; split large datasets."
   },
   "list-and-data-cleaner": {
     "steps": "Paste lines; choose trim, duplicate/blank removal and optional sort; Process.",
@@ -309,61 +309,61 @@ window.toolboxHelpData=Object.freeze({
     "steps": "Choose Unix seconds/milliseconds or ISO with zone; enter value; Calculate.",
     "example": "Unix seconds: 0",
     "result": "UTC 1970-01-01T00:00:00.000Z; milliseconds 0; local display depends on browser.",
-    "limits": "Integer epochs only; ISO fractional seconds up to 3 digits. Explicit offsets required."
+    "limits": "Integer epochs only; ISO fractional seconds up to 3 digits. Explicit offsets required. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "data-storage-converter": {
     "steps": "Enter amount and storage unit; Calculate.",
     "example": "1 GiB",
     "result": "1,073,741,824 bytes.",
-    "limits": "Decimal and binary units differ; all quantities represent bytes."
+    "limits": "Decimal and binary units differ; all quantities represent bytes. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "file-transfer-calculator": {
     "steps": "Enter file size, bit rate and efficiency; Calculate.",
     "example": "100 MB; 100 Mbps; 100% efficiency",
     "result": "8 seconds.",
-    "limits": "Constant throughput estimate; no latency, setup or congestion modelling."
+    "limits": "Constant throughput estimate; no latency, setup or congestion modelling. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "bandwidth-calculator": {
     "steps": "Enter connections, per-connection rate, active fraction and headroom; Calculate.",
     "example": "10 connections × 2 Mbps; 50% active; 20% headroom",
     "result": "10 Mbps active demand; 12 Mbps recommendation; 20 Mbps all-active peak.",
-    "limits": "Recommendation is not guaranteed peak capacity."
+    "limits": "Recommendation is not guaranteed peak capacity. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "storage-capacity-calculator": {
     "steps": "Enter current size, monthly growth, months, daily retained data, retention days and headroom; Calculate.",
     "example": "100 GB, 0% growth, 1 month, 1 GB/day, 10 days, 0% headroom",
     "result": "110 GB recommended.",
-    "limits": "Separate retention pool; do not double-count retained data. Growth non-negative."
+    "limits": "Separate retention pool; do not double-count retained data. Growth non-negative. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "date-and-time-calculator": {
     "steps": "Choose elapsed difference or offset; enter ISO dates with explicit zones and fixed duration; Calculate.",
     "example": "2026-01-01T00:00:00Z to 2026-01-02T00:00:00Z",
     "result": "24 hours / 1 day.",
-    "limits": "Fixed 24-hour days and 7-day weeks, not civil calendar arithmetic."
+    "limits": "Fixed 24-hour days and 7-day weeks, not civil calendar arithmetic. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "uptime-and-sla-calculator": {
     "steps": "Enter period days, target percentage and actual downtime; Calculate.",
     "example": "30 days, 99.9%, 0 downtime",
     "result": "43.2 minutes permitted downtime; 100% achieved.",
-    "limits": "All downtime counts; no contractual exclusions or weighting."
+    "limits": "All downtime counts; no contractual exclusions or weighting. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "percentage-calculator": {
     "steps": "Choose calculation mode and enter values; Calculate.",
     "example": "Percent of: 20% of 150",
     "result": "30.",
-    "limits": "Change uses absolute initial value; symmetric difference uses mean absolute values. Zero denominators rejected."
+    "limits": "Change uses absolute initial value; symmetric difference uses mean absolute values. Zero denominators rejected. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "raid-capacity-calculator": {
     "steps": "Choose RAID level, number of equal active disks and capacity; Calculate.",
     "example": "RAID 5; 4 disks × 2 TB",
     "result": "6 TB theoretical usable; 8 TB raw.",
-    "limits": "No filesystem, metadata or spare overhead. RAID is not backup."
+    "limits": "No filesystem, metadata or spare overhead. RAID is not backup. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "screen-resolution-calculator": {
     "steps": "Enter pixel width/height and diagonal inches; Calculate.",
     "example": "1920 × 1080; 24 inches",
     "result": "16:9; 2,073,600 pixels; approximately 91.8 PPI.",
-    "limits": "Square pixels and active diagonal assumed."
+    "limits": "Square pixels and active diagonal assumed. Nonzero numeric inputs must have absolute value at least 1e-100; floating-point results are approximate."
   },
   "data-redaction-tool": {
     "steps": "Paste synthetic text; choose email, UK phone, IPv4, ticket patterns and custom literal values; Process.",

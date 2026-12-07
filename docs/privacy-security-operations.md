@@ -1,4 +1,4 @@
-# Privacy and security operating procedures — proposed owner adoption
+# Privacy and security operating procedures — adopted controls and historical evidence
 
 ## Final preparation status — 4 December 2026
 
@@ -65,3 +65,12 @@ Owner approved and adopted [Data Protection Complaints Handling Policy v1.0](af-
 
 ## Verified correspondence routing update — 6 December 2026
 The project now uses the original contact address with IONOS autoresponse v1.1 and a separate manual correspondence update/reply address without autoresponse, both routed to the existing dedicated consumer Gmail mailbox. Owner tests: 8/9 autoresponse checks (repeated acknowledgements to separate emails) and 7/7 correspondence routing checks, including project sender identity and no private Gmail disclosure. Apply existing daily monitoring, restricted access, MFA, safe correspondence, retention, incident and statutory complaint procedures to both routes. Original public contact remains valid; do not require a different route for complaints. Full v1.0 autoresponse retained for future use. IONOS loop suppression not verified; further provider confirmation no longer a blocking requirement by owner decision. Monitor for actual loops and disable autoresponder if uncontrolled looping occurs, preserving manual acknowledgements and deadlines. No change to previously accepted provider roles, transfer/fee evidence limitations or case-specific safeguards implied by routing verification. See [mailbox record](af-048-mailbox-autoresponse-v1.0.md) and [complaints operations](af-048-complaints-operations.md). Earlier activation-pending statements superseded. Formal release and finding disposition remain separately gated.
+
+## Current corrective-stage clarification — 7 December 2026
+
+AF-048 scoped closure under OT14 is retained. The adopted complaints framework remains operational across software rollback. Previously accepted owner evidence (8/9 autoresponse, 7/7 correspondence routing) remains valid at its recorded level; no fresh mailbox tests were undertaken during v1.9.8. Provider-side loop suppression remains unverified and no further provider confirmation is a blocking requirement under OT14. Wider AF-049 and applicable provider/transfer, fee and independent assessment requirements remain open.
+
+
+## OT32/OT33 current evidence boundary — 7 December 2026
+
+AF-051 resolved at its documented evidence level: no ICO fee payable on assessed circumstances, with reassessment following material change or contradictory evidence. Original correspondence retained privately; no new fee assessment or legal certification. AF-048 scoped closure and continuing statutory duties remain binding, no further IONOS loop assurance prerequisite. Wider AF-024/049/050/054 and actual provider/account evidence remain outstanding. Earlier dated statements are historical. No operational or provider changes authorised by OT33.

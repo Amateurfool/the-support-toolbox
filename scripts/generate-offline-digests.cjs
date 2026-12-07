@@ -1,0 +1,10 @@
+"use strict";
+const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
+const root=path.resolve(__dirname,'..'),file=path.join(root,'sw.js'),source=fs.readFileSync(file,'utf8');
+const assets=JSON.parse(source.match(/const ASSETS=Object\.freeze\((\[[\s\S]*?\])\);/)[1]);
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+if(new Set(assets).size!==assets.length)throw Error('Duplicate asset');
+const digests=Object.fromEntries(assets.map(a=>[a,hash(fs.readFileSync(path.join(root,a)))]));
+const snapshot=hash(JSON.stringify(digests));
+const next=source.replace(/const ASSET_DIGESTS=Object\.freeze\(\{[\s\S]*?\}\);/,()=>`const ASSET_DIGESTS=Object.freeze(${JSON.stringify(digests,null,2)});`).replace(/const SNAPSHOT="[^"]+";/,`const SNAPSHOT="${snapshot}";`);
+if(process.argv.includes('--check')){if(next!==source)throw Error('Offline manifest out of date');console.log(`${assets.length} exact asset digests verified: ${snapshot}`)}else fs.writeFileSync(file,next);

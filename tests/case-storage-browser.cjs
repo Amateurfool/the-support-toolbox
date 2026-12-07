@@ -24,5 +24,72 @@ await check("unrecognised schema and missing database refuse unlock without dest
 await check("choice marker failure blocks initial save and permits scoped removal",async()=>{assert.equal(await p.evaluate(async(pass)=>{const marker="support-toolbox-cases-v1:marker-failure:choice",x=toolboxCaseStorage.createAdapter({scope:"marker-failure",storage:{getItem:()=>null,setItem(){throw Error("denied")},removeItem(){}}});try{try{await x.setup(pass,true);return false}catch{}if(x.isUnlocked()||localStorage.getItem(marker)!==null)return false;try{await x.save(toolboxCaseModel.create("Synthetic"),null);return false}catch{}await x.removeWorkspace(true);return !(await indexedDB.databases()).some(d=>d.name.endsWith(":marker-failure"))}finally{x.dispose()}},pass),true)});
 await check("real transaction abort leaves previous encrypted revision intact",async()=>{assert.equal(await p.evaluate(async(pass)=>{const x=toolboxCaseStorage.createAdapter({scope:"abort"}),M=toolboxCaseModel;try{await x.setup(pass,true);const c=M.create("Synthetic");await x.save(c,null);const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(...args){if(this.name==="cases"&&this.transaction.mode==="readwrite"){this.transaction.abort();throw new DOMException("Synthetic quota failure","QuotaExceededError")}return original.apply(this,args)};try{await x.save(M.patch(c,{symptoms:"Unsaved change"}),c.revision);return false}catch{}finally{IDBObjectStore.prototype.put=original}const v=await x.load(c.id);return v.revision===c.revision&&v.symptoms===""&&(await x.list()).count===1}finally{await x.removeWorkspace(true);x.dispose()}},pass),true)});
 await check("separate origin cannot unlock or discover records",async()=>{const x=await context.newPage();try{await x.goto(url.replace("127.0.0.1","localhost"));const result=await x.evaluate(async()=>{const s=toolboxCaseStorage.createAdapter({scope:"synthetic"});try{return [s.choice(),(await indexedDB.databases()).length]}finally{s.dispose()}});assert.deepEqual(result,["temporary",0])}finally{await x.close()}});
-await context.close();console.log(n+"/20 browser checks passed");
+
+/* OT28: real same-origin storage events; deterministic pause at real WebCrypto
+   method boundary for cancellation tests. All data and scopes are synthetic. */
+async function prepareRV(scope){
+ await p.evaluate(async({scope,pass})=>{
+  window.rvLocks=0;window.rv=toolboxCaseStorage.createAdapter({scope,onLock:()=>window.rvLocks++});
+  await rv.setup(pass,true);window.rvCase=toolboxCaseModel.create("OT28 synthetic retained case");await rv.save(rvCase,null);
+ },{scope,pass});
+}
+async function lockObserved(){await p.waitForFunction(()=>window.rvLocks>0&&!rv.isUnlocked(),null,{timeout:10000})}
+async function restoreAndVerify(scope){
+ const marker="support-toolbox-cases-v1:"+scope+":choice";
+ await q.evaluate(marker=>localStorage.setItem(marker,"active"),marker);
+ assert.equal(await p.evaluate(async()=>{try{await rv.load(rvCase.id);return false}catch{return !rv.isUnlocked()}}),true);
+ assert.equal(await p.evaluate(async pass=>{await rv.unlock(pass);const c=await rv.load(rvCase.id);return c.revision===rvCase.revision&&c.symptoms===rvCase.symptoms},pass),true);
+}
+async function cleanupRV(){
+ await p.evaluate(async()=>{try{if(window.rvGate){rvGate.release();await rvGate.done;rvGate.restore();window.rvGate=null}if(window.rv){await rv.removeWorkspace(true)}}finally{window.rv?.dispose();window.rv=null}});
+}
+async function pauseOperation(method,kind){
+ await p.evaluate(({method,kind,pass})=>{
+  const proto=SubtleCrypto.prototype,original=proto[method];let release;
+  const waiting=new Promise(r=>{release=r});
+  window.rvGate={started:false,release,restore:()=>{proto[method]=original}};
+  proto[method]=async function(...args){rvGate.started=true;await waiting;return original.apply(this,args)};
+  const operation=kind==="setup"?rv.setup(pass,true):kind==="unlock"?rv.unlock(pass):rv.save(toolboxCaseModel.patch(rvCase,{symptoms:"OT28 cancelled synthetic change"}),rvCase.revision);
+  rvGate.done=operation.then(()=>({accepted:true}),e=>({accepted:false,message:e.message}));
+ },{method,kind,pass});
+ await p.waitForFunction(()=>window.rvGate?.started===true,null,{timeout:10000});
+}
+async function releaseOperation(){
+ const result=await p.evaluate(async()=>{rvGate.release();const v=await rvGate.done;rvGate.restore();window.rvGate=null;return v});
+ assert.equal(result.accepted,false);assert.match(result.message,/cancel|lock|changed/i);
+}
+await check("OT28 localStorage.clear in second tab locks without deleting encrypted records",async()=>{
+ const scope="rv-clear";try{await prepareRV(scope);await q.evaluate(()=>localStorage.clear());await lockObserved();
+ assert.equal(await p.evaluate(async scope=>(await indexedDB.databases()).some(d=>d.name==="support-toolbox-cases-v1:"+scope),scope),true);
+ await restoreAndVerify(scope);
+ }finally{await cleanupRV()}
+});
+await check("OT28 marker removal and immediate restoration do not revive unlocked key",async()=>{
+ const scope="rv-restore",marker="support-toolbox-cases-v1:"+scope+":choice";try{await prepareRV(scope);
+ await q.evaluate(marker=>{localStorage.removeItem(marker);localStorage.setItem(marker,"active")},marker);
+ await lockObserved();await restoreAndVerify(scope);
+ }finally{await cleanupRV()}
+});
+await check("OT28 pending unlock cancelled by real second-tab marker removal and restoration",async()=>{
+ const scope="rv-unlock",marker="support-toolbox-cases-v1:"+scope+":choice";try{await prepareRV(scope);
+ await p.evaluate(()=>{rv.lock();window.rvLocks=0});await pauseOperation("deriveKey","unlock");
+ await q.evaluate(marker=>{localStorage.removeItem(marker);localStorage.setItem(marker,"active")},marker);await lockObserved();await releaseOperation();
+ await restoreAndVerify(scope);
+ }finally{await cleanupRV()}
+});
+await check("OT28 pending save cancelled before write; original encrypted revision retained",async()=>{
+ const scope="rv-save",marker="support-toolbox-cases-v1:"+scope+":choice";try{await prepareRV(scope);
+ await pauseOperation("encrypt","save");await q.evaluate(marker=>{localStorage.removeItem(marker);localStorage.setItem(marker,"active")},marker);
+ await lockObserved();await releaseOperation();await restoreAndVerify(scope);
+ }finally{await cleanupRV()}
+});
+await check("OT28 pending setup cancelled by real cross-tab storage clear",async()=>{
+ const scope="rv-setup";try{
+ await q.evaluate(()=>localStorage.setItem("ot28-synthetic-marker","1"));
+ await p.evaluate(scope=>{window.rvLocks=0;window.rv=toolboxCaseStorage.createAdapter({scope,onLock:()=>window.rvLocks++})},scope);
+ await pauseOperation("deriveKey","setup");await q.evaluate(()=>localStorage.clear());await lockObserved();await releaseOperation();
+ assert.equal(await p.evaluate(async scope=>rv.choice()==="temporary"&&!rv.isUnlocked()&&!(await indexedDB.databases()).some(d=>d.name==="support-toolbox-cases-v1:"+scope),scope),true);
+ }finally{await cleanupRV()}
+});
+await context.close();assert.equal(n,25);console.log(n+"/25 browser checks passed");
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
