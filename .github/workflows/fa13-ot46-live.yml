@@ -1,0 +1,116 @@
+# OT46 authorised bounded actual-host verification; operations branch only.
+name: FA13 controlled publication actual-host verification
+on:
+  push:
+    branches: ['operations/v1.9.9-publication-verification']
+    paths: ['.github/workflows/fa13-ot46-live.yml']
+permissions:
+  contents: read
+  actions: read
+  pages: read
+jobs:
+  identity:
+    # Explicit runtime guard supplements the exact branch-specific trigger.
+    if: github.ref == 'refs/heads/operations/v1.9.9-publication-verification' && github.event_name == 'push' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Confirm exact refs and nondeploying source
+        run: |
+          set -eu
+          gh api repos/$GH_REPO/git/ref/heads/main --jq '.object.sha' | grep -Fx 8f45b8eb11662259e5826cb4e93d50da83657037
+          gh api repos/$GH_REPO/git/ref/heads/development/v1.9.8-final-refinements --jq '.object.sha' | grep -Fx f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7
+          gh api repos/$GH_REPO/git/ref/tags/v1.8.1-rc.1 --jq '.object.sha' | grep -Fx b9df7e80372001a327d4990cbba183cc713f8010
+          gh api repos/$GH_REPO/git/ref/tags/v1.8.0-rc.1 --jq '.object.sha' | grep -Fx 6ba1313958f13e309fe976d330e2968163cff96b
+          for endpoint in git/ref/tags/v1.9.9-rc.1 releases/tags/v1.9.9-rc.1; do
+            if gh api repos/$GH_REPO/$endpoint >/tmp/fa13-ref 2>/tmp/fa13-error; then echo 'Unexpected release/tag'; exit 1; fi
+            grep -F 'HTTP 404' /tmp/fa13-error
+          done
+          gh api repos/$GH_REPO/pages --jq '{status,source,build_type,html_url}' > /tmp/fa13-pages.json
+          cat /tmp/fa13-pages.json
+          python3 -c 'import json; x=json.load(open("/tmp/fa13-pages.json")); assert x["source"]["branch"]=="main" and x["source"]["path"]=="/" and x["build_type"]=="legacy"'
+          gh api repos/$GH_REPO/git/commits/f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7 --jq '.tree.sha' | grep -Fx cf71e2325201dcaa6a1b29539c723b847e9b0e79
+          gh api repos/$GH_REPO/git/ref/heads/operations/v1.9.9-publication-verification --jq '.object.sha' | grep -Fx "$GITHUB_SHA"
+          for id in 47865175853 47865176075 47865175825 47865176449 47865175859 47865176058 47865175978 47865175747 47865175838 47865175973 47865176000 47865176671; do
+            gh api repos/$GH_REPO/actions/runs/$id --jq '(.conclusion=="success" and .head_sha=="f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7")' | grep -Fx true
+          done
+          gh api repos/$GH_REPO/actions/runs/47874359229 --jq '(.conclusion=="success" and .head_sha=="16b8fbf69b8759175f08881ffdf0320b7414b198")' | grep -Fx true
+          # Replace placeholders ONLY in a separately authorised activation; verify exact accepted OT45 run/head.
+          gh api repos/$GH_REPO/actions/runs/47912589663 --jq '(.conclusion=="success" and .head_sha=="6e4e5d94c8ec8075b003ab549c80d10d37eef3a1")' | grep -Fx true
+          gh api repos/$GH_REPO/git/commits/6e4e5d94c8ec8075b003ab549c80d10d37eef3a1 --jq '.tree.sha' | grep -Fx 2753b423c0c5eca312c286b4f20762a8891c0830
+          # The activation head itself must be separately reviewed against the accepted OT45 tree; do not infer approval from this runtime check.
+          echo "FA13 identity and prior evidence passed"
+  operations:
+    needs: identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scope: /
+            host: https://the-support-toolbox.pages.dev/
+            label: cloudflare
+          - scope: /the-support-toolbox/
+            host: https://amateurfool.github.io/the-support-toolbox/
+            label: github
+    env:
+      BASE_URL: ${{ matrix.host }}
+      DIAG_SCOPE: ${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install approved locked browser tooling
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --prefix tests/ci-tools --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          git diff --exit-code -- tests/ci-tools/package-lock.json
+          printf 'NODE_PATH=%s\n' "$GITHUB_WORKSPACE/tests/ci-tools/node_modules" >> "$GITHUB_ENV"
+      - name: Extract and verify immutable archives
+        run: |
+          export FA13_BASELINE="$RUNNER_TEMP/fa13-baseline" FA13_CANDIDATE="$RUNNER_TEMP/fa13-candidate" FA13_PROFILE="$RUNNER_TEMP/fa13-profile"
+          printf 'FA13_BASELINE=%s\nFA13_CANDIDATE=%s\nFA13_PROFILE=%s\n' "$FA13_BASELINE" "$FA13_CANDIDATE" "$FA13_PROFILE" >> "$GITHUB_ENV"
+          git fetch --no-tags --depth=1 origin f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7 b9df7e80372001a327d4990cbba183cc713f8010
+          mkdir -p "$FA13_BASELINE" "$FA13_CANDIDATE"
+          git archive f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7 | tar -x -C "$FA13_CANDIDATE"
+          git archive b9df7e80372001a327d4990cbba183cc713f8010 | tar -x -C "$FA13_BASELINE"
+          node --version
+          google-chrome --version
+          node -e 'const a=require("node:assert/strict"),p=require("node:path");for(const n of ["playwright","playwright-core"]){a.equal(require.resolve(n+"/package.json"),p.resolve("tests/ci-tools/node_modules",n,"package.json"));a.equal(require(n+"/package.json").version,"1.56.1")}'
+          node --check tests/fa13-ot45-live-readiness.cjs
+      - name: Confirm separately authorised live interlock
+        run: grep -F 'const LIVE_ENABLED=true;' tests/fa13-ot45-live-readiness.cjs
+      - name: Seed disposable synthetic profile on exact accepted predecessor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          mkdir -p ot45-evidence
+          node tests/fa13-ot45-live-readiness.cjs live-seed 2>&1 | tee ot45-evidence/seed.log
+      - name: Upload redacted readiness marker only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fa13-ready-${{ matrix.label }}
+          path: ot45-evidence/ready.json
+          if-no-files-found: error
+      - name: Wait for explicitly authorised exact merge; verify actual origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          node tests/fa13-ot45-live-readiness.cjs live-observe 2>&1 | tee ot45-evidence/observe.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: fa13-actual-${{ matrix.label }}
+          path: ot45-evidence/
+          if-no-files-found: warn
