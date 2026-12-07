@@ -1,4 +1,4 @@
-name: FA13 OT45 isolated live-readiness rehearsal
+name: FA13 OT45 isolated live-readiness rehearsal (inert live contract review)
 on:
   push:
     branches: ['operations/v1.9.9-publication-verification']
@@ -81,6 +81,8 @@ jobs:
           google-chrome --version
           node -e 'const a=require("node:assert/strict"),p=require("node:path");for(const n of ["playwright","playwright-core"]){a.equal(require.resolve(n+"/package.json"),p.resolve("tests/ci-tools/node_modules",n,"package.json"));a.equal(require(n+"/package.json").version,"1.56.1")}'
           node --check tests/fa13-ot45-live-readiness.cjs
+      - name: Check OT45 live interlock is disabled
+        run: grep -F 'const LIVE_ENABLED=false;' tests/fa13-ot45-live-readiness.cjs
       - name: Execute bounded verification mode
         env:
           MODE: ${{ matrix.mode }}

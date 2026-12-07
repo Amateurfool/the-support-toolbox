@@ -1,7 +1,10 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 let host=process.env.BASE_URL; const rehearsal=process.argv[2]==="rehearse"; const baseline=process.env.FA13_BASELINE,candidate=process.env.FA13_CANDIDATE,profile=process.env.FA13_PROFILE;
-assert.ok(rehearsal,"OT45 executable restricted to isolated rehearsal; live mode requires later reviewed activation");
+const LIVE_ENABLED=false; // Immutable OT45 safety interlock. Later activation requires explicit owner approval.
+const liveMode=["live-seed","live-observe"].includes(process.argv[2]);
+assert.ok(rehearsal||(LIVE_ENABLED&&liveMode),"OT45 executable restricted to isolated rehearsal; live mode requires later reviewed activation");
+if(!rehearsal){assert.ok(["https://amateurfool.github.io/the-support-toolbox/","https://the-support-toolbox.pages.dev/"].includes(host));assert.ok(process.env.GITHUB_ACTIONS==="true");assert.ok(process.env.GITHUB_REF==="refs/heads/operations/v1.9.9-publication-verification");assert.ok(process.env.GITHUB_REPOSITORY==="Amateurfool/the-support-toolbox")}
 const version="1.9.9-rc.1",prev="1.8.1-rc.1",cloud=rehearsal?process.env.DIAG_SCOPE==="/":host.includes("pages.dev"),sha=b=>crypto.createHash("sha256").update(b).digest("hex"),read=(root,p)=>fs.readFileSync(path.join(root,p));
 const assetList=root=>JSON.parse("["+read(root,"sw.js").toString().match(/const ASSETS=Object.freeze\(\[([\s\S]*?)\]\);/)[1]+"]");
 async function get(url){return fetch(url,{redirect:"manual",signal:AbortSignal.timeout(20000),headers:{"Cache-Control":"no-cache","User-Agent":"SupportToolbox-ReleaseVerification/1.9.9"}})}
@@ -145,12 +148,33 @@ async function barrier(readRef,deadline,clock=Date.now,pause=sleep){
  while(clock()<deadline){const r=await readRef();if(r.sha!==acceptedMain){assert.equal(r.tree,acceptedTree,"unexpected publication tree");assert.equal(r.base,acceptedMain,"unexpected publication base");assert.equal(r.head,acceptedCandidate,"unexpected publication candidate");assert.ok(clock()<deadline,"late publication");return r}await pause(250)}
  throw Error("Readiness barrier expired without publication");
 }
+function marker(){
+ return {scope:new URL(host).pathname,host,mode:rehearsal?"isolated-rehearsal":"live",run:process.env.GITHUB_RUN_ID||"local",job:process.env.GITHUB_JOB||"local",operations:process.env.GITHUB_SHA||"local",candidate:acceptedCandidate,tree:acceptedTree,baseline:"b9df7e80372001a327d4990cbba183cc713f8010",main:acceptedMain,snapshot,assets:113,readyAt:new Date().toISOString(),deadlineMs:600000}
+}
+function writeReady(){
+ const m=marker();fs.mkdirSync("ot45-evidence",{recursive:true});fs.writeFileSync("ot45-evidence/ready.json",JSON.stringify(m,null,2));console.log("OT45 READY "+JSON.stringify(m));return m
+}
+function validateMarker(m){
+ const expected=marker();for(const k of ["scope","host","mode","run","job","operations","candidate","tree","baseline","main","snapshot","assets","deadlineMs"])assert.equal(m[k],expected[k],"readiness marker "+k);const t=Date.parse(m.readyAt);assert.ok(Number.isFinite(t)&&t<=Date.now()&&Date.now()<t+m.deadlineMs,"readiness marker expired or invalid");return t+m.deadlineMs
+}
+function readMain(){
+ const {execFileSync}=require("node:child_process");const api=endpoint=>JSON.parse(execFileSync("gh",["api","repos/Amateurfool/the-support-toolbox/"+endpoint],{encoding:"utf8",timeout:15000,stdio:["ignore","pipe","pipe"]}));
+ const sha=api("git/ref/heads/main").object.sha;if(sha===acceptedMain)return {sha};
+ const c=api("git/commits/"+sha);assert.equal(c.sha,sha);assert.equal(c.parents.length,2,"expected reviewed merge commit");assert.equal(api("git/ref/heads/main").object.sha,sha,"main changed during inspection");return {sha,tree:c.tree.sha,base:c.parents[0].sha,head:c.parents[1].sha}
+}
+async function liveSeed(){
+ assert.equal(readMain().sha,acceptedMain);await seed();assert.equal(readMain().sha,acceptedMain);writeReady()
+}
+async function liveObserve(){
+ const m=JSON.parse(fs.readFileSync("ot45-evidence/ready.json","utf8"));const deadline=validateMarker(m);const result=await barrier(async()=>readMain(),deadline);console.log("OT45 APPROVED MERGE IDENTITY "+JSON.stringify(result));await observe();assert.deepEqual(readMain(),result,"main changed during actual verification")
+}
 async function barrierNegativeTests(){
  let now=0;await assert.rejects(()=>barrier(async()=>({sha:acceptedMain}),750,()=>now,async()=>{now+=250}),/expired/);assert.equal(now,750);
  await assert.rejects(()=>barrier(async()=>({sha:"unexpected",tree:"bad",base:acceptedMain,head:acceptedCandidate}),Date.now()+1000),/unexpected publication tree/);
  await assert.rejects(()=>barrier(async()=>({sha:"unexpected",tree:acceptedTree,base:"bad",head:acceptedCandidate}),Date.now()+1000),/unexpected publication base/);
  await assert.rejects(()=>barrier(async()=>({sha:"unexpected",tree:acceptedTree,base:acceptedMain,head:"bad"}),Date.now()+1000),/unexpected publication candidate/);
- console.log("OT45 BARRIER NEGATIVE 4/4 PASS");
+ const m=marker();assert.ok(validateMarker(m)>Date.now());assert.throws(()=>validateMarker({...m,tree:"bad"}),/readiness marker tree/);assert.throws(()=>validateMarker({...m,readyAt:new Date(Date.now()-601000).toISOString()}),/expired/);
+ console.log("OT45 BARRIER NEGATIVE 4/4 PASS");console.log("OT45 MARKER VALIDATION 3/3 PASS");
 }
 
 async function rehearse(){
@@ -168,8 +192,8 @@ async function rehearse(){
  await new Promise(r=>server.listen(0,"127.0.0.1",r));host="http://127.0.0.1:"+server.address().port+scope;
  try{
  await seed();await barrierNegativeTests();
- const ready={scope,host,mode:"isolated-rehearsal",candidate:acceptedCandidate,tree:acceptedTree,baseline:"b9df7e80372001a327d4990cbba183cc713f8010",snapshot,assets:113,readyAt:new Date().toISOString(),deadlineMs:600000};console.log("OT45 READY "+JSON.stringify(ready));fs.mkdirSync("ot45-evidence",{recursive:true});fs.writeFileSync("ot45-evidence/ready.json",JSON.stringify(ready,null,2));
- let polls=0;const observed=await barrier(async()=>{polls++;if(polls<3)return {sha:acceptedMain};tree=candidate;return {sha:"fictional-isolated-merge",tree:acceptedTree,base:acceptedMain,head:acceptedCandidate}},Date.now()+600000);assert.equal(polls,3);assert.equal(observed.sha,"fictional-isolated-merge");console.log("OT45 BARRIER SUCCESS: seed before simulated publication, exact tree and parents");
+ const ready=writeReady();
+ let polls=0;const observed=await barrier(async()=>{polls++;if(polls<3)return {sha:acceptedMain};tree=candidate;return {sha:"fictional-isolated-merge",tree:acceptedTree,base:acceptedMain,head:acceptedCandidate}},validateMarker(ready));assert.equal(polls,3);assert.equal(observed.sha,"fictional-isolated-merge");console.log("OT45 BARRIER SUCCESS: seed before simulated publication, exact tree and parents");
  await observe();assert.equal(staleWorker,0,"stale-worker rehearsal not reached");console.log("OT45 REHEARSAL PASSED "+scope);
  }finally{server.close()}
 }
@@ -192,4 +216,4 @@ async function baselineOnly(){
  console.log("FA13 BASELINE READ-ONLY PASS "+host+"; 114 assets, 10 sampled policy resources, "+watched.length+" changed resource validators, fresh navigation/consent/404; no actual profile opt-in");
 }
 
-(async()=>{assert.ok(rehearsal);await rehearse()})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{if(rehearsal)await rehearse();else if(process.argv[2]==="live-seed")await liveSeed();else if(process.argv[2]==="live-observe")await liveObserve();else throw Error("invalid mode")})().catch(e=>{console.error(e);process.exitCode=1});
