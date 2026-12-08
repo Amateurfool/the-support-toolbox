@@ -1,0 +1,116 @@
+# OT52 bounded read-only verification; never merge or deploy this operations branch.
+name: OT52 documentation publication verification
+on:
+  push:
+    branches: ['operations/v1.9.9-documentation-publication']
+    paths: ['.github/workflows/ot52-documentation-publication.yml']
+permissions:
+  contents: read
+  actions: read
+  pages: read
+env:
+  PHASE: pre
+  EXPECTED_MAIN: 2d8047c2654e9ae09da7e45fa1d7ff73c7aa95c3
+  BASE: 2d8047c2654e9ae09da7e45fa1d7ff73c7aa95c3
+  DOCS: dc524d3d817ca6d0eb15d6e2fa9ee5b93dab3d90
+  DOCS_TREE: 35d0b76c6c4927b88267f477e7c3642e33ea2784
+jobs:
+  identity:
+    if: github.ref == 'refs/heads/operations/v1.9.9-documentation-publication' && github.event_name == 'push' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify protected refs, exact trees, release and Pages source
+        run: |
+          set -eu
+          api() { gh api "repos/$GITHUB_REPOSITORY/$1" --jq "$2"; }
+          api git/ref/heads/main .object.sha | grep -Fx "$EXPECTED_MAIN"
+          api git/ref/heads/development/v1.9.9-documentation-reconciliation .object.sha | grep -Fx "$DOCS"
+          api git/ref/heads/operations/v1.9.9-publication-verification .object.sha | grep -Fx 5f3408800c915bf1b04691a5b61150bb94cd50a3
+          api git/ref/heads/development/v1.9.8-final-refinements .object.sha | grep -Fx f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7
+          api git/ref/heads/planning/v1.9-consolidation-assurance .object.sha | grep -Fx d559782d0fd0a4a61148b9a6dbf89deb96f562bf
+          api git/ref/tags/v1.9.9-rc.1 .object.sha | grep -Fx "$BASE"
+          api git/ref/tags/v1.8.1-rc.1 .object.sha | grep -Fx b9df7e80372001a327d4990cbba183cc713f8010
+          api git/ref/tags/v1.8.0-rc.1 .object.sha | grep -Fx 6ba1313958f13e309fe976d330e2968163cff96b
+          api "git/commits/$BASE" .tree.sha | grep -Fx cf71e2325201dcaa6a1b29539c723b847e9b0e79
+          api "git/commits/$DOCS" .tree.sha | grep -Fx "$DOCS_TREE"
+          if [ "$PHASE" = post ]; then
+            api "git/commits/$EXPECTED_MAIN" .tree.sha | grep -Fx "$DOCS_TREE"
+          else
+            test "$PHASE" = pre && test "$EXPECTED_MAIN" = "$BASE"
+          fi
+          api releases/tags/v1.9.9-rc.1 '(.id==472997332 and .tag_name=="v1.9.9-rc.1" and .prerelease==true and .draft==false)' | grep -Fx true
+          api actions/runs/47940915507 '(.conclusion=="success" and .head_sha=="dc524d3d817ca6d0eb15d6e2fa9ee5b93dab3d90")' | grep -Fx true
+          api pages '{status,source,build_type,html_url}' > "$RUNNER_TEMP/ot52-pages.json"
+          cat "$RUNNER_TEMP/ot52-pages.json"
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["source"]["branch"]=="main" and x["source"]["path"]=="/" and x["build_type"]=="legacy"' "$RUNNER_TEMP/ot52-pages.json"
+          api "contents/README.md?ref=$BASE" .type | grep -Fx file
+          api "contents/LICENSE?ref=$BASE" .type | grep -Fx file
+          echo "OT52 $PHASE identity and corresponding-source access passed"
+  hosts:
+    needs: identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ['https://the-support-toolbox.pages.dev/', 'https://amateurfool.github.io/the-support-toolbox/']
+    env:
+      HOST: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Verify immutable runtime, exact documentation delta and archive
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin "$BASE" "$DOCS" "$EXPECTED_MAIN"
+          test "$(git rev-parse "$BASE^{tree}")" = cf71e2325201dcaa6a1b29539c723b847e9b0e79
+          test "$(git rev-parse "$DOCS^{tree}")" = "$DOCS_TREE"
+          git diff --no-renames --name-status "$BASE" "$DOCS" > "$RUNNER_TEMP/ot52-diff.txt"
+          cat "$RUNNER_TEMP/ot52-diff.txt"
+          test "$(wc -l < "$RUNNER_TEMP/ot52-diff.txt")" = 26
+          awk -F '\t' '$1!="M" || $2 !~ /\.md$/ {exit 1}' "$RUNNER_TEMP/ot52-diff.txt"
+          git diff --exit-code "$BASE" "$DOCS" -- sw.js _headers assets index.html about legal 404.html manifest.json tests .github
+          mkdir -p "$RUNNER_TEMP/ot52-base"
+          git archive "$BASE" | tar -x -C "$RUNNER_TEMP/ot52-base"
+          if [ "$PHASE" = post ]; then
+            test "$(git rev-parse "$EXPECTED_MAIN^{tree}")" = "$DOCS_TREE"
+            git diff --exit-code "$DOCS" "$EXPECTED_MAIN"
+          fi
+      - name: Two exact actual-host runtime and policy sweeps
+        run: |
+          node <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+          const root=path.join(process.env.RUNNER_TEMP,'ot52-base'),host=process.env.HOST;
+          assert.ok(['https://the-support-toolbox.pages.dev/','https://amateurfool.github.io/the-support-toolbox/'].includes(host));
+          const read=p=>fs.readFileSync(path.join(root,p)), sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const worker=read('sw.js').toString(),assets=JSON.parse(worker.match(/const ASSETS=Object.freeze\((\[[\s\S]*?\])\);/)[1]);
+          assert.equal(assets.length,113); assert.equal(new Set(assets).size,113); assert.ok(!assets.includes('sw.js'));
+          assert.match(worker,/const VERSION="1\.9\.9-rc\.1"/);
+          const paths=[...assets,'sw.js'],samples=['index.html','about/index.html','legal/index.html','sw.js','assets/js/regex-worker.js','assets/js/log-worker.js','assets/js/log-regex-worker.js','assets/js/windows-worker.js','assets/js/api-worker.js','assets/js/investigation-data-worker.js'];
+          const mime={'.html':'text/html','.js':'javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/'};
+          const rules=read('_headers').toString().trim().split(/\n(?=\/)/).map(b=>b.trim().split('\n'));
+          const norm=s=>s.split(';').map(v=>v.trim().replace(/\s+/g,' ')).filter(Boolean).sort().join(';');
+          const url=p=>new URL(p.endsWith('index.html')?p.slice(0,-10):p,host);
+          async function get(u){return fetch(u,{redirect:'manual',signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache','User-Agent':'SupportToolbox-OT52-Verification/1.9.9'}});}
+          async function verify(p){const r=await get(url(p));assert.equal(r.status,200,p+' status');assert.ok(r.headers.get('content-type')?.includes(mime[path.extname(p)]),p+' MIME');const b=Buffer.from(await r.arrayBuffer());assert.equal(sha(b),sha(read(p)),p+' SHA256');
+            if(samples.includes(p)){
+              if(host.includes('pages.dev')){for(const [rule,...lines] of rules){if(rule!=='/*'&&rule!=='/'+p)continue;for(const l of lines){const i=l.indexOf(':'),k=l.slice(0,i).trim(),v=l.slice(i+1).trim(),actual=r.headers.get(k);assert.ok(actual,p+' '+k+' absent');if(k==='Content-Security-Policy')assert.ok(actual.split(',').map(norm).includes(norm(v)),p+' CSP');else assert.equal(actual,v,p+' '+k);}}}
+              else if(p.endsWith('.html')){assert.match(b.toString(),/http-equiv="Content-Security-Policy"/i);assert.match(b.toString(),/connect-src 'none'/i);}
+            }
+            if(p==='index.html')assert.match(b.toString(),/Final Assurance Candidate v1\.9\.9-rc\.1/);
+            if(p==='about/index.html'){assert.ok(b.toString().includes('https://github.com/Amateurfool/the-support-toolbox'));assert.ok(b.toString().includes('href="../legal/"'));}
+          }
+          async function sweep(n){for(let i=0;i<paths.length;i+=6)await Promise.all(paths.slice(i,i+6).map(verify));
+            const missing=await get(new URL('ot52-fictional-missing/nested/',host));assert.equal(missing.status,404);const html=await missing.text();assert.match(html,/Well, that's not in the toolbox/);assert.ok(html.includes('https://the-support-toolbox.pages.dev/'));assert.ok(html.includes('https://amateurfool.github.io/the-support-toolbox/'));
+            console.log('OT52 '+process.env.PHASE+' '+host+' sweep '+n+' 114/114 exact bytes and MIME; 10/10 policy samples at host-specific scope; 404 and navigation/source links passed');
+          }
+          (async()=>{await sweep(1);await new Promise(r=>setTimeout(r,3000));await sweep(2);console.log('OT52 '+process.env.PHASE+' '+host+' verified; application and service worker unchanged; no user state modified');})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
