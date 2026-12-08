@@ -1,0 +1,47 @@
+# OT52 supplementary read-only hosted documentation observation.
+name: OT52 hosted documentation observation
+on:
+  push:
+    branches: ['operations/v1.9.9-documentation-publication']
+    paths: ['.github/workflows/ot52-hosted-documentation-observation.yml']
+permissions:
+  contents: read
+jobs:
+  observation:
+    if: github.ref == 'refs/heads/operations/v1.9.9-documentation-publication' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Observe corrected documentation without assuming Markdown hosting
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin 08f7cc5cac1ef983c67a7c6ef0ec5da8664d938a
+          test "$(git rev-parse '08f7cc5cac1ef983c67a7c6ef0ec5da8664d938a^{tree}')" = 35d0b76c6c4927b88267f477e7c3642e33ea2784
+          git show 08f7cc5cac1ef983c67a7c6ef0ec5da8664d938a:docs/v1.9.9-release-preparation.md > "$RUNNER_TEMP/ot52-doc.md"
+          node <<'NODE'
+          const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const expected=fs.readFileSync(process.env.RUNNER_TEMP+'/ot52-doc.md');
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const marker='Current accepted production and release administration';
+          assert.ok(expected.toString().includes(marker));
+          const hosts=['https://the-support-toolbox.pages.dev/','https://amateurfool.github.io/the-support-toolbox/'];
+          (async()=>{for(const host of hosts){let proven=false;
+            for(const p of ['docs/v1.9.9-release-preparation.md','docs/v1.9.9-release-preparation.html']){
+              const u=new URL(p,host);
+              const r=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache','User-Agent':'SupportToolbox-OT52-Verification/1.9.9'}});
+              const b=Buffer.from(await r.arrayBuffer()),s=b.toString();
+              const exact=r.status===200&&sha(b)===sha(expected);
+              const rendered=r.status===200&&s.includes(marker)&&s.includes('2d8047c2654e9ae09da7e45fa1d7ff73c7aa95c3')&&s.includes('784332163cfbb1e7447faeec9ed23e1d965d7d3c');
+              proven ||= exact||rendered;
+              console.log(JSON.stringify({host,path:p,status:r.status,mime:r.headers.get('content-type'),exact,rendered,sha256:sha(b)}));
+            }
+            console.log('OT52 hosted documentation '+host+' '+(proven?'CORRECTED CONTENT OBSERVED':'NOT ESTABLISHED AT TESTED ROUTES'));
+          }})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
