@@ -1,4 +1,6 @@
-# Networking & Diagnostics — v1.2 development preview
+# Networking & Diagnostics — introduced in v1.2
+
+This guide retains the approved capability boundaries of its originating release. Those capabilities are included in accepted v1.9.9-rc.1; see [current release status](v1.9.9-release-preparation.md). Historical references and wider compatibility limitations remain applicable.
 
 All tools process input locally and never perform DNS requests, ping, traceroute, port scans, HTTP requests or ownership lookups. Use authorised data and targets. Example commands are informational; run them separately on an authorised system and paste relevant results. example.test is a placeholder, not a live diagnostic endpoint. Remove credentials, tokens, hostnames or identifiers as appropriate. Input and output are cleared on reset or leaving the tool; clipboard and downloaded files remain under user control.
 

@@ -1,4 +1,6 @@
-# API & Integration Workbench — v1.6 development guide
+# API & Integration Workbench — introduced in v1.6
+
+This guide retains the approved capability boundaries of its originating release. Those capabilities are included in accepted v1.9.9-rc.1; see [current release status](v1.9.9-release-preparation.md). Historical references and wider compatibility limitations remain applicable.
 
 This is an isolated development preview, not an approved production release. Use fictional or authorised non-sensitive evidence only. No live requests, credentials, authentication, webhook delivery, remote schema retrieval, script or command execution. All output is local analysis or guidance, not evidence of server behaviour.
 

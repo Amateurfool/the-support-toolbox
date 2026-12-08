@@ -1,8 +1,10 @@
 # Changelog
 
-## v1.9.9-rc.1 — Final Assurance Candidate (unpublished)
+## v1.9.9-rc.1 — Final Assurance & Consolidation (published prerelease)
 
-Accepted production: **v1.8.1-rc.1** (6 December 2026, `b9df7e80372001a327d4990cbba183cc713f8010`); accepted rollback: **v1.8.0-rc.1** (`6ba1313958f13e309fe976d330e2968163cff96b`). The accepted corrective development baseline is v1.9.8-rc.1 (`2afb0507d92fc854aa9ce51010929fcfd623240c`, OT30). OT33 authorises preparation and verification of the unpublished final assurance candidate v1.9.9-rc.1; it is not approved for publication. Historical sections below describe their respective releases, not current status.
+Accepted production: **v1.9.9-rc.1** (7 December 2026, OT48, `2d8047c2654e9ae09da7e45fa1d7ff73c7aa95c3`), published and verified on Cloudflare Pages and GitHub Pages; [GitHub prerelease](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.9.9-rc.1) verified and accepted under OT51. The immediate predecessor and recovery candidate is v1.8.1-rc.1 (`b9df7e80372001a327d4990cbba183cc713f8010`); the previously accepted v1.8.0-rc.1 rollback (`6ba1313958f13e309fe976d330e2968163cff96b`) is preserved pending final designation. The v1.9.8 corrective baseline and OT33–OT40 preparation are historical. FA14 residual-risk acceptance and FA15 programme closure remain separate; no stable promotion or v2.0 development authorised. Historical sections below retain their original evidence scope.
+
+- OT42 accepted the exact candidate; OT46–48 controlled publication and actual dual-host verification completed, including 26/26 browser groups, 456/456 deployed asset comparisons and 1,356/1,356 repeated cached asset comparisons. OT49 accepted under OT50; 28/28 owner-reported checks accepted with unspecified environment. PUB07 tag-triggered 668/668 Node and 113/113 digests passed. See [publication verification](https://github.com/Amateurfool/the-support-toolbox/actions/runs/47922418975) and [PUB07 record](https://github.com/Amateurfool/the-support-toolbox/blob/784332163cfbb1e7447faeec9ed23e1d965d7d3c/docs/v1.9.9-pub07-final-verification.md). The following OT33–OT40 entries are historical preparation evidence.
 
 - OT33: coordinated release documentation, marker and release-specific test expectation synchronisation; fixed asset digest manifest regenerated. No new utility or runtime dependency. Exact candidate verification and separate acceptance/publication gates remain.
 

@@ -74,3 +74,8 @@ AF-048 scoped closure under OT14 is retained. The adopted complaints framework r
 ## OT32/OT33 current evidence boundary — 7 December 2026
 
 AF-051 resolved at its documented evidence level: no ICO fee payable on assessed circumstances, with reassessment following material change or contradictory evidence. Original correspondence retained privately; no new fee assessment or legal certification. AF-048 scoped closure and continuing statutory duties remain binding, no further IONOS loop assurance prerequisite. Wider AF-024/049/050/054 and actual provider/account evidence remain outstanding. Earlier dated statements are historical. No operational or provider changes authorised by OT33.
+
+
+## Subsequent OT35–OT51 evidence boundary — 7 December 2026
+
+OT35 adopted Privacy Accountability Documentation v1.0 and OT36 accepted qualified FRP05, including 13 owner confirmations; PUB03a confirmed no material changes on owner evidence. AF-050 adoption and statutory screening are recognised at their documented scope, not blanket closure. OT48 actual dual-host verification strengthened local processing and storage-choice evidence; OT50 accepted 28/28 owner-reported verification (environment unspecified). OT51 accepts PUB07 release administration. AF-048 scoped closure and continuing statutory obligations, AF-051 no-fee outcome on assessed circumstances with reassessment on change, wider AF-049, AF-024/050/054 and independent/provider evidence limitations remain. No fresh private account, provider registry, mailbox or legal audit is implied. No change to operational arrangements or publication authority for the documentation correction. See [current release record](v1.9.9-release-preparation.md).

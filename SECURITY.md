@@ -14,7 +14,7 @@ Do not submit customer data, credentials, confidential logs, exploit details or 
 
 ## Supported versions
 
-The accepted published baseline is v1.8.1-rc.1 (6 December 2026), with v1.8.0-rc.1 as rollback. OT30 accepted the unpublished v1.9.8 corrective baseline; v1.9.9-rc.1 is an unpublished final assurance candidate under OT33. It remains a prerelease, with publication and final acceptance separately gated. No long-term security maintenance commitment is implied. Check the repository for current release status.
+The accepted published baseline is v1.9.9-rc.1 (7 December 2026, OT48), an independently repository-verified published prerelease, not stable. v1.8.1-rc.1 is the immediate predecessor and recovery candidate; the previous v1.8.0-rc.1 rollback designation remains pending final reconciliation. OT30 and OT33 preparation are historical. Final programme acceptance is separate. No long-term security maintenance commitment or independent security certification is implied. Check the [release](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.9.9-rc.1) for current status.
 
 ## Development safeguards
 

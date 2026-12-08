@@ -1,9 +1,11 @@
 # Development Roadmap v1.7
 
-7 December 2026: nine of ten v1.9 stages formally closed. OT39 accepted the bounded corrected preparation baseline; OT40 authorises final documentation/test-only synchronisation and supplementary matched current-production browser verification. FA12 remains open (11/15 assurance checkpoints); separate final candidate acceptance required. FA13–15 not commenced; publication and v2.0 development not authorised.
+7 December 2026: nine of ten v1.9 stages formally closed; FA01–FA13 complete at documented levels. OT42 accepted the final candidate, OT48 accepted actual dual-host production, OT50 accepted OT49 closure preparation and the 28/28 owner verification return, and OT51 accepts PUB07 and authorises bounded documentation reconciliation on a separate branch. FA14 residual-risk acceptance and FA15 formal programme closure remain outstanding. No production merge for this correction until OT52; no stable promotion or v2.0 development authorised.
 
 ## Current production baseline
-**Privacy Compliance Correction v1.8.1-rc.1 — published, verified and formally accepted 6 December 2026 under OT14.** Published merge/tag `b9df7e80372001a327d4990cbba183cc713f8010`. Previous accepted rollback v1.8.0-rc.1 `6ba1313958f13e309fe976d330e2968163cff96b`; historical v1.7.2-rc.1 retained. [Release closure](https://github.com/Amateurfool/the-support-toolbox/blob/main/docs/release-closure-v1.8.1-rc.1.md). No stable promotion or independent certification.
+Accepted production: **v1.9.9-rc.1** (7 December 2026, OT48, `2d8047c2654e9ae09da7e45fa1d7ff73c7aa95c3`), published and verified on Cloudflare Pages and GitHub Pages; [GitHub prerelease](https://github.com/Amateurfool/the-support-toolbox/releases/tag/v1.9.9-rc.1) verified and accepted under OT51. The immediate predecessor and recovery candidate is v1.8.1-rc.1 (`b9df7e80372001a327d4990cbba183cc713f8010`); the previously accepted v1.8.0-rc.1 rollback (`6ba1313958f13e309fe976d330e2968163cff96b`) is preserved pending final designation. The v1.9.8 corrective baseline and OT33–OT40 preparation are historical. FA14 residual-risk acceptance and FA15 programme closure remain separate; no stable promotion or v2.0 development authorised. Historical sections below retain their original evidence scope.
+
+Exact accepted tree `cf71e2325201dcaa6a1b29539c723b847e9b0e79`. See [final assurance and publication record](v1.9.9-release-preparation.md) and [historical v1.8.1 closure](release-closure-v1.8.1-rc.1.md).
 
 | Version | Priority | Status |
 |---|---|---|
@@ -19,7 +21,7 @@
 | v1.7.2 | The Lighter Side of Support | Complete — v1.7.2-rc.1, published, verified and accepted |
 | v1.8 | Support Case Workbench | Complete — v1.8.0-rc.1, published, verified and accepted (OT07) |
 | v1.8.1 | Privacy Compliance Correction | Complete — accepted under OT14 |
-| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 9/10 stages closed; FA12 bounded preparation authorised |
+| v1.9.0–v1.9.9 | Consolidation, Assurance & Release Readiness | 9/10 stages closed; v1.9.9-rc.1 production accepted; PUB07 closed; FA14/FA15 pending |
 | v2.0 | Integrated Support Environment | Planned |
 
 ## Future maintenance requirements
@@ -187,3 +189,8 @@ OT22 formally closed v1.9.7; both original observation sets and incomplete equiv
 ## OT34–OT40 — Final assurance continuation, 7 December 2026
 
 Earlier OT30–OT33 status is historical. OT36 qualified FRP05 closure and OT39 bounded corrective closure are accepted; current preparation baseline `fd219d4c36974c016c7b8af0a68a6d15085d3684`. OT40 is documentation/test-only authority with unchanged runtime, snapshot and workflow/dependency configuration. Exact results and later decisions recorded separately. [OT38 verification](https://github.com/Amateurfool/the-support-toolbox/blob/160338f139c03b9b20774ae8fefbc67fb2b45080/docs/v1.9.9-fa12-ot38-correction-checkpoint.md), [OT39 acceptance](https://github.com/Amateurfool/the-support-toolbox/blob/5a4d261430bb9ca3735cec5956a118e91ad8db2f/docs/v1.9.9-fa12-ot39-acceptance.md), [post-OT39 reconciliation](https://github.com/Amateurfool/the-support-toolbox/blob/1edc374092e31dd2b3909ca4c7feadac0ece50cf/docs/v1.9.9-fa12-ot39-final-reconciliation.md), [OT40 authorisation](https://github.com/Amateurfool/the-support-toolbox/blob/39b3144f2714a367852fcfe9654e1ee9fbb3f47d/docs/v1.9.9-fa12-ot40-authorisation.md). All 59 AF, 68 DA, original risk ratings and outstanding evidence retained; production v1.8.1-rc.1, rollback v1.8.0-rc.1 unchanged. FA12 remains open; FA13 publication/dual-host verification separately authorised, FA14 owner verification/residual acceptance, FA15 closure and readiness recommendation. No stable promotion or v2.0 development.
+
+
+## OT42–OT51 — Current release and closure boundary (7 December 2026)
+
+OT42 accepted the final candidate `f3e39976d4b89719de12b1a85bb4c4a4cefbc5b7`; OT48 accepted the exact production merge and both-host verification, retaining the OT46 initial operations failure and OT47 correction history. OT50 closed OT49 at documented assessment levels, preserving 59 Audit Findings, 68 Deferred Additions and 29 outstanding findings; OT51 accepts PUB07 and authorises only bounded documentation reconciliation. [OT50 record](https://github.com/Amateurfool/the-support-toolbox/blob/ac3d9233a15b0c05ced7e9047d98eb1c55cb7df0/docs/v1.9.9-ot50-acceptance-and-pub07-readiness.md); [PUB07 verification](https://github.com/Amateurfool/the-support-toolbox/blob/784332163cfbb1e7447faeec9ed23e1d965d7d3c/docs/v1.9.9-pub07-final-verification.md). Earlier dated checkpoints are historical, not current pending gates. OT52 separate publication authority; FA14/FA15 remain mandatory. All original risks, requirements, dispositions, FD01 and governance safeguards retained. No stable promotion, rollback, waiver or v2.0 development.
