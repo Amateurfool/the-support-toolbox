@@ -366,3 +366,85 @@ Owner accepted the [Performance, Offline & Technical Maintenance assessment](v1.
 | AF-057 | Scoped resolution proposed | FR-R13 incremental help append/focus, FA07 54/54 isolated browser groups. | FA14 integrated Help Centre/AT checks remain |
 | AF-058 | Scoped resolution proposed | FR-R04 numeric magnitude/precision guard, FA10 targeted sub-boundary refusal and examples, retained core; wider range/rounding/UI independent oracle gap. | FA12/14 sampled actual UI, wider AF-033 retained |
 | AF-059 | Scoped resolution proposed | FR-R01 malformed XML and legitimate parsererror-name correction, OT30 retained targeted tests; cross-browser XML diagnostic variants and actual UI wider verification outstanding. | FA12/14 representative XML checks, no universal parser correctness |
+
+
+## OT54 — Final authoritative disposition amendment, 8 December 2026
+
+[Exact OT54 acceptance](v1.9.9-ot54-final-consolidation-closure.md). [Accepted individual FA15 assessment](v1.9.9-fa15-individual-disposition-reconciliation.md) at immutable checkpoint 2249956e6ec947a567e131c0095b6ea2be9b1de3. This supersedes only the eight specified OT32 outstanding disposition categories; every prior line and original severity remains historical evidence. All other OT32 categories and original remaining evidence/limits are preserved. The following eight scoped corrective resolutions are formally approved, not unconditional closure of broader risks.
+
+| Finding | Original severity | Approved disposition | Evidence and exact scope / retained limitations |
+|---|---|---|---|
+| AF-001 | Medium | Scoped corrective resolution — approved OT54 | OT51/52 corrected README, final merge blob 21f35e9665d39c2e046ee09e8be24879de16b155; scoped current release status and inventory only. Future status synchronisation separately gated. |
+| AF-002 | Medium | Scoped corrective resolution — approved OT54 | OT51/52 corrected architecture, final blob ba8c8a4e60350be7e115330f2418fbc07635277a; current baseline and deployed corrective design only; no proof of universal architecture behaviour. |
+| AF-005 | Medium | Scoped corrective resolution — approved OT54 | OT51/52 published CHANGELOG current/historical distinction, blob 647b416ac924cae47fe6f4ccc73ef6a74f16e142; scope current release status, not missing historic rationale. |
+| AF-011 | Medium | Scoped corrective resolution — approved OT54 | OT48 actual host response samples and network evidence, OT52 40 Cloudflare configured policy samples and 12 GitHub document meta CSP checks. Scope sampled policy only; no equivalent GitHub worker response policy or exhaustive egress proof. |
+| AF-028 | Low | Scoped corrective resolution — approved OT54 | OT51/52 published support-case-guide blob c17f5a8aa7f8805a6dcee51909285ab6a7cdd6aa; current status and targeted correction guidance only. |
+| AF-031 | Low | Scoped corrective resolution — approved OT54 | OT40 title-only reversal reproduced original assertion file, OT42 final and OT52 post-merge 668 tests; current sql-simulator.test.cjs blob 993eb71697a18bdcc5fee83a0c556d98d4aea2ec confirms LIKE without binding title and rejection. Scope test description only. |
+| AF-037 | Low | Scoped corrective resolution — approved OT54 | OT51/52 published connected-guide blob fd21fe6dba6416027f7e2227ac00cd4daa8fb360, 58 text plus 2 structured routes; only status/name/metadata guidance resolved. Structured semantic coverage and all receiver paths remain AF-033/034/041 and explicit AF-037 limitation. |
+| AF-046 | Low | Scoped corrective resolution — approved OT54 | OT51/52 SECURITY final blob e402f3f74944bba60469cfb66f76db68725612ad; supported prerelease status corrected, not long-term maintenance promise. |
+
+### Current authoritative distribution (all 59 IDs)
+
+| ID | Current disposition category |
+|---|---|
+| AF-001 | Scoped corrective resolution |
+| AF-002 | Scoped corrective resolution |
+| AF-003 | Outstanding |
+| AF-004 | Scoped corrective resolution |
+| AF-005 | Scoped corrective resolution |
+| AF-006 | Outstanding |
+| AF-007 | Assessed limitation or observation |
+| AF-008 | Assessed limitation or observation |
+| AF-009 | Assessed limitation or observation |
+| AF-010 | Outstanding |
+| AF-011 | Scoped corrective resolution |
+| AF-012 | Assessed limitation or observation |
+| AF-013 | Assessed limitation or observation |
+| AF-014 | Assessed limitation or observation |
+| AF-015 | Outstanding |
+| AF-016 | Outstanding |
+| AF-017 | Outstanding |
+| AF-018 | Assessed limitation or observation |
+| AF-019 | Assessed limitation or observation |
+| AF-020 | Assessed limitation or observation |
+| AF-021 | Outstanding |
+| AF-022 | Assessed limitation or observation |
+| AF-023 | Outstanding |
+| AF-024 | Outstanding |
+| AF-025 | Outstanding |
+| AF-026 | Assessed limitation or observation |
+| AF-027 | Scoped corrective resolution |
+| AF-028 | Scoped corrective resolution |
+| AF-029 | Assessed limitation or observation |
+| AF-030 | Assessed limitation or observation |
+| AF-031 | Scoped corrective resolution |
+| AF-032 | Assessed limitation or observation |
+| AF-033 | Outstanding |
+| AF-034 | Outstanding |
+| AF-035 | Scoped corrective resolution |
+| AF-036 | Assessed limitation or observation |
+| AF-037 | Scoped corrective resolution |
+| AF-038 | Outstanding |
+| AF-039 | Assessed limitation or observation |
+| AF-040 | Assessed limitation or observation |
+| AF-041 | Outstanding |
+| AF-042 | Scoped corrective resolution |
+| AF-043 | Outstanding |
+| AF-044 | Scoped corrective resolution |
+| AF-045 | Outstanding |
+| AF-046 | Scoped corrective resolution |
+| AF-047 | Outstanding |
+| AF-048 | Historical scoped closure |
+| AF-049 | Outstanding |
+| AF-050 | Outstanding |
+| AF-051 | Scoped corrective resolution |
+| AF-052 | Scoped corrective resolution |
+| AF-053 | Outstanding |
+| AF-054 | Outstanding |
+| AF-055 | Scoped corrective resolution |
+| AF-056 | Scoped corrective resolution |
+| AF-057 | Scoped corrective resolution |
+| AF-058 | Scoped corrective resolution |
+| AF-059 | Scoped corrective resolution |
+
+21 outstanding, 20 scoped corrective resolutions, 17 assessed limitations and observations, 1 historical scoped closure. Outstanding: AF-003, AF-006, AF-010, AF-015, AF-016, AF-017, AF-021, AF-023, AF-024, AF-025, AF-033, AF-034, AF-038, AF-041, AF-043, AF-045, AF-047, AF-049, AF-050, AF-053, AF-054. All 59 original findings preserved. AF-003 and AF-025 remain outstanding; AF-048 historical scoped closure and AF-051 scoped resolution retained; wider AF-049 and AF-050 remain outstanding beyond documented milestones. AF-037 wider structured semantics remain an explicit evidence limitation. The original High snapshot risk, all continuing duties, all residual-risk controls and every remaining verification requirement retain their original classifications and scope. No mandatory obligation waived. FA15 closure is qualified, not certification or a statement that all findings are resolved. No further disposition changes.
